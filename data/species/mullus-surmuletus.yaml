@@ -1,0 +1,18 @@
+# Mullus surmuletus. Every value needs a source (design §5.8); a missing value stays null and blocks the build.
+id: mullus-surmuletus
+scientific: Mullus surmuletus
+names:
+  en: Striped red mullet
+  fr: Rouget de roche
+  ar: سلطان إبراهيم الصخري # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+group: bottom
+# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
+# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
+temp: null
+season: [0.777, 0.757, 0.844, 0.976, 1, 0.856, 0.684, 0.611, 0.661, 0.793, 0.89, 0.861] # OBIS 424 records, 2026-12-02
+minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
+sizeRef: null
+sources:
+  - https://www.fishbase.se/summary/Mullus-surmuletus.html
+  - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-30320
+  - https://api.obis.org/v3/occurrence?scientificname=Mullus%20surmuletus

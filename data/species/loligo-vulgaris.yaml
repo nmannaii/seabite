@@ -1,0 +1,18 @@
+# Loligo vulgaris. Every value needs a source (design §5.8); a missing value stays null and blocks the build.
+id: loligo-vulgaris
+scientific: Loligo vulgaris
+names:
+  en: European squid
+  fr: Calmar commun
+  ar: كلمار # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+group: cephalopod
+# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
+# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
+temp: null
+season: [0.529, 0.626, 0.83, 1, 0.802, 0.402, 0.173, 0.104, 0.113, 0.191, 0.334, 0.462] # OBIS 333 records, 2026-12-02
+minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
+sizeRef: null
+sources:
+  - https://www.sealifebase.se/summary/Loligo-vulgaris.html
+  - https://www.aquamaps.org/premap2.php?cache=1&SpecID=W-Msc-140271
+  - https://api.obis.org/v3/occurrence?scientificname=Loligo%20vulgaris

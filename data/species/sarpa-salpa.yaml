@@ -1,0 +1,18 @@
+# Sarpa salpa. Every value needs a source (design §5.8); a missing value stays null and blocks the build.
+id: sarpa-salpa
+scientific: Sarpa salpa
+names:
+  en: Salema
+  fr: Saupe
+  ar: شلبة # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+group: sparid
+# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
+# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
+temp: null
+season: [0.147, 0.153, 0.146, 0.127, 0.133, 0.215, 0.475, 0.915, 1, 0.596, 0.283, 0.169] # OBIS 1562 records, 2026-12-02
+minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
+sizeRef: null
+sources:
+  - https://www.fishbase.se/summary/Sarpa-salpa.html
+  - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-22952
+  - https://api.obis.org/v3/occurrence?scientificname=Sarpa%20salpa

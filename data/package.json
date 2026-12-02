@@ -1,0 +1,14 @@
+{
+  "name": "seabite-data",
+  "private": true,
+  "type": "module",
+  "description": "Scripts that build Seabite's static data (spec: docs/superpowers/specs/2026-12-01-seabite-v1-design.md §5.3)",
+  "scripts": {
+    "test": "node --test",
+    "species": "node build-species.ts",
+    "season": "node species/fetch-season.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

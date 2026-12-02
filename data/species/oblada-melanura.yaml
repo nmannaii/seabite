@@ -1,0 +1,17 @@
+# Oblada melanura. Every value needs a source (design §5.8); a missing value stays null and blocks the build.
+id: oblada-melanura
+scientific: Oblada melanura
+names:
+  en: Saddled seabream
+  fr: Oblade
+  ar: كحلة # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+group: sparid
+# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
+# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
+temp: null
+season: [0.381, 0.215, 0.181, 0.274, 0.564, 0.952, 1, 0.764, 0.621, 0.651, 0.735, 0.636] # OBIS 480 records, 2026-12-02
+minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
+sizeRef: null
+sources:
+  - https://www.fishbase.se/summary/Oblada-melanura.html
+  - https://api.obis.org/v3/occurrence?scientificname=Oblada%20melanura
