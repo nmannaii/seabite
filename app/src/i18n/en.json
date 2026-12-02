@@ -284,5 +284,15 @@
     "noPlace": "Choose a place on Today first.",
     "banner": "Fishing since {{time}}",
     "open": "Open"
+  },
+  "stats": {
+    "title": "Your statistics",
+    "fish": "fish",
+    "species": "species",
+    "perHour": "fish per hour",
+    "bySpecies": "By species",
+    "byMonth": "By month",
+    "empty": "No sessions or catches yet. Log a catch or a fishing session to see your statistics.",
+    "open": "Statistics"
   }
 }

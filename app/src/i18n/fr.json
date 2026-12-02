@@ -284,5 +284,15 @@
     "noPlace": "Choisissez d'abord un lieu dans Aujourd'hui.",
     "banner": "En pêche depuis {{time}}",
     "open": "Ouvrir"
+  },
+  "stats": {
+    "title": "Vos statistiques",
+    "fish": "poissons",
+    "species": "espèces",
+    "perHour": "poissons par heure",
+    "bySpecies": "Par espèce",
+    "byMonth": "Par mois",
+    "empty": "Pas encore de session ni de prise. Notez une prise ou une session pour voir vos statistiques.",
+    "open": "Statistiques"
   }
 }

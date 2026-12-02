@@ -11,6 +11,7 @@ export const routes: Routes = [
   { path: 'log/:id', loadComponent: () => import('./screens/log/catch-editor').then((m) => m.CatchEditor) },
   // ?spot&lat&lon → component inputs (from the spot page)
   { path: 'session', loadComponent: () => import('./screens/session/session').then((m) => m.SessionScreen) },
+  { path: 'stats', loadComponent: () => import('./screens/stats/stats').then((m) => m.StatsScreen) },
   { path: 'settings', loadComponent: () => import('./screens/settings/settings').then((m) => m.SettingsScreen) },
   // ?lat&lon&species= → component inputs
   { path: 'forecast', loadComponent: () => import('./screens/forecast/forecast').then((m) => m.ForecastScreen) },

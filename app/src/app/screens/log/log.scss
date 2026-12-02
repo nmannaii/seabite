@@ -32,3 +32,9 @@ h1 {
   inset-inline-end: 16px;
   bottom: 96px; /* above the navigation bar */
 }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

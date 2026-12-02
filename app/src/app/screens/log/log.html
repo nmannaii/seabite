@@ -1,4 +1,9 @@
-<h1 class="sb-title-large">{{ 'log.title' | translate }}</h1>
+<header class="bar">
+  <h1 class="sb-title-large">{{ 'log.title' | translate }}</h1>
+  <a mat-icon-button routerLink="/stats" [attr.aria-label]="'stats.open' | translate">
+    <span class="material-symbols-rounded" aria-hidden="true">bar_chart</span>
+  </a>
+</header>
 <a mat-stroked-button routerLink="/session">
   <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
   {{ 'log.sessions' | translate }}
