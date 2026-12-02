@@ -1,0 +1,12 @@
+{
+  "nav": { "today": "Aujourd'hui", "spots": "Spots", "log": "Carnet", "settings": "Réglages" },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "theme": "Thème",
+    "themeSystem": "Comme le système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre"
+  },
+  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+}

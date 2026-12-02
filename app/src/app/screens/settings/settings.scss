@@ -1,0 +1,13 @@
+section {
+  margin-block: 16px 24px;
+}
+
+h2 {
+  color: var(--sb-on-surface-variant);
+  margin: 0 0 8px;
+}
+
+mat-radio-group {
+  display: flex;
+  flex-direction: column;
+}

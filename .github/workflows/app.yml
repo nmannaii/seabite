@@ -23,6 +23,8 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npm test
+      - run: npm run check:i18n
+      - run: node --test scripts/
       - run: npm run build
       - run: npx cap sync android
       - run: ./gradlew assemblePlayDebug assembleFossDebug

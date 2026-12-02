@@ -1,10 +1,20 @@
-import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { type ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { routes } from './app.routes';
+import { type Lang, type Theme, applyLanguage, applyTheme, deviceLangOr, provideI18n } from './i18n';
+import { getSetting } from './data/settings';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
+    provideRouter(routes),
+    provideI18n(),
+    // Restore the saved language and theme before the first screen is drawn.
+    provideAppInitializer(async () => {
+      const translate = inject(TranslateService);
+      await applyLanguage(await getSetting<Lang>('lang', deviceLangOr('en')), translate);
+      await applyTheme(await getSetting<Theme>('theme', 'system'));
+    }),
+  ],
 };

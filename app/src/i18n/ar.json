@@ -1,0 +1,12 @@
+{
+  "nav": { "today": "اليوم", "spots": "الأماكن", "log": "السجل", "settings": "الإعدادات" },
+  "settings": {
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "themeSystem": "حسب النظام",
+    "themeLight": "فاتح",
+    "themeDark": "داكن"
+  },
+  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+}

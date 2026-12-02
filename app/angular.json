@@ -34,6 +34,7 @@
               "node_modules/@fontsource-variable/roboto-flex/index.css",
               "node_modules/@fontsource-variable/noto-sans-arabic/index.css",
               "node_modules/material-symbols/rounded.css",
+              "src/base.css",
               "src/styles.scss"
             ]
           },
@@ -74,7 +75,12 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": [
+              "src/test-setup.ts"
+            ]
+          }
         }
       }
     }

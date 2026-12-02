@@ -1,0 +1,19 @@
+<h1 class="sb-title-large">{{ 'settings.title' | translate }}</h1>
+
+<section>
+  <h2 class="sb-title-small">{{ 'settings.language' | translate }}</h2>
+  <mat-radio-group [value]="lang()" (change)="chooseLang($event.value)">
+    @for (l of langs; track l) {
+      <mat-radio-button [value]="l" [attr.lang]="l">{{ 'lang.' + l | translate }}</mat-radio-button>
+    }
+  </mat-radio-group>
+</section>
+
+<section>
+  <h2 class="sb-title-small">{{ 'settings.theme' | translate }}</h2>
+  <mat-radio-group [value]="theme()" (change)="chooseTheme($event.value)">
+    @for (t of themes; track t) {
+      <mat-radio-button [value]="t">{{ themeKey(t) | translate }}</mat-radio-button>
+    }
+  </mat-radio-group>
+</section>

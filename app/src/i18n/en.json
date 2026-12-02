@@ -1,0 +1,12 @@
+{
+  "nav": { "today": "Today", "spots": "Spots", "log": "Log", "settings": "Settings" },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themeSystem": "Follow the system",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+}
