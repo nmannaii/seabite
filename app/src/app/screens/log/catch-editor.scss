@@ -21,29 +21,12 @@ label {
   gap: 8px;
 }
 
-input,
-select,
-textarea {
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--sb-outline);
-  border-radius: var(--sb-radius-xs);
-  background: var(--sb-surface);
-  color: var(--sb-on-surface);
-  min-width: 0;
-}
-
 .warning {
   margin: 0;
   color: var(--sb-on-tertiary-container);
   background: var(--sb-tertiary-container);
   padding: 8px 12px;
   border-radius: var(--sb-radius-s);
-}
-
-.error {
-  margin: 0;
-  color: var(--sb-error);
 }
 
 .photos {

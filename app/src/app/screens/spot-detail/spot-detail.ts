@@ -46,13 +46,14 @@ export class SpotDetailScreen implements OnInit {
     if (!spot.restricted) {
       const conditions = await fetchConditions(spot.lat, spot.lon);
       if (conditions) {
-        const [species, cells, percentiles, members] = await Promise.all([
+        const [species, cells, percentiles, members, personal] = await Promise.all([
           loadStatic<Species[]>('species'),
           loadStatic<Cell[]>('cells'),
           loadStatic<PercentilesFile>('percentiles'),
           fetchEnsemble(spot.lat, spot.lon, conditions.hours),
+          personalCoefficients(),
         ]);
-        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members, await personalCoefficients()));
+        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members, personal));
       }
     }
     this.state.set('ready');

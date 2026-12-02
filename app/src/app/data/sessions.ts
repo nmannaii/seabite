@@ -19,6 +19,11 @@ export type Session = {
   updatedAt: string;
 };
 
+// Hours fished in a closed session.
+export function sessionHours(s: Session): number {
+  return s.end === null ? 0 : (Date.parse(s.end) - Date.parse(s.start)) / 3_600_000;
+}
+
 export async function openSession(): Promise<Session | null> {
   return (await db.sessions.filter((s) => s.end === null).first()) ?? null;
 }
@@ -49,7 +54,7 @@ export async function stopSession(id: string, catchCount: number, x: Covariates 
 export async function personalCoefficients(): Promise<Record<CovKey, number> | null> {
   const rows = (await db.sessions.toArray())
     .filter((s) => s.end !== null && s.x)
-    .map((s) => ({ x: s.x!, hours: (Date.parse(s.end!) - Date.parse(s.start)) / 3_600_000, catches: s.catchCount }))
+    .map((s) => ({ x: s.x!, hours: sessionHours(s), catches: s.catchCount }))
     .filter((r) => r.hours > 0);
   return rows.length >= MIN_SESSIONS ? fitPersonal(rows, personalPrior()) : null;
 }

@@ -2,7 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { db } from '../../data/db';
+import { sessionCatchCount } from '../../data/catches';
 import { getPlace } from '../../data/location';
 import { type Session, addPastSession, openSession, startSession, stopSession } from '../../data/sessions';
 import { fetchConditions } from '../../data/open-meteo';
@@ -38,7 +38,7 @@ export class SessionScreen {
     const open = await openSession();
     this.open.set(open);
     // Prefill with the catches logged during this session; the person can correct it.
-    if (open) this.catchCount.set(await db.catches.where({ sessionId: open.id }).count().catch(() => 0));
+    if (open) this.catchCount.set(await sessionCatchCount(open.id));
   }
 
   private async where() {
@@ -72,8 +72,12 @@ export class SessionScreen {
   // Times come from <input type="datetime-local"> (the phone's own time).
   async addPast(start: string, end: string, catchCount: number): Promise<void> {
     const where = await this.where();
-    if (!where || !start || !end) {
-      this.error.set(where ? 'session.endBeforeStart' : 'session.noPlace');
+    if (!start || !end) {
+      this.error.set('session.datesRequired');
+      return;
+    }
+    if (!where) {
+      this.error.set('session.noPlace');
       return;
     }
     try {

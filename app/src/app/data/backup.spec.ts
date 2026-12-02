@@ -7,7 +7,7 @@ import { getSetting, setSetting } from './settings';
 
 const catchAt = (updatedAt: string, notes: string): Catch => ({ ...newCatch(), id: 'c1', speciesId: 'bass', notes, updatedAt });
 
-describe('backup file', { timeout: 20_000 }, () => {
+describe('backup file', () => {
   beforeEach(async () => {
     await db.catches.clear();
     await db.sessions.clear();

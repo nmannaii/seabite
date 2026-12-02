@@ -283,7 +283,8 @@
     "future": "Une session passée ne peut pas finir dans le futur.",
     "noPlace": "Choisissez d'abord un lieu dans Aujourd'hui.",
     "banner": "En pêche depuis {{time}}",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "datesRequired": "Indiquez le début et la fin."
   },
   "stats": {
     "title": "Vos statistiques",

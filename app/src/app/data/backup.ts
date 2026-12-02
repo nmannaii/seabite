@@ -7,6 +7,7 @@ import JSZip from 'jszip';
 import type { Catch } from './catches';
 import { db } from './db';
 import type { Session } from './sessions';
+import { toBase64 } from './photos';
 import { getSetting, setSetting } from './settings';
 
 const VERSION = 1;
@@ -71,12 +72,7 @@ export async function exportBackup(): Promise<void> {
   const blob = await buildBackup();
   const name = `seabite-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   if (Capacitor.isNativePlatform()) {
-    const data = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve((reader.result as string).split(',')[1]);
-      reader.readAsDataURL(blob);
-    });
-    const { uri } = await Filesystem.writeFile({ path: name, directory: Directory.Cache, data });
+    const { uri } = await Filesystem.writeFile({ path: name, directory: Directory.Cache, data: await toBase64(blob) });
     await Share.share({ files: [uri] });
     return;
   }

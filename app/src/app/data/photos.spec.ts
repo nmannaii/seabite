@@ -4,9 +4,9 @@ import { addPhoto } from './photos';
 
 // The camera and the JPEG re-encoding need a phone/browser; here they return a fixed small image.
 vi.mock('@capacitor/camera', () => ({
-  Camera: { getPhoto: async () => ({ base64String: 'AAAA', format: 'jpeg' }) },
+  Camera: { getPhoto: async () => ({ webPath: 'data:image/jpeg;base64,AAAA', format: 'jpeg' }) },
   CameraSource: { Camera: 'CAMERA', Photos: 'PHOTOS' },
-  CameraResultType: { Base64: 'base64' },
+  CameraResultType: { Uri: 'uri' },
 }));
 
 // jsdom has no image decoding or canvas: a 4000 × 3000 photo and a canvas that records its size.
@@ -27,8 +27,7 @@ beforeEach(() => {
   vi.stubGlobal('OffscreenCanvas', FakeCanvas);
 });
 
-// Filesystem's web version (IndexedDB) is slow when the whole suite runs in parallel: allow 20 s.
-describe('catch photos', { timeout: 20_000 }, () => {
+describe('catch photos', () => {
   it('saves the photo as a file path, never a blob: or data: URL', async () => {
     const c = newCatch();
     const path = await addPhoto(c.id, 'camera');

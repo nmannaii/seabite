@@ -62,3 +62,8 @@ export function catchProblems(c: Catch, species: Species[], now: Date): { errors
   if (minCm && c.lengthMm !== null && c.lengthMm < minCm * 10) warnings.push('log.belowLegalSize');
   return { errors, warnings };
 }
+
+// Fish logged during a session (a row with count 3 is 3 fish).
+export async function sessionCatchCount(sessionId: string): Promise<number> {
+  return (await db.catches.where({ sessionId }).toArray()).reduce((sum, c) => sum + c.count, 0);
+}

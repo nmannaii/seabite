@@ -26,19 +26,3 @@ label {
   gap: 4px;
 }
 
-input {
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--sb-outline);
-  border-radius: var(--sb-radius-xs);
-  background: var(--sb-surface);
-  color: var(--sb-on-surface);
-}
-
-.muted {
-  color: var(--sb-on-surface-variant);
-}
-
-.error {
-  color: var(--sb-error);
-}

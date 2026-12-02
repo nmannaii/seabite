@@ -86,14 +86,15 @@ export class TodayScreen {
     const conditions = await fetchConditions(place.lat, place.lon);
     this.conditions.set(conditions);
     if (conditions) {
-      const [species, cells, percentiles, members, spots] = await Promise.all([
+      const [species, cells, percentiles, members, spots, personal] = await Promise.all([
         loadStatic<Species[]>('species'),
         loadStatic<Cell[]>('cells'),
         loadStatic<PercentilesFile>('percentiles'),
         fetchEnsemble(place.lat, place.lon, conditions.hours),
         loadStatic<Spot[]>('spots'),
+        personalCoefficients(),
       ]);
-      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members, await personalCoefficients()));
+      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members, personal));
       this.inSeason.set(inSeasonNow(conditions.hours, place, species, cells, percentiles));
       // S-10 item 9: the 3 best spots within 25 km today
       this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0, { species, cells, percentiles })).slice(0, 3));

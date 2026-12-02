@@ -10,10 +10,10 @@ export const MAX_PHOTOS = 4; // spec 09 S-31
 export async function addPhoto(catchId: string, source: 'camera' | 'gallery'): Promise<string> {
   const photo = await Camera.getPhoto({
     source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos,
-    resultType: CameraResultType.Base64,
+    resultType: CameraResultType.Uri,
     quality: 90,
   });
-  const original = await (await fetch(`data:image/${photo.format};base64,${photo.base64String}`)).blob();
+  const original = await (await fetch(photo.webPath!)).blob();
   const jpeg = await reencodeJpeg(original); // ≤ 2048 px, no EXIF (no location)
 
   const folder = `photos/${catchId}`;
@@ -37,9 +37,12 @@ export async function deletePhotos(catchId: string): Promise<void> {
   await Filesystem.rmdir({ path: `photos/${catchId}`, directory: Directory.Data, recursive: true }).catch(() => {});
 }
 
-async function toBase64(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary);
+// Filesystem.writeFile takes base64 text; FileReader makes it without a byte-by-byte loop.
+export function toBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }

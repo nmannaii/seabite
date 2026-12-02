@@ -16,7 +16,7 @@ function toLocalInput(iso: string): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-// S-31 Catch editor, without photos (Task 25) and without visibility (no accounts). Routes /log/new, /log/:id.
+// S-31 Catch editor, with up to 4 photos, without visibility (no accounts). Routes /log/new, /log/:id.
 @Component({
   selector: 'app-catch-editor',
   imports: [MatButtonModule, TranslatePipe],
@@ -50,7 +50,8 @@ export class CatchEditor implements OnInit {
     try {
       const path = await addPhoto(this.draft().id, source);
       this.set({ photoPaths: [...this.draft().photoPaths, path] });
-      await this.showPhotos();
+      const src = await photoUrl(path);
+      this.photoSrc.update((m) => ({ ...m, [path]: src }));
     } catch {
       // cancelled or permission refused: nothing to do
     }
@@ -90,7 +91,7 @@ export class CatchEditor implements OnInit {
     if (errors.length) return;
     // The position is private; it is taken from GPS or the saved governorate when none was given.
     // A catch logged while a session is open belongs to it, and is caught where the session is.
-    const session = c.sessionId === null ? await openSession() : null;
+    const session = !this.id() && c.sessionId === null ? await openSession() : null; // new catches only
     if (session) c = { ...c, sessionId: session.id, spotId: c.spotId ?? session.spotId, lat: c.lat ?? session.lat, lon: c.lon ?? session.lon };
     if (c.lat === null) {
       const place = await getPlace();

@@ -31,20 +31,19 @@ export function averageCovariates(hourly: Covariates[]): Covariates {
   ) as Covariates;
 }
 
-// Poisson regression, maximum a posteriori with Gaussian priors, by Newton's method:
+// 14 §4 / 13 §5: fit the weights to the owner's catches and effort. Poisson regression, maximum a posteriori with Gaussian priors, by Newton's method:
 //   catches_i ~ Poisson(hours_i · exp(a + Σ β_k x_ik)),  β_k ~ Normal(mean_k, sd_k²),  a ~ Normal(0, 10²).
 // A missing covariate (null) counts as 0 for that session. Keys never seen keep their prior mean.
 export function fitPersonal(rows: SessionRow[], prior: Prior): Record<CovKey, number> {
   if (!rows.length) return { ...prior.mean };
-  const keys = COV_KEYS;
-  const n = keys.length + 1; // θ = [a, β…]
-  const means = [0, ...keys.map((k) => prior.mean[k])];
-  const precisions = [1 / INTERCEPT_SD ** 2, ...keys.map((k) => 1 / prior.sd[k] ** 2)];
-  const design = rows.map((r) => [1, ...keys.map((k) => r.x[k] ?? 0)]);
+  const n = COV_KEYS.length + 1; // θ = [a, β…]
+  const means = [0, ...COV_KEYS.map((k) => prior.mean[k])];
+  const precisions = [1 / INTERCEPT_SD ** 2, ...COV_KEYS.map((k) => 1 / prior.sd[k] ** 2)];
+  const design = rows.map((r) => [1, ...COV_KEYS.map((k) => r.x[k] ?? 0)]);
   // Start the intercept at the overall log catch rate, the slopes at their priors.
   const totalCatches = rows.reduce((s, r) => s + r.catches, 0);
   const totalHours = rows.reduce((s, r) => s + r.hours, 0);
-  const theta = [Math.log(Math.max(totalCatches, 0.5) / totalHours), ...keys.map((k) => prior.mean[k])];
+  const theta = [Math.log(Math.max(totalCatches, 0.5) / totalHours), ...COV_KEYS.map((k) => prior.mean[k])];
 
   for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
     // gradient g and negative Hessian H of the log posterior
@@ -62,7 +61,7 @@ export function fitPersonal(rows: SessionRow[], prior: Prior): Record<CovKey, nu
     for (let j = 0; j < n; j++) theta[j] += step[j];
     if (Math.max(...step.map(Math.abs)) < 1e-6) break;
   }
-  return Object.fromEntries(keys.map((k, j) => [k, theta[j + 1]])) as Record<CovKey, number>;
+  return Object.fromEntries(COV_KEYS.map((k, j) => [k, theta[j + 1]])) as Record<CovKey, number>;
 }
 
 // Solves A·s = b by Gaussian elimination with partial pivoting (A is small: 17 × 17).
@@ -84,14 +83,3 @@ function solve(A: number[][], b: number[]): number[] {
   return s;
 }
 
-// A small seeded random generator (mulberry32), for repeatable tests.
-export function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}

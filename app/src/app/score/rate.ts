@@ -49,7 +49,9 @@ export function rateHours(
     const m = monthOf(h);
     const lead = species.reduce((best, s) => (s.season[m - 1] > best.season[m - 1] ? s : best), species[0]);
     const g = pct[m].groups[species.length === 1 ? lead.group : 'any']!;
-    const beta = personal ?? priorsFor(lead.group, place.structure, place.gabes);
+    // Personal coefficients replace the priors except temp, which sessions never learn (no species).
+    const prior = priorsFor(lead.group, place.structure, place.gabes);
+    const beta = personal ? { ...personal, temp: prior.temp } : prior;
     const why = relativeRate({ ...x[i], temp: tempCovariate(h.sstC, lead) }, beta, { ...pct[m].means, temp: g.tempMean });
     return { time: h.time, percentile, stars: starsFromPercentile(percentile), dangerous, contributions: why.contributions };
   });

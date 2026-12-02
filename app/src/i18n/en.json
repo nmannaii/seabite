@@ -283,7 +283,8 @@
     "future": "A past session cannot end in the future.",
     "noPlace": "Choose a place on Today first.",
     "banner": "Fishing since {{time}}",
-    "open": "Open"
+    "open": "Open",
+    "datesRequired": "Enter both the start and the end."
   },
   "stats": {
     "title": "Your statistics",

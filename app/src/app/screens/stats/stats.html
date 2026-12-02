@@ -27,7 +27,7 @@
         @for (value of s.byMonth; track $index) {
           <div class="month">
             <div class="bar" [style.height.%]="barHeight(s, value)"></div>
-            <span class="sb-label-small muted">{{ monthName($index) }}</span>
+            <span class="sb-label-small muted">{{ monthNames[$index] }}</span>
           </div>
         }
       </div>
