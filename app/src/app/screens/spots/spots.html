@@ -7,3 +7,37 @@
   }
 </div>
 <p class="attribution sb-label-small muted">{{ attribution }}</p>
+
+<!-- Ranked nearby spots (spec 10 §5) -->
+<section class="sheet">
+  <h2 class="sb-title-medium">{{ 'spots.best' | translate }}</h2>
+  <mat-chip-listbox [value]="dayOffset()" (change)="setDay($event.value ?? 0)" [attr.aria-label]="'spots.day' | translate">
+    @for (d of days; track d) {
+      <mat-chip-option [value]="d">{{ dayLabel(d) }}</mat-chip-option>
+    }
+  </mat-chip-listbox>
+  <mat-chip-listbox [value]="radius()" (change)="setRadius($event.value ?? 25)" [attr.aria-label]="'spots.radius' | translate">
+    @for (km of radii; track km) {
+      <mat-chip-option [value]="km"><span class="num">{{ km }} km</span></mat-chip-option>
+    }
+  </mat-chip-listbox>
+
+  @if (noPlace()) {
+    <p class="sb-body-medium muted">{{ 'spots.noPlace' | translate }}</p>
+  } @else if (!ranked().length) {
+    <p class="sb-body-medium muted">{{ 'spots.none' | translate }}</p>
+  }
+  <ul class="ranked">
+    @for (r of ranked(); track r.spot.id) {
+      <li>
+        <a [routerLink]="['/spots', r.spot.id]">
+          <span class="name sb-body-large">{{ name(r.spot) }}</span>
+          <span class="meta sb-body-small muted">
+            <span class="num">{{ r.distanceKm.toFixed(1) }} km</span> · {{ 'structure.' + r.spot.structure | translate }}
+          </span>
+          <app-stars [count]="r.stars" />
+        </a>
+      </li>
+    }
+  </ul>
+</section>

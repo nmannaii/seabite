@@ -1,0 +1,46 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { applyLanguage, provideI18n } from '../../i18n';
+import { seedStatic, spot, stubOpenMeteo } from '../../testing/seed';
+import { SpotDetailScreen } from './spot-detail';
+
+async function render(id: string) {
+  TestBed.configureTestingModule({ imports: [SpotDetailScreen], providers: [provideI18n(), provideRouter([])] });
+  await applyLanguage('en', TestBed.inject(TranslateService));
+  const fixture = TestBed.createComponent(SpotDetailScreen);
+  fixture.componentRef.setInput('id', id);
+  await fixture.componentInstance.load();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+describe('Spot detail', () => {
+  beforeEach(async () => {
+    vi.unstubAllGlobals();
+    stubOpenMeteo();
+    await seedStatic([spot('a', 36.86, 11.1), spot('mpa', 36.86, 11.11, { restricted: true })]);
+  });
+
+  it('shows name, open-data label, depth, orientation, stars and a navigate link', async () => {
+    const el = await render('a');
+    expect(el.querySelector('h1')?.textContent).toContain('Spot a');
+    expect(el.textContent).toContain('From open data — not checked on site');
+    expect(el.textContent).toContain('6.5 m');
+    expect(el.textContent).toContain('Faces east');
+    expect(el.querySelector('.stars')).not.toBeNull();
+    expect(el.querySelector('a.navigate')?.getAttribute('href')).toBe('geo:36.86,11.1?q=36.86,11.1(Spot%20a)');
+  });
+
+  it('a spot in a protected area says no fishing and shows no stars', async () => {
+    const el = await render('mpa');
+    expect(el.textContent).toContain('Protected area — fishing not allowed');
+    expect(el.querySelector('.stars')).toBeNull();
+  });
+
+  it('an unknown id says the spot was not found', async () => {
+    const el = await render('nope');
+    expect(el.textContent).toContain('Spot not found');
+  });
+});

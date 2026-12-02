@@ -41,7 +41,9 @@
     "now": "Now",
     "fishingNow": "Fishing now",
     "windows": "Best times in the next 24 hours",
-    "forecastLink": "7-day forecast"
+    "forecastLink": "7-day forecast",
+    "inSeason": "In season now",
+    "nearby": "Best spots nearby"
   },
   "cond": {
     "wind": "Wind",
@@ -173,6 +175,39 @@
     "count": "Spots: {{count}}",
     "openData": "From open data — not checked on site",
     "map": "Map of fishing spots",
-    "noMap": "The map is not available yet."
+    "noMap": "The map is not available yet.",
+    "best": "Best spots nearby",
+    "day": "Day",
+    "radius": "Distance",
+    "today": "Today",
+    "noPlace": "Choose a place on Today to see spots nearby.",
+    "none": "No spots in this area."
+  },
+  "structure": {
+    "pier": "Jetty",
+    "rocks": "Rocks",
+    "beach": "Beach",
+    "harbour": "Harbour",
+    "other": "Shore"
+  },
+  "spot": {
+    "missing": "Spot not found.",
+    "protected": "Protected area — fishing not allowed",
+    "depth": "Depth 50 m out",
+    "orientation": "Orientation",
+    "faces": "Faces {{dir}}",
+    "rules": "Rules",
+    "rulesText": "Check the minimum sizes and closed seasons before keeping a fish. Never fish inside a protected area.",
+    "navigate": "Navigate"
+  },
+  "dir": {
+    "n": "north",
+    "ne": "north-east",
+    "e": "east",
+    "se": "south-east",
+    "s": "south",
+    "sw": "south-west",
+    "w": "west",
+    "nw": "north-west"
   }
 }

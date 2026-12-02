@@ -132,3 +132,26 @@ describe('Today', () => {
     expect(el.textContent).toContain('Stars are not available yet');
   });
 });
+
+describe('Today: in season and spots nearby (S-10 items 8–9)', () => {
+  beforeEach(async () => {
+    vi.unstubAllGlobals();
+    const { seedStatic, spot, stubOpenMeteo } = await import('../../testing/seed');
+    stubOpenMeteo();
+    await seedStatic([spot('a', 36.86, 11.1), spot('b', 36.9, 11.1), spot('c', 36.88, 11.1), spot('d', 36.87, 11.1)]);
+    await setSetting('place', 'nabeul');
+  });
+
+  it('lists the species in season this month, not the others', async () => {
+    const el = await renderToday();
+    const names = [...el.querySelectorAll('.season li .name')].map((n) => n.textContent?.trim());
+    expect(names.sort()).toEqual(['bass (en)', 'bream (en)']);
+  });
+
+  it('shows the top 3 spots nearby with links', async () => {
+    const el = await renderToday();
+    const links = [...el.querySelectorAll('.nearby li a')];
+    expect(links.length).toBe(3);
+    expect(links[0].getAttribute('href')).toMatch(/^\/spots\//);
+  });
+});

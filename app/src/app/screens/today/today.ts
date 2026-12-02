@@ -9,29 +9,21 @@ import { getSetting, setSetting } from '../../data/settings';
 import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
 import type { Lang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
-import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
+import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
 import { moonFraction, sunTimes } from '../../score/astro';
-import { explain } from '../../score/explain';
-import type { Hour, Species } from '../../score/model';
-import { lastHourPercentile, rateHours } from '../../score/rate';
-import { dangerFromMembers, dangerLevel } from '../../score/safety';
-import { bestWindows, confidenceFrom, starsFromPercentile } from '../../score/stars';
+import type { Species } from '../../score/model';
+import { NowRatingCard } from '../../shared/now-rating';
+import { type NowRating, hourIndex, inSeasonNow, rateNow } from '../../shared/rate-now';
 import { StarsRow } from '../../shared/stars';
+import { nearbyRanked } from '../spots/ranking';
 import { tideSummary } from '../../score/tide';
 
 
-// What the stars card and the danger banner show (spec 09 S-10 items 2, 4, 5).
-export type TodayRating = {
-  danger: { level: 'none' | 'caution' | 'danger'; hit: number; total: number };
-  stars: { count: number; labelKey: string; confidence: 'high' | 'medium' | 'low'; why: string[] } | null;
-  windows: { start: string; end: string; stars: number }[];
-};
-
 // S-10 Today: place, danger, stars with confidence and "why", best windows, conditions now, tide,
-// sun and moon (spec 09 S-10 items 1–7). Species in season and spots nearby come in Task 21.
+// sun and moon, species in season, spots nearby (spec 09 S-10 items 1–10).
 @Component({
   selector: 'app-today',
-  imports: [MatButtonModule, MatSelectModule, RouterLink, StarsRow, TranslatePipe],
+  imports: [MatButtonModule, MatSelectModule, NowRatingCard, RouterLink, StarsRow, TranslatePipe],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })
@@ -43,8 +35,9 @@ export class TodayScreen {
   protected readonly conditions = signal<Conditions | null>(null);
   protected readonly state = signal<'loading' | 'pick-place' | 'unavailable' | 'ready'>('loading');
   protected readonly windUnit = signal<WindUnit>('kmh');
-  protected readonly rating = signal<TodayRating | null>(null);
-  protected readonly showWhy = signal(false);
+  protected readonly rating = signal<NowRating | null>(null);
+  protected readonly inSeason = signal<{ species: Species; stars: number | null }[]>([]);
+  protected readonly nearby = signal<{ spot: Spot; distanceKm: number }[]>([]);
 
   // Resolves when the first load is done (tests wait on it).
   readonly loaded = this.load();
@@ -90,13 +83,17 @@ export class TodayScreen {
     const conditions = await fetchConditions(place.lat, place.lon);
     this.conditions.set(conditions);
     if (conditions) {
-      const [species, cells, percentiles, members] = await Promise.all([
+      const [species, cells, percentiles, members, spots] = await Promise.all([
         loadStatic<Species[]>('species'),
         loadStatic<Cell[]>('cells'),
         loadStatic<PercentilesFile>('percentiles'),
         fetchEnsemble(place.lat, place.lon, conditions.hours),
+        loadStatic<Spot[]>('spots'),
       ]);
-      this.rating.set(rateToday(conditions.hours, place, species, cells, percentiles, members));
+      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members));
+      this.inSeason.set(inSeasonNow(conditions.hours, place, species, cells, percentiles));
+      // S-10 item 9: the 3 best spots within 25 km today
+      this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0)).slice(0, 3));
     }
     this.state.set(conditions ? 'ready' : 'unavailable');
   }
@@ -106,6 +103,12 @@ export class TodayScreen {
     await this.load();
   }
 
+  protected speciesName(s: Species) {
+    return s.names[this.lang];
+  }
+  protected spotName(s: Spot) {
+    return s.names[this.lang];
+  }
   private get lang(): Lang {
     return (this.translate.getCurrentLang() ?? 'en') as Lang;
   }
@@ -119,54 +122,3 @@ export class TodayScreen {
     return formatWind(kmh, this.windUnit());
   }
 }
-
-// Index of the forecast hour closest to `t`.
-function hourIndex(hours: Hour[], t: number): number {
-  return hours.reduce((best, h, i) => (Math.abs(Date.parse(h.time) - t) < Math.abs(Date.parse(hours[best].time) - t) ? i : best), 0);
-}
-
-export function rateToday(
-  hours: Hour[],
-  where: PlaceChoice,
-  species: Species[] | null,
-  cells: Cell[] | null,
-  percentiles: PercentilesFile | null,
-  members: Hour[][] | null,
-): TodayRating {
-  const now = hourIndex(hours, Date.now());
-  // A place that is not a spot has no known shore or structure: the strictest safety limits apply
-  // (rocks), while the stars use the shared reference place anyway (Task 8 starPlace).
-  const cell = nearestCell(cells ?? [], where.lat, where.lon);
-  const place = { lat: where.lat, lon: where.lon, shoreNormalDeg: null, structure: 'rocks' as const, gabes: cell?.gabes ?? false };
-
-  // Danger now: N of M ensemble forecasts; without the ensemble, the single forecast counts as 1 of 1.
-  const danger = dangerFromMembers(members ? members.map((m) => m[now]) : [hours[now]], place.structure);
-  const level = dangerLevel(danger);
-
-  const pct = cell && percentiles?.cells[cell.id];
-  if (!species?.length || !pct) return { danger: { level, ...danger }, stars: null, windows: [] };
-
-  const rated = rateHours(hours, place, species, pct);
-  const r = rated[now];
-  if (r.stars === null) return { danger: { level, ...danger }, stars: null, windows: [] };
-
-  // Confidence from the spread of the members' percentiles; forced low when sea data is missing (Review Focus 2).
-  const memberPercentiles = (members ?? [])
-    .map((m) => lastHourPercentile(m.slice(Math.max(0, now - 3), now + 1), place, species, pct))
-    .filter((p): p is number => p !== null);
-  const seaMissing = hours[now].hsM === null || hours[now].sstC === null;
-  const confidence = seaMissing || memberPercentiles.length < 2 ? 'low' : confidenceFrom(memberPercentiles);
-
-  // Best 3-hour windows in the next 24 hours (spec 09 S-10 item 5)
-  const next24 = rated
-    .slice(now, now + 24)
-    .filter((h): h is typeof h & { percentile: number } => h.percentile !== null);
-  const windows = bestWindows(next24).map((w) => ({ start: w.start, end: w.end, stars: starsFromPercentile(w.percentile) }));
-
-  return {
-    danger: { level, ...danger },
-    stars: { count: r.stars, labelKey: `stars.${r.stars}`, confidence, why: explain(r.contributions) },
-    windows,
-  };
-}
-

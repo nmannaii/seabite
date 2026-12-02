@@ -1,16 +1,21 @@
 import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { MatChipsModule } from '@angular/material/chips';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Spot, loadStatic, tileUrl } from '../../data/static-data';
+import { getPlace } from '../../data/location';
 import { type Lang, currentTheme } from '../../i18n';
+import { starsFromPercentile } from '../../score/stars';
+import { StarsRow } from '../../shared/stars';
+import { nearbyRanked } from './ranking';
 import type { GeoJSONSource } from 'maplibre-gl';
 import { ATTRIBUTION, mapStyle, spotsGeoJson } from './map-data';
 
-// S-20 Spots map (plan Task 20, mockup spec/mockups/04-spots.png): base map, depth lines, spots and
-// "no fishing" markers. Tap a spot → /spots/:id.
+// S-20 Spots (plan Tasks 20–21, mockup spec/mockups/04-spots.png): the map (base, depth lines, spots,
+// "no fishing" markers) and the nearby spots ranked for a chosen day and radius. Tap a spot → /spots/:id.
 @Component({
   selector: 'app-spots',
-  imports: [TranslatePipe],
+  imports: [MatChipsModule, RouterLink, StarsRow, TranslatePipe],
   templateUrl: './spots.html',
   styleUrl: './spots.scss',
 })
@@ -21,6 +26,13 @@ export class SpotsScreen {
   protected readonly attribution = ATTRIBUTION;
   protected readonly spots = signal<Spot[]>([]);
   protected readonly mapFailed = signal(false);
+  protected readonly radii = [5, 10, 25, 50];
+  protected readonly radius = signal(25);
+  protected readonly dayOffset = signal(0);
+  protected readonly days = Array.from({ length: 7 }, (_, i) => i);
+  protected readonly ranked = signal<{ spot: Spot; distanceKm: number; stars: number }[]>([]);
+  protected readonly noPlace = signal(false);
+  private centre: { lat: number; lon: number } | null = null;
   readonly loaded = this.load();
 
   constructor() {
@@ -31,7 +43,41 @@ export class SpotsScreen {
   }
 
   private async load() {
-    this.spots.set((await loadStatic<Spot[]>('spots')) ?? []);
+    const [spots, place] = await Promise.all([loadStatic<Spot[]>('spots'), getPlace()]);
+    this.spots.set(spots ?? []);
+    this.centre = place;
+    this.noPlace.set(!place);
+    await this.rank();
+  }
+
+  async setRadius(km: number) {
+    this.radius.set(km);
+    await this.rank();
+  }
+
+  protected async setDay(offset: number) {
+    this.dayOffset.set(offset);
+    await this.rank();
+  }
+
+  private async rank() {
+    if (!this.centre) return;
+    const ranked = await nearbyRanked(this.spots(), this.centre, this.radius(), this.dayOffset());
+    this.ranked.set(ranked.slice(0, 20).map((r) => ({ spot: r.spot, distanceKm: r.distanceKm, stars: starsFromPercentile(r.percentile) })));
+  }
+
+  protected name(spot: Spot) {
+    return spot.names[this.lang];
+  }
+
+  protected dayLabel(offset: number) {
+    if (offset === 0) return this.translate.instant('spots.today');
+    const date = new Date(Date.now() + offset * 86_400_000);
+    return new Intl.DateTimeFormat(`${this.lang}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', weekday: 'short' }).format(date);
+  }
+
+  private get lang(): Lang {
+    return (this.translate.getCurrentLang() ?? 'en') as Lang;
   }
 
   private async showMap() {
@@ -51,7 +97,7 @@ export class SpotsScreen {
     // Arabic labels need this plugin to join letters and run right to left (bundled, works offline).
     if (getRTLTextPluginStatus() === 'unavailable') setRTLTextPlugin('map/mapbox-gl-rtl-text.js', true);
 
-    const lang = (this.translate.getCurrentLang() ?? 'en') as Lang;
+    const lang = this.lang;
     const theme = currentTheme();
     const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     const map = new Map({

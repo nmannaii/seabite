@@ -24,3 +24,10 @@ export type WindUnit = 'kmh' | 'kn';
 export function formatWind(kmh: number, unit: WindUnit): string {
   return unit === 'kn' ? `${Math.round(kmh / 1.852)} kn` : `${Math.round(kmh)} km/h`;
 }
+
+const TUNIS_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }); // YYYY-MM-DD
+
+// The calendar day in Tunisia of an instant, as YYYY-MM-DD (days of the forecast, Review Focus 3).
+export function tunisDate(iso: string | Date): string {
+  return TUNIS_DATE.format(new Date(iso));
+}

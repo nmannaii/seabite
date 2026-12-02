@@ -5,7 +5,7 @@ import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { getPlace } from '../../data/location';
 import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
 import { getSetting } from '../../data/settings';
-import { type WindUnit, formatTime, formatWind } from '../../format';
+import { type WindUnit, formatTime, formatWind, tunisDate } from '../../format';
 import type { Lang } from '../../i18n';
 import type { Species } from '../../score/model';
 import { type RatedHour, rateHours } from '../../score/rate';
@@ -15,8 +15,6 @@ import { HourChart } from '../../shared/hour-chart';
 import { StarsRow } from '../../shared/stars';
 
 type Row = RatedHour & { windKmh: number; hsM: number | null };
-const TUNIS_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }); // YYYY-MM-DD
-
 type Day = { key: string; label: string; rows: Row[]; dangerous: boolean; stars: number | null };
 
 // S-11 Forecast, 7 days (spec 09 S-11, mockup spec/mockups/02-forecast.png): a strip of days,
@@ -65,7 +63,7 @@ export class ForecastScreen implements OnInit {
   protected readonly days = computed<Day[]>(() => {
     const byDay = new Map<string, Row[]>();
     for (const r of this.rated()) {
-      const key = TUNIS_DATE.format(new Date(r.time));
+      const key = tunisDate(r.time);
       if (!byDay.has(key)) byDay.set(key, []);
       byDay.get(key)!.push(r);
     }

@@ -1,0 +1,54 @@
+@switch (state()) {
+  @case ('loading') {
+    <p class="sb-body-medium muted">{{ 'today.loading' | translate }}</p>
+  }
+  @case ('missing') {
+    <p class="sb-body-medium muted">{{ 'spot.missing' | translate }}</p>
+  }
+  @case ('ready') {
+    @if (spot(); as s) {
+      <header>
+        <h1 class="sb-headline-small">{{ name(s) }}</h1>
+        <p class="sb-body-small muted">{{ 'structure.' + s.structure | translate }} · {{ 'spots.openData' | translate }}</p>
+      </header>
+
+      @if (s.restricted) {
+        <section class="banner" role="alert">
+          <span class="material-symbols-rounded" aria-hidden="true">block</span>
+          <p class="sb-title-small">{{ 'spot.protected' | translate }}</p>
+        </section>
+      } @else if (rating(); as r) {
+        <app-now-rating [rating]="r" />
+      }
+
+      <section class="card facts">
+        @if (s.depth50m !== null) {
+          <div>
+            <span class="sb-label-medium muted">{{ 'spot.depth' | translate }}</span>
+            <span class="num sb-title-medium">{{ (-s.depth50m).toFixed(1) }} m</span>
+          </div>
+        }
+        @if (s.shoreNormalDeg !== null) {
+          <div>
+            <span class="sb-label-medium muted">{{ 'spot.orientation' | translate }}</span>
+            <span class="sb-title-medium">{{ 'spot.faces' | translate: { dir: (facing(s.shoreNormalDeg) | translate) } }}</span>
+          </div>
+        }
+      </section>
+
+      <section class="card">
+        <h2 class="sb-title-medium">{{ 'spot.rules' | translate }}</h2>
+        <p class="sb-body-medium">{{ 'spot.rulesText' | translate }}</p>
+      </section>
+
+      <a mat-flat-button class="navigate" [href]="navigateUrl(s)">
+        <span class="material-symbols-rounded" aria-hidden="true">directions</span>
+        {{ 'spot.navigate' | translate }}
+      </a>
+
+      @if (!s.restricted) {
+        <app-forecast [lat]="'' + s.lat" [lon]="'' + s.lon" />
+      }
+    }
+  }
+}

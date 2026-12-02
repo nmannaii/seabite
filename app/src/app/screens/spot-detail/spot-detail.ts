@@ -1,0 +1,71 @@
+import { Component, type OnInit, inject, input, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { fetchEnsemble } from '../../data/ensemble';
+import { fetchConditions } from '../../data/open-meteo';
+import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
+import type { Lang } from '../../i18n';
+import type { Species } from '../../score/model';
+import { NowRatingCard } from '../../shared/now-rating';
+import { type NowRating, rateNow } from '../../shared/rate-now';
+import { ForecastScreen } from '../forecast/forecast';
+
+const COMPASS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+
+// S-21 Spot page (plan Task 21): name, open-data label, fishing now at this spot (its real structure
+// and shore direction), 7-day forecast, depth, orientation, rules and Navigate. Route /spots/:id.
+@Component({
+  selector: 'app-spot-detail',
+  imports: [ForecastScreen, MatButtonModule, NowRatingCard, TranslatePipe],
+  templateUrl: './spot-detail.html',
+  styleUrl: './spot-detail.scss',
+})
+export class SpotDetailScreen implements OnInit {
+  private readonly translate = inject(TranslateService);
+  readonly id = input.required<string>(); // from the route
+
+  protected readonly state = signal<'loading' | 'missing' | 'ready'>('loading');
+  protected readonly spot = signal<Spot | null>(null);
+  protected readonly rating = signal<NowRating | null>(null);
+
+  ngOnInit() {
+    this.load();
+  }
+
+  async load(): Promise<void> {
+    const spot = (await loadStatic<Spot[]>('spots'))?.find((s) => s.id === this.id()) ?? null;
+    this.spot.set(spot);
+    if (!spot) {
+      this.state.set('missing');
+      return;
+    }
+    // Inside a protected area: no stars at all (CLAUDE.md, protected areas always excluded).
+    if (!spot.restricted) {
+      const conditions = await fetchConditions(spot.lat, spot.lon);
+      if (conditions) {
+        const [species, cells, percentiles, members] = await Promise.all([
+          loadStatic<Species[]>('species'),
+          loadStatic<Cell[]>('cells'),
+          loadStatic<PercentilesFile>('percentiles'),
+          fetchEnsemble(spot.lat, spot.lon, conditions.hours),
+        ]);
+        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members));
+      }
+    }
+    this.state.set('ready');
+  }
+
+  protected name(spot: Spot) {
+    return spot.names[(this.translate.getCurrentLang() ?? 'en') as Lang];
+  }
+
+  // The direction the shore faces, as one of 8 compass points.
+  protected facing(deg: number) {
+    return `dir.${COMPASS[Math.round(deg / 45) % 8]}`;
+  }
+
+  // geo: opens the phone's map app (Android) at the spot.
+  protected navigateUrl(spot: Spot) {
+    return `geo:${spot.lat},${spot.lon}?q=${spot.lat},${spot.lon}(${encodeURIComponent(this.name(spot))})`;
+  }
+}
