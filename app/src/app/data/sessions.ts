@@ -1,7 +1,8 @@
 // Fishing sessions (plan Task 26): the time someone fished at a place, with or without catches.
 // Blank sessions matter: without them the model only ever sees good days (spec 13 §5).
 import { cellIdFor } from '../score/factors';
-import type { Group } from '../score/model';
+import type { CovKey, Covariates, Group } from '../score/model';
+import { MIN_SESSIONS, fitPersonal, personalPrior } from '../score/learn';
 import { db } from './db';
 
 export type Session = {
@@ -14,6 +15,7 @@ export type Session = {
   cellId: string;
   group: Group | null; // what they fished for; null = anything
   catchCount: number;
+  x?: Covariates | null; // mean conditions during the session, saved when it stops (for learning)
   updatedAt: string;
 };
 
@@ -37,9 +39,19 @@ export async function startSession(where: { lat: number; lon: number; spotId?: s
   return session;
 }
 
-export async function stopSession(id: string, catchCount: number): Promise<void> {
+export async function stopSession(id: string, catchCount: number, x: Covariates | null = null): Promise<void> {
   const now = new Date().toISOString();
-  await db.sessions.update(id, { end: now, catchCount, updatedAt: now });
+  await db.sessions.update(id, { end: now, catchCount, x, updatedAt: now });
+}
+
+// The owner's own coefficients (design §5.4 Phase A), or null before MIN_SESSIONS closed sessions
+// with known conditions. Refit each time it is asked for: a few dozen sessions take milliseconds.
+export async function personalCoefficients(): Promise<Record<CovKey, number> | null> {
+  const rows = (await db.sessions.toArray())
+    .filter((s) => s.end !== null && s.x)
+    .map((s) => ({ x: s.x!, hours: (Date.parse(s.end!) - Date.parse(s.start)) / 3_600_000, catches: s.catchCount }))
+    .filter((r) => r.hours > 0);
+  return rows.length >= MIN_SESSIONS ? fitPersonal(rows, personalPrior()) : null;
 }
 
 export async function addPastSession(s: Omit<Session, 'id' | 'cellId' | 'updatedAt'>): Promise<Session> {

@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { fetchEnsemble } from '../../data/ensemble';
+import { personalCoefficients } from '../../data/sessions';
 import { correctionMailto, correctionUrl } from '../../data/feedback';
 import { fetchConditions } from '../../data/open-meteo';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
@@ -51,7 +52,7 @@ export class SpotDetailScreen implements OnInit {
           loadStatic<PercentilesFile>('percentiles'),
           fetchEnsemble(spot.lat, spot.lon, conditions.hours),
         ]);
-        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members));
+        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members, await personalCoefficients()));
       }
     }
     this.state.set('ready');

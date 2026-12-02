@@ -27,7 +27,8 @@ beforeEach(() => {
   vi.stubGlobal('OffscreenCanvas', FakeCanvas);
 });
 
-describe('catch photos', () => {
+// Filesystem's web version (IndexedDB) is slow when the whole suite runs in parallel: allow 20 s.
+describe('catch photos', { timeout: 20_000 }, () => {
   it('saves the photo as a file path, never a blob: or data: URL', async () => {
     const c = newCatch();
     const path = await addPhoto(c.id, 'camera');

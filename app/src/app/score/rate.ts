@@ -31,7 +31,14 @@ function percentileOf(x: Covariates, h: Hour, place: Place, species: Species[], 
 }
 
 // `species`: the species asked for, or every species for "any species" (design §5.8).
-export function rateHours(hours: Hour[], place: Place, species: Species[], pct: PercentileCell): RatedHour[] {
+// `personal`: the owner's own coefficients (Task 28 learn.ts). They change "why" only, never the stars.
+export function rateHours(
+  hours: Hour[],
+  place: Place,
+  species: Species[],
+  pct: PercentileCell,
+  personal: Record<CovKey, number> | null = null,
+): RatedHour[] {
   const x = species.length ? covariatesForHours(hours, place, species[0]) : [];
   return hours.map((h, i) => {
     const dangerous = dangerAt(h, place.structure).dangerous;
@@ -42,7 +49,8 @@ export function rateHours(hours: Hour[], place: Place, species: Species[], pct: 
     const m = monthOf(h);
     const lead = species.reduce((best, s) => (s.season[m - 1] > best.season[m - 1] ? s : best), species[0]);
     const g = pct[m].groups[species.length === 1 ? lead.group : 'any']!;
-    const why = relativeRate({ ...x[i], temp: tempCovariate(h.sstC, lead) }, priorsFor(lead.group, place.structure, place.gabes), { ...pct[m].means, temp: g.tempMean });
+    const beta = personal ?? priorsFor(lead.group, place.structure, place.gabes);
+    const why = relativeRate({ ...x[i], temp: tempCovariate(h.sstC, lead) }, beta, { ...pct[m].means, temp: g.tempMean });
     return { time: h.time, percentile, stars: starsFromPercentile(percentile), dangerous, contributions: why.contributions };
   });
 }

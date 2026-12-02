@@ -6,7 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
-import { type Session, openSession } from '../../data/sessions';
+import { type Session, openSession, personalCoefficients } from '../../data/sessions';
 import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
 import { type Lang, currentLang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
@@ -93,7 +93,7 @@ export class TodayScreen {
         fetchEnsemble(place.lat, place.lon, conditions.hours),
         loadStatic<Spot[]>('spots'),
       ]);
-      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members));
+      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members, await personalCoefficients()));
       this.inSeason.set(inSeasonNow(conditions.hours, place, species, cells, percentiles));
       // S-10 item 9: the 3 best spots within 25 km today
       this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0, { species, cells, percentiles })).slice(0, 3));

@@ -3,7 +3,7 @@
 import type { Cell, PercentilesFile } from '../data/static-data';
 import { nearestCell } from '../data/static-data';
 import { explain } from '../score/explain';
-import type { Hour, Place, Species, Structure } from '../score/model';
+import type { CovKey, Hour, Place, Species, Structure } from '../score/model';
 import { lastHourPercentile, rateHours } from '../score/rate';
 import { dangerFromMembers, dangerLevel } from '../score/safety';
 import { bestWindows, confidenceFrom, starsFromPercentile } from '../score/stars';
@@ -44,6 +44,7 @@ export function rateNow(
   cells: Cell[] | null,
   percentiles: PercentilesFile | null,
   members: Hour[][] | null,
+  personal: Record<CovKey, number> | null = null, // the owner's coefficients: "why" only (Task 28)
 ): NowRating {
   const now = hourIndex(hours, Date.now());
   const cell = nearestCell(cells ?? [], where.lat, where.lon);
@@ -56,7 +57,7 @@ export function rateNow(
   const pct = cell && percentiles?.cells[cell.id];
   if (!species?.length || !pct) return { danger: { level, ...danger }, stars: null, windows: [] };
 
-  const rated = rateHours(hours, place, species, pct);
+  const rated = rateHours(hours, place, species, pct, personal);
   const r = rated[now];
   if (r.stars === null) return { danger: { level, ...danger }, stars: null, windows: [] };
 

@@ -5,7 +5,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { db } from '../../data/db';
 import { getPlace } from '../../data/location';
 import { type Session, addPastSession, openSession, startSession, stopSession } from '../../data/sessions';
+import { fetchConditions } from '../../data/open-meteo';
+import { loadStatic } from '../../data/static-data';
 import { formatTime } from '../../format';
+import { averageCovariates } from '../../score/learn';
+import { covariatesForHours, type Covariates, type Species } from '../../score/model';
+import { placeFor } from '../../shared/rate-now';
 import { currentLang } from '../../i18n';
 
 // /session (plan Task 26): the open session with Stop, or Start here and the "add a past session" form.
@@ -59,7 +64,7 @@ export class SessionScreen {
   async stop(): Promise<void> {
     const open = this.open();
     if (!open) return;
-    await stopSession(open.id, this.catchCount());
+    await stopSession(open.id, this.catchCount(), await conditionsDuring(open));
     this.open.set(null);
     await this.router.navigate(['/log']);
   }
@@ -86,4 +91,15 @@ export class SessionScreen {
   protected time(iso: string) {
     return formatTime(iso, currentLang(this.translate));
   }
+}
+
+// Mean conditions over the session's hours, from the forecast kept for its place (for learning, Task 28).
+// The sea temperature term depends on the species, so it is left out (null).
+async function conditionsDuring(session: Session): Promise<Covariates | null> {
+  const [conditions, species] = await Promise.all([fetchConditions(session.lat, session.lon), loadStatic<Species[]>('species')]);
+  const end = Date.now();
+  const hours = (conditions?.hours ?? []).filter((h) => Date.parse(h.time) >= Date.parse(session.start) - 3_600_000 && Date.parse(h.time) <= end);
+  if (!hours.length || !species?.length) return null;
+  const x = averageCovariates(covariatesForHours(hours, placeFor(session, null), species[0]));
+  return { ...x, temp: null };
 }
