@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="sheet.css">
+<style>
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.scheme { border-radius: 16px; padding: 20px; border: 1px solid var(--sb-outline-variant); }
+.pairs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sw { height: 74px; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 16px; font-weight: 500; }
+.sw .mono { opacity: .9; }
+.surf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+.surf .sw { height: 64px; }
+h3 { font-size: 16px; line-height: 24px; font-weight: 500; margin: 14px 0 8px; }
+</style></head><body>
+<h1>Seabite colour roles</h1>
+<div class="sub">Material 3 · generated from seed #1F5FA8 (Mediterranean blue) and tertiary #C8A165 (sand) · design/tokens.json</div>
+<div class="cols">
+  <div class="scheme" id="light"><h2 style="margin-top:0">Light (default)</h2></div>
+  <div class="scheme dark-scope" id="dark"><h2 style="margin-top:0">Dark</h2></div>
+</div>
+<script>
+const groups = [
+  ['Accent', [['primary','on-primary'],['primary-container','on-primary-container'],['secondary','on-secondary'],['secondary-container','on-secondary-container'],
+              ['tertiary','on-tertiary'],['tertiary-container','on-tertiary-container'],['error','on-error'],['error-container','on-error-container']]],
+];
+const surfaces = ['surface-container-lowest','surface-container-low','surface-container','surface-container-high','surface-container-highest',
+                  'surface','surface-dim','surface-bright','surface-variant','inverse-surface'];
+const lines = ['on-surface','on-surface-variant','outline','outline-variant','inverse-primary'];
+function build(el, isDark) {
+  document.documentElement.classList.toggle('dark', isDark);
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue('--sb-' + n).trim();
+  let h = '<h3>Accent roles</h3><div class="pairs">';
+  for (const [bg, fg] of groups[0][1]) h += `<div class="sw" style="background:${v(bg)};color:${v(fg)}"><b>${bg}</b><span class="mono">${v(bg)} / ${v(fg)}</span></div>`;
+  h += '</div><h3>Surfaces</h3><div class="surf">';
+  for (const s of surfaces) h += `<div class="sw" style="background:${v(s)};color:${s==='inverse-surface'?v('inverse-on-surface'):v('on-surface')};border:1px solid ${v('outline-variant')}"><b>${s.replace('surface-container','container')}</b><span class="mono">${v(s)}</span></div>`;
+  h += '</div><h3>Text and lines</h3><div class="surf">';
+  for (const s of lines) h += `<div class="sw" style="background:${v(s)};color:${['outline-variant','inverse-primary'].includes(s)?v('on-surface'):v('surface')}"><b>${s}</b><span class="mono">${v(s)}</span></div>`;
+  h += '</div>';
+  el.innerHTML += h;
+  el.style.background = v('surface'); el.style.color = v('on-surface');
+}
+build(document.getElementById('dark'), true);
+build(document.getElementById('light'), false);
+</script>
+</body></html>

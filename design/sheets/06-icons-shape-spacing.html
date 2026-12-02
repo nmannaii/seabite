@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="sheet.css">
+<style>
+.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.ic { background: var(--sb-surface-container-low); border-radius: 12px; padding: 12px 6px; text-align: center; font-size: 11px; color: var(--sb-on-surface-variant); }
+.ic .ms { font-size: 28px; color: var(--sb-on-surface); display: block; margin: 0 auto 6px; }
+.shapes { display: flex; gap: 16px; align-items: flex-end; }
+.shape { width: 110px; height: 80px; background: var(--sb-primary-container); color: var(--sb-on-primary-container); display: grid; place-items: center; font-size: 12px; text-align: center; }
+.space { display: flex; gap: 16px; align-items: flex-end; }
+.bar { background: var(--sb-tertiary); height: 24px; }
+.elev { display: flex; gap: 12px; }
+.elev div { width: 140px; height: 80px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; text-align: center; border: 1px solid var(--sb-outline-variant); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+</style></head><body>
+<h1>Icons, shape, spacing, elevation, motion</h1>
+<div class="sub">Material Symbols Rounded, weight 400, filled only for the active navigation item · one style everywhere · no emoji</div>
+<h2>Icons used in Seabite</h2>
+<div class="icons" id="icons"></div>
+<div class="cols">
+<div>
+  <h2>Shape scale</h2>
+  <div class="shapes">
+    <div class="shape" style="border-radius:4px">extra-small 4<br>chips inner</div>
+    <div class="shape" style="border-radius:8px">small 8<br>chips</div>
+    <div class="shape" style="border-radius:12px">medium 12<br>cards</div>
+    <div class="shape" style="border-radius:16px">large 16<br>FAB</div>
+    <div class="shape" style="border-radius:28px 28px 0 0">extra-large 28<br>sheets</div>
+  </div>
+  <h2>Spacing (4 dp grid)</h2>
+  <div class="space">
+    <div><div class="bar" style="width:4px"></div><div class="mono">4</div></div>
+    <div><div class="bar" style="width:8px"></div><div class="mono">8</div></div>
+    <div><div class="bar" style="width:12px"></div><div class="mono">12</div></div>
+    <div><div class="bar" style="width:16px"></div><div class="mono">16 gutter</div></div>
+    <div><div class="bar" style="width:24px"></div><div class="mono">24</div></div>
+    <div><div class="bar" style="width:48px"></div><div class="mono">48 touch target</div></div>
+    <div><div class="bar" style="width:56px"></div><div class="mono">56 list item</div></div>
+  </div>
+</div>
+<div>
+  <h2>Elevation = tonal surfaces</h2>
+  <div class="elev">
+    <div style="background:var(--sb-surface)">surface<br>page</div>
+    <div style="background:var(--sb-surface-container-low)">container-low<br>cards, sheets</div>
+    <div style="background:var(--sb-surface-container)">container<br>navigation bar</div>
+    <div style="background:var(--sb-surface-container-highest)">container-highest<br>filled cards</div>
+  </div>
+  <div class="sub" style="margin-top:8px">Shadows only on the FAB and dialogs. No glow, no blur, no gradients.</div>
+  <h2>Motion</h2>
+  <table style="border-collapse:collapse;font-size:14px">
+    <tr><td style="padding:6px 16px 6px 0"><b>standard</b></td><td class="mono">300 ms · cubic-bezier(0.2, 0, 0, 1)</td><td style="padding-left:16px" class="sub">most transitions</td></tr>
+    <tr><td style="padding:6px 16px 6px 0"><b>emphasized</b></td><td class="mono">500 ms · cubic-bezier(0.2, 0, 0, 1)</td><td style="padding-left:16px" class="sub">sheets, screen changes</td></tr>
+    <tr><td style="padding:6px 16px 6px 0"><b>exit</b></td><td class="mono">200 ms · cubic-bezier(0.3, 0, 1, 1)</td><td style="padding-left:16px" class="sub">closing</td></tr>
+  </table>
+  <div class="sub" style="margin-top:6px">Respect "reduce motion". No bounce, confetti or shimmer (except loading skeletons).</div>
+</div>
+</div>
+<script>
+const icons = ['partly_cloudy_day','location_on','set_meal','settings','air','waves','water','compress','sync_alt','dark_mode','wb_twilight','nightlight',
+ 'water_full','navigation','warning','info','cloud_off','schedule','verified','photo_camera','add_a_photo','play_arrow','stop','my_location',
+ 'layers','explore','search','map','calendar_today','radar','table_rows','backup','restore','notifications','share','edit_note'];
+document.getElementById('icons').innerHTML = icons.map(n => `<div class="ic"><span class="ms">${n}</span>${n}</div>`).join('');
+</script>
+</body></html>

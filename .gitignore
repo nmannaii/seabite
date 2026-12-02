@@ -1,0 +1,15 @@
+# Clean-room rule (spec 08 §2): reverse-engineering evidence never leaves this machine
+spec/evidence/
+
+node_modules/
+dist/
+.angular/
+android/app/build/
+data/.cache/
+__pycache__/
+.env
+
+# local tool state
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+.superpowers/

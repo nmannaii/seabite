@@ -1,0 +1,118 @@
+/* Seabite mockups: Material Design 3 tokens (seed #1F5FA8, sand tertiary), Roboto + Noto Sans Arabic */
+/* Colours come from the generated design tokens (design/theme.css). */
+@import url("../../../design/theme.css");
+:root, .dark {
+  --primary: var(--sb-primary); --on-primary: var(--sb-on-primary); --primary-container: var(--sb-primary-container); --on-primary-container: var(--sb-on-primary-container);
+  --secondary: var(--sb-secondary); --secondary-container: var(--sb-secondary-container); --on-secondary-container: var(--sb-on-secondary-container);
+  --tertiary: var(--sb-score-5); --tertiary-container: var(--sb-tertiary-container); --on-tertiary-container: var(--sb-on-tertiary-container);
+  --error: var(--sb-error); --error-container: var(--sb-error-container); --on-error-container: var(--sb-on-error-container);
+  --surface: var(--sb-surface); --surface-c-lowest: var(--sb-surface-container-lowest); --surface-c-low: var(--sb-surface-container-low); --surface-c: var(--sb-surface-container);
+  --surface-c-high: var(--sb-surface-container-high); --surface-c-highest: var(--sb-surface-container-highest); --on-surface: var(--sb-on-surface); --on-surface-variant: var(--sb-on-surface-variant);
+  --outline: var(--sb-outline); --outline-variant: var(--sb-outline-variant);
+}
+:root { --sea: #DCE7F7; --land: #EFE9DD; --land-line: #CFC6B4; }
+.dark { --sea: #1B2A3D; --land: #23262B; --land-line: #3A3E45; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 412px; height: 915px; overflow: hidden; }
+body {
+  font-family: "Roboto", "Noto Sans Arabic", sans-serif; background: var(--surface); color: var(--on-surface);
+  font-size: 14px; line-height: 20px; letter-spacing: .25px; -webkit-font-smoothing: antialiased;
+}
+[dir="rtl"] body, body[dir="rtl"] { font-family: "Noto Sans Arabic", "Roboto", sans-serif; letter-spacing: 0; }
+.num { font-family: "Roboto", sans-serif; font-variant-numeric: tabular-nums; }
+.ms { font-family: "Material Symbols Rounded"; font-weight: 400; font-style: normal; font-size: 24px; line-height: 1;
+  letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; display: inline-block; vertical-align: middle; }
+.ms.fill { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.ms.s18 { font-size: 18px; } .ms.s20 { font-size: 20px; } .ms.s16 { font-size: 16px; }
+
+.screen { position: relative; width: 412px; height: 915px; display: flex; flex-direction: column; background: var(--surface); }
+.status { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 24px;
+  font: 500 14px/1 "Roboto"; color: var(--on-surface); direction: ltr; }
+.status .ms { font-size: 17px; margin-left: 4px; }
+.topbar { height: 64px; display: flex; align-items: center; padding: 0 4px 0 16px; gap: 4px; }
+.topbar .title { flex: 1; font: 400 22px/28px "Roboto", "Noto Sans Arabic"; }
+.topbar .loc { flex: 1; display: flex; align-items: center; gap: 6px; }
+.topbar .loc .t1 { font: 400 22px/28px "Roboto", "Noto Sans Arabic"; }
+.icon-btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 24px; color: var(--on-surface-variant); }
+.avatar { width: 32px; height: 32px; border-radius: 16px; background: var(--tertiary-container); color: var(--on-tertiary-container);
+  display: grid; place-items: center; font: 500 14px "Roboto"; }
+.content { flex: 1; overflow: hidden; padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.navbar { height: 80px; background: var(--surface-c); display: flex; padding-top: 12px; flex-shrink: 0; }
+.navbar .item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font: 500 12px/16px "Roboto", "Noto Sans Arabic"; letter-spacing: .5px; color: var(--on-surface-variant); }
+.navbar .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.navbar .item.on { color: var(--on-surface); font-weight: 700; }
+.navbar .item.on .pill { background: var(--secondary-container); color: var(--on-secondary-container); }
+.navbar .item.on .ms { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.gesture { height: 20px; display: grid; place-items: center; background: var(--surface-c); flex-shrink: 0; }
+.gesture i { width: 108px; height: 4px; border-radius: 2px; background: var(--on-surface); opacity: .4; }
+
+.card { border-radius: 12px; padding: 16px; background: var(--surface-c-low); }
+.card.filled { background: var(--surface-c-highest); }
+.card.outlined { background: var(--surface); border: 1px solid var(--outline-variant); }
+.label-m { font: 500 12px/16px "Roboto", "Noto Sans Arabic"; letter-spacing: .5px; color: var(--on-surface-variant); }
+.label-l { font: 500 14px/20px "Roboto", "Noto Sans Arabic"; letter-spacing: .1px; }
+.title-m { font: 500 16px/24px "Roboto", "Noto Sans Arabic"; letter-spacing: .15px; }
+.title-l { font: 400 22px/28px "Roboto", "Noto Sans Arabic"; }
+.headline-l { font: 400 32px/40px "Roboto", "Noto Sans Arabic"; }
+.display-m { font: 400 45px/52px "Roboto"; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.body-m { font: 400 14px/20px "Roboto", "Noto Sans Arabic"; }
+.body-s { font: 400 12px/16px "Roboto", "Noto Sans Arabic"; letter-spacing: .4px; color: var(--on-surface-variant); }
+.muted { color: var(--on-surface-variant); }
+.row { display: flex; align-items: center; gap: 8px; }
+.between { justify-content: space-between; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 8px; }
+.metric .v { font: 400 22px/28px "Roboto"; font-variant-numeric: tabular-nums; }
+.metric .v small { font-size: 13px; color: var(--on-surface-variant); margin-inline-start: 2px; }
+.metric .k { display: flex; align-items: center; gap: 4px; }
+.metric .k .ms { font-size: 16px; color: var(--on-surface-variant); }
+.source { display: flex; align-items: center; gap: 4px; font: 400 11px/16px "Roboto", "Noto Sans Arabic"; color: var(--on-surface-variant); }
+
+.chip { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--outline-variant); display: inline-flex;
+  align-items: center; gap: 6px; font: 500 14px/20px "Roboto", "Noto Sans Arabic"; letter-spacing: .1px; color: var(--on-surface-variant); white-space: nowrap; }
+.chip.sel { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+.chip .ms { font-size: 18px; }
+.chips { display: flex; gap: 8px; overflow: hidden; }
+.assist { height: 24px; padding: 0 8px; border-radius: 6px; background: var(--surface-c-high); font: 500 11px/16px "Roboto", "Noto Sans Arabic";
+  color: var(--on-surface-variant); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.btn { height: 40px; padding: 0 24px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 500 14px/20px "Roboto", "Noto Sans Arabic"; letter-spacing: .1px; }
+.btn.filled { background: var(--primary); color: var(--on-primary); }
+.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn.text { color: var(--primary); padding: 0 12px; }
+.btn.outlined { border: 1px solid var(--outline); color: var(--primary); }
+.btn .ms { font-size: 18px; }
+.fab { position: absolute; width: 56px; height: 56px; border-radius: 16px; background: var(--primary-container); color: var(--on-primary-container);
+  display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15); }
+.fab.ext { width: auto; padding: 0 20px 0 16px; display: flex; gap: 12px; font: 500 14px "Roboto", "Noto Sans Arabic"; }
+
+.score-ring { width: 88px; height: 88px; flex-shrink: 0; position: relative; }
+.score-ring .n { position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px/1 "Roboto"; font-variant-numeric: tabular-nums; }
+.stars { color: var(--tertiary); display: inline-flex; }
+.stars .ms { font-size: 16px; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20; }
+.stars .ms.off { color: var(--outline-variant); }
+.divider { height: 1px; background: var(--outline-variant); }
+.list-item { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 0; }
+.list-item .lead { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; }
+.list-item .main { flex: 1; min-width: 0; }
+.banner { border-radius: 12px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start;
+  background: var(--error-container); color: var(--on-error-container); }
+.field { position: relative; border: 1px solid var(--outline); border-radius: 4px; height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+.field .lbl { position: absolute; top: -9px; inset-inline-start: 12px; padding: 0 4px; background: var(--surface); font: 400 12px/16px "Roboto", "Noto Sans Arabic"; color: var(--on-surface-variant); }
+.field .val { flex: 1; font: 400 16px/24px "Roboto", "Noto Sans Arabic"; }
+.field .suf { color: var(--on-surface-variant); }
+.seg { display: flex; height: 40px; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
+.seg div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 14px "Roboto", "Noto Sans Arabic"; border-inline-start: 1px solid var(--outline); }
+.seg div:first-child { border-inline-start: 0; }
+.seg .on { background: var(--secondary-container); color: var(--on-secondary-container); }
+.st { display: inline-block; width: 16px; height: 16px; background: var(--tertiary); vertical-align: middle;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.st.off { background: var(--outline-variant); }
+.st.half { background: linear-gradient(90deg, var(--tertiary) 50%, var(--outline-variant) 50%); }
+[dir="rtl"] .st.half { background: linear-gradient(270deg, var(--tertiary) 50%, var(--outline-variant) 50%); }
+.st.lg { width: 20px; height: 20px; }
+.content > * { flex-shrink: 0; }
+.st.xl { width: 26px; height: 26px; }

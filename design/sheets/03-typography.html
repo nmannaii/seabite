@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="sheet.css">
+<style>
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+td { padding: 10px 8px; border-top: 1px solid var(--sb-outline-variant); vertical-align: middle; }
+td.meta { width: 190px; font-size: 12px; color: var(--sb-on-surface-variant); }
+td.ar { text-align: right; }
+.fonts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+</style></head><body>
+<h1>Typography</h1>
+<div class="sub">Material 3 type scale · Latin: Roboto Flex · Arabic: Noto Sans Arabic · numbers: tabular figures, always left-to-right</div>
+<div class="fonts">
+  <div class="card"><div class="sb-label-medium" style="color:var(--sb-on-surface-variant)">LATIN</div><div class="sb-headline-small">Roboto Flex</div><div class="sb-body-medium">Aa Bb Cc 0123456789 · é è à ç</div></div>
+  <div class="card ar" dir="rtl"><div class="sb-label-medium" style="color:var(--sb-on-surface-variant)">ARABIC</div><div class="sb-headline-small">Noto Sans Arabic</div><div class="sb-body-medium">أفضل وقت للصيد اليوم</div></div>
+  <div class="card"><div class="sb-label-medium" style="color:var(--sb-on-surface-variant)">DATA NUMBERS (tabular)</div>
+    <div class="sb-title-large num">14 km/h · 0.6 m · 19 °C</div><div class="sb-title-large num">06:00 – 09:00</div></div>
+</div>
+<table id="t"></table>
+<script>
+const roles = [
+ ['display-small','36/44 · 400','19 °C','19 °م'],
+ ['headline-large','32/40 · 400','Kélibia','قليبية'],
+ ['headline-small','24/32 · 400','7-day forecast','توقعات 7 أيام'],
+ ['title-large','22/28 · 400','Better than usual','أفضل من المعتاد'],
+ ['title-medium','16/24 · 500','Best times today','أفضل الأوقات اليوم'],
+ ['title-small','14/20 · 500','Kélibia harbour wall','حاجز ميناء قليبية'],
+ ['body-large','16/24 · 400','Water 19 °C suits sea bass.','حرارة الماء 19 درجة مناسبة للقاروص.'],
+ ['body-medium','14/20 · 400','Dawn: sea bass feed most now.','الفجر: القاروص يتغذى أكثر الآن.'],
+ ['body-small','12/16 · 400','Open-Meteo · updated 40 min ago','Open-Meteo · منذ 40 دقيقة'],
+ ['label-large','14/20 · 500','Save','حفظ'],
+ ['label-medium','12/16 · 500','WIND','الريح'],
+ ['label-small','11/16 · 500','Estimate','تقدير'],
+];
+document.getElementById('t').innerHTML = roles.map(([r, m, en, ar]) =>
+  `<tr><td class="meta"><b>${r}</b><br>${m}</td><td class="sb-${r}">${en}</td><td class="sb-${r} ar" dir="rtl">${ar}</td></tr>`).join('');
+</script>
+</body></html>

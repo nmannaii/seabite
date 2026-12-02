@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Log a catch</title><link rel="stylesheet" href="m3.css">
+<style>
+.photo { width: 104px; height: 104px; border-radius: 12px; flex-shrink: 0; overflow: hidden; }
+.addph { width: 104px; height: 104px; border-radius: 12px; border: 1px dashed var(--outline); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; color: var(--primary); font: 500 12px "Roboto"; }
+.cand { display: flex; align-items: center; gap: 8px; }
+.snap { display: flex; gap: 16px; font: 400 13px/18px "Roboto"; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.snap span { display: inline-flex; align-items: center; gap: 4px; }
+</style></head>
+<body>
+<div class="screen">
+  <div class="status"><span>07:58</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">signal_wifi_off</span><span class="ms fill">battery_4_bar</span></span></div>
+  <div class="topbar">
+    <div class="icon-btn" style="color:var(--on-surface)"><span class="ms">close</span></div>
+    <div class="title">Log a catch</div>
+    <div class="btn filled" style="margin-right:12px">Save</div>
+  </div>
+  <div style="background:var(--surface-c-highest);color:var(--on-surface-variant);height:32px;display:flex;align-items:center;gap:8px;padding:0 16px;font:400 12px Roboto">
+    <span class="ms s16">cloud_off</span>Offline · this catch will sync when you're back online</div>
+
+  <div class="content" style="padding-top:16px;gap:20px">
+    <div class="row" style="gap:12px">
+      <div class="photo">
+        <svg width="104" height="104" viewBox="0 0 104 104"><rect width="104" height="104" fill="#5F7F8C"/><rect y="70" width="104" height="34" fill="#C9B48A"/>
+          <path d="M14 58 C30 40 64 38 80 52 L94 42 L92 64 L80 58 C64 72 30 72 14 58 Z" fill="#B9C3C9" stroke="#56636B" stroke-width="2"/><circle cx="26" cy="54" r="3" fill="#24313A"/></svg>
+      </div>
+      <div class="addph"><span class="ms">add_a_photo</span>Add photo</div>
+    </div>
+
+    <div class="card filled" style="padding:12px 16px">
+      <div class="row between"><div class="row"><span class="ms s20" style="color:var(--primary)">image_search</span><span class="label-l">Possible species</span></div><span class="assist">AI estimate</span></div>
+      <div class="chips" style="margin-top:10px">
+        <span class="chip sel"><span class="ms">check</span>European sea bass · 82%</span>
+        <span class="chip">Mullet · 9%</span>
+      </div>
+    </div>
+
+    <div class="field"><span class="lbl">Species</span><span class="val">European sea bass (Loup, قاروص)</span><span class="ms suf">arrow_drop_down</span></div>
+    <div class="grid2" style="gap:16px">
+      <div class="field"><span class="lbl">Weight</span><span class="val num">1.85</span><span class="suf">kg</span></div>
+      <div class="field"><span class="lbl">Length</span><span class="val num">54</span><span class="suf">cm</span></div>
+    </div>
+    <div class="field"><span class="lbl">Place</span><span class="ms suf">location_on</span><span class="val">Kélibia harbour wall</span><span class="ms suf">map</span></div>
+    <div class="grid2" style="gap:16px">
+      <div class="field"><span class="lbl">Bait</span><span class="val">Live shrimp</span></div>
+      <div class="field"><span class="lbl">Technique</span><span class="val">Surfcasting</span><span class="ms suf">arrow_drop_down</span></div>
+    </div>
+
+    <div>
+      <div class="label-m" style="margin-bottom:8px">CONDITIONS AT 07:40 (ADDED AUTOMATICALLY)</div>
+      <div class="snap"><span><span class="ms s16">air</span>9 km/h NE</span><span><span class="ms s16">waves</span>0.5 m</span><span><span class="ms s16">water</span>18.6 °C</span><span><span class="ms s16">dark_mode</span>31 %</span></div>
+    </div>
+
+    <div>
+      <div class="label-m" style="margin-bottom:8px">WHO CAN SEE IT</div>
+      <div class="seg"><div class="on"><span class="ms s18">check</span>Only me</div><div>Friends</div><div>Public</div></div>
+      <div class="body-s" style="margin-top:8px">Public catches show the species, size, photo and region. Never the exact place.</div>
+    </div>
+  </div>
+  <div class="gesture" style="background:var(--surface)"><i></i></div>
+</div>
+</body></html>

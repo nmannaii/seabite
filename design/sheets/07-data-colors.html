@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="sheet.css">
+<style>
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.panel { border-radius: 16px; padding: 20px; border: 1px solid var(--sb-outline-variant); }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lv { border-radius: 8px; padding: 10px; height: 96px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; }
+.markers { display: flex; gap: 18px; align-items: center; margin-top: 14px; }
+.mk { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; font-size: 12px; font-weight: 500; border: 2px solid #fff; }
+.mk.r { background: var(--sb-surface-container-highest); color: var(--sb-outline); border-color: var(--sb-outline); }
+</style></head><body>
+<h1>Data colours</h1>
+<div class="sub">Star scale for map markers, chart bands and the hourly table · stars themselves always use score-5 (sand) · danger only uses the error role</div>
+<div class="cols">
+  <div class="panel" id="light"></div>
+  <div class="panel" id="dark"></div>
+</div>
+<script>
+const labels = ['Poor','Below usual','Normal','Better than usual','One of the best times'];
+function build(el, isDark) {
+  document.documentElement.classList.toggle('dark', isDark);
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue('--sb-' + n).trim();
+  el.style.background = v('surface'); el.style.color = v('on-surface');
+  let h = `<h2 style="margin-top:0">${isDark ? 'Dark' : 'Light'}</h2><div class="scale">`;
+  for (let i = 1; i <= 5; i++) {
+    const bg = v('score-' + i), fg = (isDark ? i >= 2 : i >= 3) ? (isDark ? '#0c0e13' : '#fff') : v('on-surface');
+    h += `<div class="lv" style="background:${bg};color:${fg}"><b>${i} star${i > 1 ? 's' : ''}</b><span>${labels[i - 1]}</span><span class="mono">${bg}</span></div>`;
+  }
+  h += '</div><div class="markers">';
+  for (let i = 1; i <= 5; i++) h += `<div class="mk" style="background:${v('score-' + i)};color:${i>=3?'#fff':v('on-surface')}">${i}</div>`;
+  h += `<div class="mk r">×</div><span style="font-size:12px;color:${v('on-surface-variant')}">markers · × = protected area, never ranked</span></div>`;
+  // hourly chart example: score bands + safety
+  const vals = [1,1,1,2,3,4,5,5,4,3,3,2,2,2,3,3,4,4,3,2,2,1,1,1];
+  h += `<h2>Hourly chart</h2><svg width="520" height="120" viewBox="0 0 520 120">`;
+  vals.forEach((s, i) => { h += `<rect x="${i*21.6}" y="${110 - s*20}" width="18" height="${s*20}" rx="3" fill="${v('score-' + s)}"/>`; });
+  h += `<rect x="${14*21.6-2}" y="0" width="${4*21.6}" height="112" fill="${v('error')}" opacity=".12"/><text x="${14*21.6+4}" y="14" font-size="11" fill="${v('error')}" font-family="Roboto">dangerous</text></svg>`;
+  h += `<h2>Safety</h2><div class="row"><span style="background:${v('error-container')};color:${v('on-error-container')};padding:8px 12px;border-radius:8px;font-size:13px">Dangerous ≥ 3 of 10</span>
+        <span style="background:${v('tertiary-container')};color:${v('on-tertiary-container')};padding:8px 12px;border-radius:8px;font-size:13px">Caution 1–2 of 10</span></div>`;
+  h += `<h2>Tide curve</h2><svg width="520" height="70" viewBox="0 0 520 70"><path d="M0 50 C60 10 110 8 160 30 C210 52 250 62 300 50 C350 36 380 6 430 8 C470 10 500 30 520 44 L520 70 L0 70Z" fill="${v('primary-container')}" opacity=".6"/>
+        <path d="M0 50 C60 10 110 8 160 30 C210 52 250 62 300 50 C350 36 380 6 430 8 C470 10 500 30 520 44" fill="none" stroke="${v('primary')}" stroke-width="2"/>
+        <line x1="190" x2="190" y1="0" y2="70" stroke="${v('on-surface')}" stroke-dasharray="3 3"/></svg>`;
+  el.innerHTML = h;
+}
+build(document.getElementById('dark'), true);
+build(document.getElementById('light'), false);
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "seabite-design",
+  "version": "1.0.0",
+  "scripts": {
+    "tokens": "esbuild generate.mjs --bundle --platform=node --format=esm --outfile=.build/generate.mjs --log-level=error && node .build/generate.mjs",
+    "render": "./render.sh"
+  },
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@material/material-color-utilities": "^0.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

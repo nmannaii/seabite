@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Today</title><link rel="stylesheet" href="m3.css"></head>
+<body>
+<div class="screen">
+  <div class="status"><span>06:42</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_5_bar</span></span></div>
+  <div class="topbar">
+    <div class="loc">
+      <span class="ms" style="color:var(--primary)">near_me</span>
+      <div><div class="t1">Kélibia</div></div>
+      <span class="ms s20 muted">expand_more</span>
+    </div>
+    <div class="icon-btn"><span class="ms">notifications</span></div>
+    <div class="icon-btn"><div class="avatar">NM</div></div>
+  </div>
+
+  <div class="content">
+    <!-- score -->
+    <div class="card filled">
+      <div class="row" style="gap:16px;align-items:center">
+        <div style="flex:1"><div class="label-m">FISHING NOW</div><div class="row" style="gap:2px;margin:8px 0 6px"><i class="st xl"></i><i class="st xl"></i><i class="st xl"></i><i class="st xl"></i><i class="st off xl"></i></div><div class="title-l">Better than usual</div><div class="body-m muted" style="margin-top:4px">Water 19 °C suits sea bass, and dawn is their feeding time. Best before 09:00.</div><div class="row" style="gap:6px;margin-top:10px"><span class="assist"><span class="ms s16">verified</span>Confidence: high</span><span class="assist">Estimate</span></div></div></div>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <div class="source"><span class="ms s16">schedule</span>Open-Meteo · updated 40 min ago</div>
+        <div class="btn text" style="height:32px">Why?</div>
+      </div>
+    </div>
+
+    <!-- now -->
+    <div class="card">
+      <div class="grid3">
+        <div class="metric"><div class="k label-m"><span class="ms">air</span>Wind</div>
+          <div class="v">14<small>km/h</small></div><div class="body-s"><span class="ms s16" style="transform:rotate(225deg)">navigation</span> NE · gusts 22</div></div>
+        <div class="metric"><div class="k label-m"><span class="ms">waves</span>Waves</div>
+          <div class="v">0.6<small>m</small></div><div class="body-s">period 6 s</div></div>
+        <div class="metric"><div class="k label-m"><span class="ms">water</span>Sea</div>
+          <div class="v">19<small>°C</small></div><div class="body-s">surface temp.</div></div>
+        <div class="metric"><div class="k label-m"><span class="ms">compress</span>Pressure</div>
+          <div class="v">1016<small>hPa</small></div><div class="body-s"><span class="ms s16">south_east</span> falling slowly</div></div>
+        <div class="metric"><div class="k label-m"><span class="ms">sync_alt</span>Current</div>
+          <div class="v">0.4<small>km/h</small></div><div class="body-s">to the south</div></div>
+        <div class="metric"><div class="k label-m"><span class="ms">dark_mode</span>Moon</div>
+          <div class="v">31<small>%</small></div><div class="body-s">waxing crescent</div></div>
+      </div>
+    </div>
+
+    <!-- best windows -->
+    <div>
+      <div class="row between" style="margin:4px 0 4px"><div class="title-m">Best times today</div><div class="btn text" style="height:32px;padding:0 4px">7 days<span class="ms s18">chevron_right</span></div></div>
+      <div class="card outlined" style="padding:4px 16px">
+        <div class="list-item" style="min-height:56px">
+          <div class="main"><div class="row"><span class="title-m num">06:00 – 09:00</span><span class="stars"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i></span></div>
+          <div class="row" style="gap:6px;margin-top:4px"><span class="assist"><span class="ms s16">wb_twilight</span>Dawn</span><span class="assist"><span class="ms s16">nightlight</span>Moon overhead</span><span class="assist"><span class="ms s16">air</span>Light onshore</span></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="list-item" style="min-height:56px">
+          <div class="main"><div class="row"><span class="title-m num">17:30 – 20:30</span><span class="stars"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i><i class="st off"></i></span></div>
+          <div class="row" style="gap:6px;margin-top:4px"><span class="assist"><span class="ms s16">wb_twilight</span>Dusk</span><span class="assist"><span class="ms s16">compress</span>Pressure falling</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tide -->
+    <div class="card">
+      <div class="row between"><div class="row"><span class="ms muted">water_full</span><span class="title-m">Tide</span></div><span class="body-s">small here · 16 cm range</span></div>
+      <svg width="348" height="60" viewBox="0 0 348 60" style="margin-top:8px;display:block">
+        <path d="M0 40 C30 18 58 14 87 22 C116 32 140 46 174 44 C208 40 232 18 261 16 C290 16 318 34 348 42 L348 60 L0 60 Z" fill="var(--primary-container)"/>
+        <path d="M0 40 C30 18 58 14 87 22 C116 32 140 46 174 44 C208 40 232 18 261 16 C290 16 318 34 348 42" fill="none" stroke="var(--primary)" stroke-width="2"/>
+        <line x1="96" y1="0" x2="96" y2="60" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="3 3"/>
+      </svg>
+      <div class="row between body-s num" style="margin-top:6px"><span>High 03:20 · 0.21 m</span><span>Low 10:05 · 0.05 m</span><span>High 16:40</span></div>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <div class="item on"><div class="pill"><span class="ms">partly_cloudy_day</span></div>Today</div>
+    <div class="item"><div class="pill"><span class="ms">location_on</span></div>Spots</div>
+    <div class="item"><div class="pill"><span class="ms">set_meal</span></div>Log</div>
+    <div class="item"><div class="pill"><span class="ms">forum</span></div>Coach</div>
+    <div class="item"><div class="pill"><span class="ms">groups</span></div>Community</div>
+  </div>
+  <div class="gesture"><i></i></div>
+</div>
+</body></html>
