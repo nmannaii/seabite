@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 
 // The four bottom-bar destinations (spec 09 §3). Forecast, Stats and Session open from inside these screens.
@@ -18,4 +20,10 @@ const DESTINATIONS = [
 })
 export class App {
   protected readonly destinations = DESTINATIONS;
+  private readonly router = inject(Router);
+  // No bottom bar during onboarding: the charter must be accepted first.
+  protected readonly onboarding = toSignal(
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map((e) => e.urlAfterRedirects.startsWith('/welcome'))),
+    { initialValue: this.router.url.startsWith('/welcome') },
+  );
 }

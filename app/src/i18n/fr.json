@@ -325,5 +325,32 @@
     "none": "Aucun coin enregistré. Enregistrez-en un depuis sa page.",
     "remove": "Retirer",
     "explain": "Seabite vérifie vos coins vers 06:00, 13:00 et 19:00 et vous prévient d’un bon créneau dans les 36 heures, jamais pour une heure dangereuse."
+  },
+  "onboarding": {
+    "next": "Suivant",
+    "skip": "Passer",
+    "finish": "Terminer",
+    "language": {
+      "title": "Langue"
+    },
+    "charter": {
+      "title": "La sécurité d'abord",
+      "accept": "J'ai compris",
+      "rule1": "Consultez les avis météo officiels avant de partir.",
+      "rule2": "Ne pêchez jamais seul sur les rochers ou les jetées quand il y a des vagues.",
+      "rule3": "Respectez les aires protégées et les périodes de fermeture.",
+      "rule4": "Ne gardez que les poissons au-dessus de la taille légale.",
+      "rule5": "Remportez vos déchets et vos vieux fils."
+    },
+    "location": {
+      "title": "Où pêchez-vous ?",
+      "why": "Seabite utilise votre position pour afficher les conditions là où vous pêchez. Elle ne quitte jamais votre téléphone.",
+      "use": "Utiliser ma position",
+      "pick": "Choisissez le gouvernorat où vous pêchez"
+    },
+    "restore": {
+      "title": "Vous avez déjà utilisé Seabite ?",
+      "why": "Restaurez vos prises, sessions et photos depuis une sauvegarde. Vous pourrez aussi le faire plus tard dans Réglages."
+    }
   }
 }

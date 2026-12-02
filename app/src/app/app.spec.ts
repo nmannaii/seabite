@@ -3,9 +3,11 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { provideI18n } from './i18n';
+import { setSetting } from './data/settings';
 
 describe('App shell', () => {
   beforeEach(async () => {
+    await setSetting('onboarded', true);
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes), provideI18n()],
@@ -25,5 +27,17 @@ describe('App shell', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('app-spots')).not.toBeNull();
+  });
+
+  it('first run opens the welcome screen without the bottom bar', async () => {
+    await setSetting('onboarded', false);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/spots');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/welcome');
+    expect(fixture.nativeElement.querySelector('app-onboarding')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('nav')).toBeNull();
   });
 });

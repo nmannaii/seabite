@@ -325,5 +325,32 @@
     "none": "No saved spots yet. Save one from its page.",
     "remove": "Remove",
     "explain": "Seabite checks your saved spots around 06:00, 13:00 and 19:00 and notifies you about a good window in the next 36 hours, never for dangerous hours."
+  },
+  "onboarding": {
+    "next": "Next",
+    "skip": "Skip",
+    "finish": "Finish",
+    "language": {
+      "title": "Language"
+    },
+    "charter": {
+      "title": "Safety first",
+      "accept": "I understand",
+      "rule1": "Check the official weather warnings before you go.",
+      "rule2": "Never fish alone on rocks or jetties when there are waves.",
+      "rule3": "Respect protected areas and closed seasons.",
+      "rule4": "Keep only fish above the legal minimum size.",
+      "rule5": "Take your litter and old line home."
+    },
+    "location": {
+      "title": "Where do you fish?",
+      "why": "Seabite uses your position to show the conditions where you fish. It never leaves your phone.",
+      "use": "Use my location",
+      "pick": "Choose the governorate where you fish"
+    },
+    "restore": {
+      "title": "Already used Seabite?",
+      "why": "Restore your catches, sessions and photos from a backup. You can also do it later in Settings."
+    }
   }
 }

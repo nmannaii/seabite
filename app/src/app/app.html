@@ -2,6 +2,7 @@
   <router-outlet />
 </main>
 
+@if (!onboarding()) {
 <nav class="nav-bar">
   @for (d of destinations; track d.path) {
     <a [routerLink]="d.path" routerLinkActive="active" ariaCurrentWhenActive="page">
@@ -10,3 +11,4 @@
     </a>
   }
 </nav>
+}

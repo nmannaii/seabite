@@ -1,0 +1,50 @@
+@switch (step()) {
+  @case ('language') {
+    <h1 class="sb-headline-small">{{ 'onboarding.language.title' | translate }}</h1>
+    <div class="choices">
+      @for (l of langs; track l) {
+        <button mat-stroked-button [class.chosen]="l === lang()" [attr.lang]="l" (click)="chooseLang(l)">{{ 'lang.' + l | translate }}</button>
+      }
+    </div>
+    <button mat-flat-button (click)="step.set('charter')">{{ 'onboarding.next' | translate }}</button>
+  }
+  @case ('charter') {
+    <h1 class="sb-headline-small">{{ 'onboarding.charter.title' | translate }}</h1>
+    <ol class="sb-body-large">
+      @for (rule of charter; track rule) {
+        <li>{{ rule | translate }}</li>
+      }
+    </ol>
+    <button mat-flat-button (click)="acceptCharter()">{{ 'onboarding.charter.accept' | translate }}</button>
+  }
+  @case ('location') {
+    <h1 class="sb-headline-small">{{ 'onboarding.location.title' | translate }}</h1>
+    <p class="sb-body-large">{{ 'onboarding.location.why' | translate }}</p>
+    @if (askGovernorate()) {
+      <label class="sb-title-small" for="gov">{{ 'onboarding.location.pick' | translate }}</label>
+      <select id="gov" class="governorate" (change)="governorate.set($any($event.target).value)">
+        <option value="" disabled selected></option>
+        @for (g of governorates; track g.id) {
+          <option [value]="g.id">{{ 'gov.' + g.id | translate }}</option>
+        }
+      </select>
+      <button mat-flat-button [disabled]="!governorate()" (click)="saveGovernorate()">{{ 'onboarding.next' | translate }}</button>
+    } @else {
+      <button mat-flat-button (click)="useLocation()">{{ 'onboarding.location.use' | translate }}</button>
+    }
+    <button mat-button (click)="step.set('restore')">{{ 'onboarding.skip' | translate }}</button>
+  }
+  @case ('restore') {
+    <h1 class="sb-headline-small">{{ 'onboarding.restore.title' | translate }}</h1>
+    <p class="sb-body-large">{{ 'onboarding.restore.why' | translate }}</p>
+    @if (drive()) {
+      <button mat-stroked-button [disabled]="busy()" (click)="restoreFromDrive()">{{ 'drive.restore' | translate }}</button>
+    }
+    <button mat-stroked-button [disabled]="busy()" (click)="picker.click()">{{ 'backup.import' | translate }}</button>
+    <input #picker type="file" accept=".zip,application/zip" hidden (change)="restoreFromFile($any($event.target).files?.[0])" />
+    @if (message(); as m) {
+      <p class="sb-body-medium" role="status">{{ m.key | translate: m.params }}</p>
+    }
+    <button mat-flat-button [disabled]="busy()" (click)="finish()">{{ 'onboarding.finish' | translate }}</button>
+  }
+}
