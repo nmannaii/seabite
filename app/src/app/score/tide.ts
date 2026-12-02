@@ -1,4 +1,5 @@
 // Tide highs and lows, and tidal flow, from a sea-level series (spec 10 §10, spec 14 §2.3).
+import { quantile } from './factors.ts';
 
 export type SeaLevel = { time: string; m: number };
 export type TideEvent = { time: string; kind: 'high' | 'low'; m: number };
@@ -68,15 +69,6 @@ export function tideFlow(series: SeaLevel[]): (number | null)[] {
     const b = series[Math.min(series.length - 1, i + 1)];
     return Math.abs(b.m - a.m) / ((Date.parse(b.time) - Date.parse(a.time)) / HOUR_MS); // m per hour
   });
-  const p90 = percentile(rate, 0.9);
+  const p90 = quantile(rate, 0.9);
   return rate.map((r) => (p90 === 0 ? 0 : Math.min(1, r / p90)));
-}
-
-// Linear-interpolation percentile, q in 0…1.
-function percentile(values: number[], q: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const pos = q * (sorted.length - 1);
-  const lo = Math.floor(pos);
-  const hi = Math.min(lo + 1, sorted.length - 1);
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
 }

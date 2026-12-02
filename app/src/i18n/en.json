@@ -19,5 +19,12 @@
     "system": "Follow the system",
     "light": "Light",
     "dark": "Dark"
+  },
+  "stars": {
+    "1": "Poor",
+    "2": "Below usual",
+    "3": "Normal",
+    "4": "Better than usual",
+    "5": "One of the best times this month"
   }
 }

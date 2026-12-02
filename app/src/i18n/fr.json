@@ -19,5 +19,12 @@
     "system": "Comme le système",
     "light": "Clair",
     "dark": "Sombre"
+  },
+  "stars": {
+    "1": "Faible",
+    "2": "Moins bien que d'habitude",
+    "3": "Normal",
+    "4": "Mieux que d'habitude",
+    "5": "Un des meilleurs moments du mois"
   }
 }

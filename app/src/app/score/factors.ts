@@ -33,3 +33,12 @@ export function cellIdFor(lat: number, lon: number): string {
   const centre = (x: number) => (Math.floor(Math.round(x * 1e6) / 1e5) / 10 + 0.05).toFixed(2);
   return `${centre(lat)}_${centre(lon)}`;
 }
+
+// Linear-interpolation quantile, q in 0…1 (used for tidal-flow scaling and ensemble spread).
+export function quantile(values: number[], q: number): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const pos = q * (sorted.length - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.min(lo + 1, sorted.length - 1);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
