@@ -2,6 +2,7 @@
 // manifest.json lists each file with a version; a file is downloaded only when its version changed,
 // and the last copy is kept for offline use.
 import { db } from './db';
+import type { Structure } from '../score/model';
 import type { PercentileCell } from '../score/stars';
 
 // TODO(owner): replace <owner> with the GitHub account that hosts the seabite repository.
@@ -40,3 +41,19 @@ export function nearestCell(cells: Cell[], lat: number, lon: number): Cell | nul
   const kmLike = (c: Cell) => (c.lat - lat) ** 2 + ((c.lon - lon) * Math.cos((lat * Math.PI) / 180)) ** 2;
   return cells.reduce<Cell | null>((best, c) => (!best || kmLike(c) < kmLike(best) ? c : best), null);
 }
+
+// site/spots.json (plan Task 18, data/spots/build_spots.py)
+export type Spot = {
+  id: string;
+  names: Record<'en' | 'fr' | 'ar', string>;
+  lat: number;
+  lon: number;
+  structure: Structure;
+  shoreNormalDeg: number | null; // null for hand-added spots
+  depth50m: number | null; // m, negative below sea level
+  governorate: string;
+  cellId: string;
+  staticScore: number; // 0..1
+  restricted: boolean;
+  source: 'osm' | 'override';
+};

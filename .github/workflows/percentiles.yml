@@ -11,6 +11,9 @@ on:
         description: 'Only the first N cells (test run)'
         required: false
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,9 +47,7 @@ jobs:
         working-directory: data
       - run: node percentiles/build-percentiles.ts ${{ inputs.cells && format('--cells {0}', inputs.cells) || '' }}
         working-directory: data
-      - uses: actions/upload-artifact@v4
-        with:
-          name: percentiles
-          path: |
-            site/cells.json
-            site/percentiles.json
+      # Generated files live on the "data-latest" release; the data workflow publishes them on Pages.
+      - run: gh release upload data-latest site/cells.json site/percentiles.json --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

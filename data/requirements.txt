@@ -6,3 +6,4 @@ xarray
 netCDF4
 pytest
 copernicusmarine
+osmium
