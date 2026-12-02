@@ -8,7 +8,8 @@
   "settings": {
     "title": "Réglages",
     "language": "Langue",
-    "theme": "Thème"
+    "theme": "Thème",
+    "windUnit": "Vitesse du vent"
   },
   "lang": {
     "en": "English",
@@ -211,5 +212,21 @@
     "sw": "sud-ouest",
     "w": "ouest",
     "nw": "nord-ouest"
+  },
+  "maps": {
+    "title": "Cartes hors ligne",
+    "none": "Non téléchargées. La carte a besoin d’une connexion.",
+    "stored": "Téléchargées ({{mb}} Mo). La carte fonctionne sans connexion.",
+    "download": "Télécharger les cartes",
+    "update": "Chercher une nouvelle version",
+    "delete": "Supprimer",
+    "wifiOnly": "Télécharger seulement en Wi-Fi",
+    "needWifi": "Connectez-vous au Wi-Fi, ou désactivez « Télécharger seulement en Wi-Fi ».",
+    "offline": "Pas de connexion.",
+    "failed": "Le téléchargement n'a pas abouti. Réessayez plus tard."
+  },
+  "unit": {
+    "kmh": "km/h",
+    "kn": "nœuds"
   }
 }

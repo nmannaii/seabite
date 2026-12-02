@@ -58,11 +58,13 @@ export type Spot = {
   source: 'osm' | 'override';
 };
 
-// Address of the map tiles (plan Task 19): too big for Pages, listed in the manifest with a full URL.
-export async function tileUrl(name: 'base_tiles' | 'depth_tiles'): Promise<string | null> {
+export type TilesName = 'base_tiles' | 'depth_tiles';
+
+// Address and version of the map tiles (plan Task 19): too big for Pages, listed in the manifest with a full URL.
+export async function tileEntry(name: TilesName): Promise<{ url: string; version: string } | null> {
   try {
-    const manifest: { files: Record<string, { url: string }> } = await getJson(DATA_BASE_URL + 'manifest.json');
-    return manifest.files[name]?.url ?? null;
+    const manifest: Manifest & { files: Record<string, { url: string; version: string }> } = await getJson(DATA_BASE_URL + 'manifest.json');
+    return manifest.files[name] ?? null;
   } catch {
     return null;
   }

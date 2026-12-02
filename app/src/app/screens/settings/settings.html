@@ -17,3 +17,40 @@
     }
   </mat-radio-group>
 </section>
+
+<section>
+  <h2 class="sb-title-small">{{ 'settings.windUnit' | translate }}</h2>
+  <mat-radio-group class="wind-unit" [value]="windUnit()" (change)="chooseWindUnit($event.value)">
+    @for (u of windUnits; track u) {
+      <mat-radio-button [value]="u">{{ 'unit.' + u | translate }}</mat-radio-button>
+    }
+  </mat-radio-group>
+</section>
+
+<!-- Offline maps (plan Task 23) -->
+<section class="maps">
+  <h2 class="sb-title-small">{{ 'maps.title' | translate }}</h2>
+  <p class="sb-body-medium muted">
+    @if (mapsMb()) {
+      {{ 'maps.stored' | translate: { mb: mapsMb() } }}
+    } @else {
+      {{ 'maps.none' | translate }}
+    }
+  </p>
+  @if (progress() !== null) {
+    <mat-progress-bar mode="determinate" [value]="progress()! * 100" />
+  } @else {
+    <div class="actions">
+      <button mat-flat-button (click)="download()">{{ (mapsMb() ? 'maps.update' : 'maps.download') | translate }}</button>
+      @if (mapsMb()) {
+        <button mat-button (click)="remove()">{{ 'maps.delete' | translate }}</button>
+      }
+    </div>
+  }
+  @if (mapsMessage(); as m) {
+    <p class="sb-body-small message" role="status">{{ m | translate }}</p>
+  }
+  <mat-slide-toggle class="wifi-only" [checked]="wifiOnly()" (change)="setWifiOnly($event.checked)">
+    {{ 'maps.wifiOnly' | translate }}
+  </mat-slide-toggle>
+</section>

@@ -9,10 +9,15 @@ export type CachedForecast = { key: string; hours: Hour[]; fetchedAt: string };
 // A static data file from GitHub Pages (species, percentiles, spots…) with the manifest version it came from.
 export type StaticFile = { name: string; version: string; data: unknown };
 
+// A downloaded map tile file (plan Task 23), kept whole as a Blob.
+export type TilesFile = { name: string; version: string; fileName: string; blob: Blob };
+
 export const db = new Dexie('seabite') as Dexie & {
   forecasts: EntityTable<CachedForecast, 'key'>;
   staticFiles: EntityTable<StaticFile, 'name'>;
+  tiles: EntityTable<TilesFile, 'name'>;
 };
 
 db.version(1).stores({ forecasts: 'key' });
 db.version(2).stores({ staticFiles: 'name' });
+db.version(3).stores({ tiles: 'name' });

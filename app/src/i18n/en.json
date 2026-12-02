@@ -8,7 +8,8 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "theme": "Theme"
+    "theme": "Theme",
+    "windUnit": "Wind speed"
   },
   "lang": {
     "en": "English",
@@ -211,5 +212,21 @@
     "sw": "south-west",
     "w": "west",
     "nw": "north-west"
+  },
+  "maps": {
+    "title": "Offline maps",
+    "none": "Not downloaded. The map needs a connection.",
+    "stored": "Downloaded ({{mb}} MB). The map works without a connection.",
+    "download": "Download maps",
+    "update": "Check for a new version",
+    "delete": "Delete",
+    "wifiOnly": "Download only on Wi-Fi",
+    "needWifi": "Connect to Wi-Fi, or turn off \"Download only on Wi-Fi\".",
+    "offline": "No connection.",
+    "failed": "The download did not finish. Try again later."
+  },
+  "unit": {
+    "kmh": "km/h",
+    "kn": "knots"
   }
 }

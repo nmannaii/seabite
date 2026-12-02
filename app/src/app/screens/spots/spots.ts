@@ -2,14 +2,15 @@ import { Component, ElementRef, afterNextRender, inject, signal, viewChild } fro
 import { Router, RouterLink } from '@angular/router';
 import { MatChipsModule } from '@angular/material/chips';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { type Spot, loadStatic, tileUrl } from '../../data/static-data';
+import { localTiles } from '../../data/offline-maps';
+import { type Spot, type TilesName, loadStatic, tileEntry } from '../../data/static-data';
 import { getPlace } from '../../data/location';
 import { type Lang, currentTheme } from '../../i18n';
 import { starsFromPercentile } from '../../score/stars';
 import { StarsRow } from '../../shared/stars';
 import { nearbyRanked } from './ranking';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { ATTRIBUTION, mapStyle, spotsGeoJson } from './map-data';
+import { ATTRIBUTION, mapStyle, spotsGeoJson, tilesAddress } from './map-data';
 
 // S-20 Spots (plan Tasks 20–21, mockup spec/mockups/04-spots.png): the map (base, depth lines, spots,
 // "no fishing" markers) and the nearby spots ranked for a chosen day and radius. Tap a spot → /spots/:id.
@@ -83,13 +84,23 @@ export class SpotsScreen {
   private async showMap() {
     // No WebGL (tests, very old phones): the list of spots stays usable without the map.
     if (typeof WebGLRenderingContext === 'undefined') return;
-    const [base, depth] = await Promise.all([tileUrl('base_tiles'), tileUrl('depth_tiles')]);
+    const [{ Map, addProtocol, getRTLTextPluginStatus, setRTLTextPlugin }, { FileSource, PMTiles, Protocol }] = await Promise.all([
+      import('maplibre-gl'),
+      import('pmtiles'),
+    ]);
+    const protocol = new Protocol();
+    addProtocol('pmtiles', protocol.tile);
+    // Downloaded tiles (Settings → offline maps) first, else the online files.
+    const address = async (name: TilesName) => {
+      const local = await localTiles(name);
+      if (local) protocol.add(new PMTiles(new FileSource(local)));
+      return tilesAddress(local, local ? null : ((await tileEntry(name))?.url ?? null));
+    };
+    const [base, depth] = await Promise.all([address('base_tiles'), address('depth_tiles')]);
     if (!base || !depth) {
       this.mapFailed.set(true);
       return;
     }
-    const [{ Map, addProtocol, getRTLTextPluginStatus, setRTLTextPlugin }, { Protocol }] = await Promise.all([import('maplibre-gl'), import('pmtiles')]);
-    addProtocol('pmtiles', new Protocol().tile);
     // MapLibre's CSS is built as maplibre.css (angular.json, not injected) and only loaded with the map.
     if (!document.querySelector('link[href="maplibre.css"]')) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'maplibre.css' }));

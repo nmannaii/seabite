@@ -1,5 +1,5 @@
 import type { Spot } from '../../data/static-data';
-import { ATTRIBUTION, mapStyle, spotsGeoJson } from './map-data';
+import { ATTRIBUTION, mapStyle, spotsGeoJson, tilesAddress } from './map-data';
 
 const spot = (id: string, restricted: boolean): Spot => ({
   id, names: { en: id, fr: id, ar: id }, lat: 36.85, lon: 11.1, structure: 'pier', shoreNormalDeg: 90,
@@ -27,5 +27,13 @@ describe('spot map data', () => {
   it('credits the data sources', () => {
     expect(ATTRIBUTION).toContain('OpenStreetMap');
     expect(ATTRIBUTION).toContain('EMODnet');
+  });
+});
+
+describe('tiles address', () => {
+  it('uses the downloaded file when there is one, else the online URL', () => {
+    expect(tilesAddress(new File(['x'], 'tunisia-base.pmtiles'), 'https://x/base.pmtiles')).toBe('tunisia-base.pmtiles');
+    expect(tilesAddress(null, 'https://x/base.pmtiles')).toBe('https://x/base.pmtiles');
+    expect(tilesAddress(null, null)).toBeNull();
   });
 });
