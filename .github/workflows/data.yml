@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths: ['data/**', 'app/src/app/score/**', '.github/workflows/data.yml']
   workflow_dispatch:
+  # re-publish when a generated file changed
+  workflow_run:
+    workflows: [spots, percentiles, tiles]
+    types: [completed]
 
 permissions:
   contents: read
@@ -32,6 +36,11 @@ jobs:
         working-directory: data
       - run: node build-species.ts
         working-directory: data
+      # cells, percentiles and spots are built by their own workflows and kept on the data-latest release
+      - run: gh release download data-latest --dir site --pattern '*.json' --clobber || echo "no generated files yet"
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: node build-manifest.ts
         working-directory: data
       - uses: actions/upload-pages-artifact@v3

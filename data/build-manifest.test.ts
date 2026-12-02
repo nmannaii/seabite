@@ -17,3 +17,12 @@ test('lists every json file with a content version, not the manifest itself', ()
   writeFileSync(join(dir, 'species.json'), '[3]');
   assert.notEqual(buildManifest(dir).files.species.version, m.files.species.version);
 });
+
+test('adds the map tile entries of tiles.json as they are (the tiles live on a release)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'site-'));
+  const base = { version: 'abc', sha256: 'abcdef', url: 'https://example.org/tunisia-base.pmtiles' };
+  writeFileSync(join(dir, 'tiles.json'), JSON.stringify({ base_tiles: base }));
+  const m = buildManifest(dir);
+  assert.deepEqual(m.files.base_tiles, base);
+  assert.equal(m.files.tiles, undefined);
+});

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Offline map tiles for Tunisia (plan Task 19). Needs: pmtiles (go-pmtiles), gdal-bin, tippecanoe, jq.
+#   data/tiles/build_tiles.sh  → data/.cache/tiles/tunisia-base.pmtiles, tunisia-depth.pmtiles, site/tiles.json
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT=.cache/tiles
+mkdir -p "$OUT" ../site
+BBOX=7.0,30.0,12.0,37.6  # same box as the forecast cells (Task 15)
+
+# 1. Base map: a cut of the latest Protomaps daily build (OpenStreetMap, ODbL). Zoom 13 is enough
+#    to find a jetty; 14+ would triple the size.
+BUILD=$(curl -sf https://build-metadata.protomaps.dev/builds.json | jq -r '.[-1].key')
+pmtiles extract "https://build.protomaps.com/$BUILD" "$OUT/tunisia-base.pmtiles" --bbox=$BBOX --maxzoom=13
+
+# 2. Depth: EMODnet mean depth (metres, positive down) → 10/20/50/100/200 m contour lines.
+#    EMODnet covers the whole box (the Mediterranean); GEBCO is not needed here.
+curl -sf -o "$OUT/depth.tif" \
+  "https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&subset=Lat(30,37.6)&subset=Long(7,12)&format=image/tiff"
+rm -f "$OUT/contours.geojson"
+gdal_contour -fl 10 20 50 100 200 -a depth "$OUT/depth.tif" "$OUT/contours.geojson"
+tippecanoe -f -o "$OUT/tunisia-depth.pmtiles" -l contours -Z5 -z12 --simplification=4 \
+  --attribution="EMODnet Bathymetry" "$OUT/contours.geojson"
+
+# 3. Check (plan Task 19 step 1): bounds printed, each file under 2 GB (GitHub release asset limit)
+for f in "$OUT"/tunisia-*.pmtiles; do
+  pmtiles show "$f" | grep -iE "bounds|max zoom"
+  size=$(stat -c %s "$f")
+  [ "$size" -lt 2000000000 ] || { echo "$f is too big: $size bytes"; exit 1; }
+done
+
+# 4. Manifest entries for the app (build-manifest.ts copies them into manifest.json)
+entry() {
+  local sha; sha=$(sha256sum "$OUT/$1" | cut -d' ' -f1)
+  jq -n --arg sha "$sha" --arg url "$RELEASE_URL/$1" '{version: $sha[0:12], sha256: $sha, url: $url}'
+}
+: "${RELEASE_URL:?set RELEASE_URL to https://github.com/<owner>/seabite/releases/download/data-latest}"
+jq -n --argjson base "$(entry tunisia-base.pmtiles)" --argjson depth "$(entry tunisia-depth.pmtiles)" \
+  '{base_tiles: $base, depth_tiles: $depth}' > ../site/tiles.json
+echo "site/tiles.json written"
