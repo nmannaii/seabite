@@ -1,12 +1,23 @@
 {
-  "nav": { "today": "اليوم", "spots": "الأماكن", "log": "السجل", "settings": "الإعدادات" },
+  "nav": {
+    "today": "اليوم",
+    "spots": "الأماكن",
+    "log": "السجل",
+    "settings": "الإعدادات"
+  },
   "settings": {
     "title": "الإعدادات",
     "language": "اللغة",
-    "theme": "المظهر",
-    "themeSystem": "حسب النظام",
-    "themeLight": "فاتح",
-    "themeDark": "داكن"
+    "theme": "المظهر"
   },
-  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "lang": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "system": "حسب النظام",
+    "light": "فاتح",
+    "dark": "داكن"
+  }
 }

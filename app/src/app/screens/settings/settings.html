@@ -13,7 +13,7 @@
   <h2 class="sb-title-small">{{ 'settings.theme' | translate }}</h2>
   <mat-radio-group [value]="theme()" (change)="chooseTheme($event.value)">
     @for (t of themes; track t) {
-      <mat-radio-button [value]="t">{{ themeKey(t) | translate }}</mat-radio-button>
+      <mat-radio-button [value]="t">{{ 'theme.' + t | translate }}</mat-radio-button>
     }
   </mat-radio-group>
 </section>

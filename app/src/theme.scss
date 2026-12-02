@@ -14,10 +14,12 @@ $colour-roles: primary, on-primary, primary-container, on-primary-container,
   scrim, shadow;
 
 html {
-  // Material's typography, shape and density tokens; colour is overridden just below.
+  // Material's typography, shape and density tokens. The azure palette only fills the few roles
+  // design/tokens.json does not define (the *-fixed roles); every other colour is overridden below.
   @include mat.theme((
     color: mat.$azure-palette,
-    typography: (plain-family: 'Roboto Flex', brand-family: 'Roboto Flex'),
+    // the font stack (Roboto Flex, then Noto Sans Arabic) also comes from design/theme.css
+    typography: (plain-family: var(--sb-font), brand-family: var(--sb-font)),
     density: 0,
   ));
 

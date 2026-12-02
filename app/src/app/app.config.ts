@@ -13,8 +13,9 @@ export const appConfig: ApplicationConfig = {
     // Restore the saved language and theme before the first screen is drawn.
     provideAppInitializer(async () => {
       const translate = inject(TranslateService);
-      await applyLanguage(await getSetting<Lang>('lang', deviceLangOr('en')), translate);
-      await applyTheme(await getSetting<Theme>('theme', 'system'));
+      const [lang, theme] = await Promise.all([getSetting<Lang>('lang', deviceLangOr('en')), getSetting<Theme>('theme', 'system')]);
+      applyTheme(theme);
+      await applyLanguage(lang, translate);
     }),
   ],
 };

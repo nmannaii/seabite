@@ -4,7 +4,7 @@
 
 <nav class="nav-bar">
   @for (d of destinations; track d.path) {
-    <a [routerLink]="d.path" routerLinkActive="active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+    <a [routerLink]="d.path" routerLinkActive="active" ariaCurrentWhenActive="page">
       <span class="pill"><span class="material-symbols-rounded" aria-hidden="true">{{ d.icon }}</span></span>
       <span class="label">{{ d.label | translate }}</span>
     </a>

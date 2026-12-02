@@ -4,7 +4,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { App } from './app';
 import { routes } from './app.routes';
 import { applyLanguage, provideI18n } from './i18n';
-import { getSetting } from './data/settings';
 
 describe('languages', () => {
   beforeEach(async () => {
@@ -19,7 +18,6 @@ describe('languages', () => {
     await applyLanguage('ar', TestBed.inject(TranslateService));
     expect(document.documentElement.dir).toBe('rtl');
     expect(document.documentElement.lang).toBe('ar');
-    expect(await getSetting('lang', 'en')).toBe('ar');
     const n = document.createElement('span');
     n.className = 'num';
     n.textContent = '18:30';

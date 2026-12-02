@@ -1,12 +1,23 @@
 {
-  "nav": { "today": "Aujourd'hui", "spots": "Spots", "log": "Carnet", "settings": "Réglages" },
+  "nav": {
+    "today": "Aujourd'hui",
+    "spots": "Spots",
+    "log": "Carnet",
+    "settings": "Réglages"
+  },
   "settings": {
     "title": "Réglages",
     "language": "Langue",
-    "theme": "Thème",
-    "themeSystem": "Comme le système",
-    "themeLight": "Clair",
-    "themeDark": "Sombre"
+    "theme": "Thème"
   },
-  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "lang": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "system": "Comme le système",
+    "light": "Clair",
+    "dark": "Sombre"
+  }
 }

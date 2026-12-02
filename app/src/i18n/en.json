@@ -1,12 +1,23 @@
 {
-  "nav": { "today": "Today", "spots": "Spots", "log": "Log", "settings": "Settings" },
+  "nav": {
+    "today": "Today",
+    "spots": "Spots",
+    "log": "Log",
+    "settings": "Settings"
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "theme": "Theme",
-    "themeSystem": "Follow the system",
-    "themeLight": "Light",
-    "themeDark": "Dark"
+    "theme": "Theme"
   },
-  "lang": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "lang": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "system": "Follow the system",
+    "light": "Light",
+    "dark": "Dark"
+  }
 }

@@ -2,7 +2,13 @@ name: app
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# a newer push to the same branch cancels the older run
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -21,6 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: npm ci
       - run: npm test
       - run: npm run check:i18n
