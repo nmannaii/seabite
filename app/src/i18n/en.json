@@ -352,5 +352,24 @@
       "title": "Already used Seabite?",
       "why": "Restore your catches, sessions and photos from a backup. You can also do it later in Settings."
     }
+  },
+  "about": {
+    "title": "About Seabite",
+    "disclaimer": "Not for navigation. Always check the official INM weather warnings before you go. Conditions at sea change faster than any forecast.",
+    "sources": "Data sources",
+    "app": "The app",
+    "licence": "Free and open-source software, licence",
+    "source": "Source code",
+    "back": "Back to settings",
+    "link": "About and data sources",
+    "use": {
+      "forecast": "Weather and sea forecasts",
+      "sea": "Sea temperature and currents history",
+      "history": "Ten years of weather history (star percentiles)",
+      "map": "Map and fishing spots",
+      "depth": "Water depth",
+      "species": "Species temperature ranges and where they live",
+      "coast": "Coastline"
+    }
   }
 }

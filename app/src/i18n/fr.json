@@ -352,5 +352,24 @@
       "title": "Vous avez déjà utilisé Seabite ?",
       "why": "Restaurez vos prises, sessions et photos depuis une sauvegarde. Vous pourrez aussi le faire plus tard dans Réglages."
     }
+  },
+  "about": {
+    "title": "À propos de Seabite",
+    "disclaimer": "Pas pour la navigation. Consultez toujours les avis météo officiels de l'INM avant de partir. La mer change plus vite que toute prévision.",
+    "sources": "Sources des données",
+    "app": "L'application",
+    "licence": "Logiciel libre et open source, licence",
+    "source": "Code source",
+    "back": "Retour aux réglages",
+    "link": "À propos et sources des données",
+    "use": {
+      "forecast": "Prévisions météo et marines",
+      "sea": "Historique de température et de courants marins",
+      "history": "Dix ans d’historique météo (percentiles des étoiles)",
+      "map": "Carte et coins de pêche",
+      "depth": "Profondeur de l'eau",
+      "species": "Températures des espèces et zones de vie",
+      "coast": "Trait de côte"
+    }
   }
 }

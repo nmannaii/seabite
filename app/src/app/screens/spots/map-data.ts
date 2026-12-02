@@ -36,9 +36,10 @@ const EMPTY: Collection = { type: 'FeatureCollection', features: [] };
 export function mapStyle(theme: 'light' | 'dark', lang: Lang, baseUrl: string, depthUrl: string): StyleSpecification {
   return {
     version: 8,
-    // Fonts and icons of the Protomaps base map. TODO(Task 23): bundle them for offline use.
-    glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
-    sprite: `https://protomaps.github.io/basemaps-assets/sprites/v4/${theme}`,
+    // Fonts and icons of the Protomaps base map, shipped with the app (scripts/fetch-map-assets.mjs) so
+    // labels show offline. MapLibre wants absolute URLs; the base URI keeps the PWA's /app/ prefix.
+    glyphs: `${document.baseURI}map/fonts/{fontstack}/{range}.pbf`,
+    sprite: `${document.baseURI}map/sprites/${theme}`,
     sources: {
       protomaps: { type: 'vector', url: `pmtiles://${baseUrl}`, attribution: ATTRIBUTION },
       depth: { type: 'vector', url: `pmtiles://${depthUrl}` },

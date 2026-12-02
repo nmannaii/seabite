@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { RouterLink } from '@angular/router';
 import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
@@ -16,7 +17,7 @@ import type { WindUnit } from '../../format';
 
 @Component({
   selector: 'app-settings',
-  imports: [MatButtonModule, MatProgressBarModule, MatRadioModule, MatSlideToggleModule, TranslatePipe],
+  imports: [MatButtonModule, MatProgressBarModule, MatRadioModule, MatSlideToggleModule, RouterLink, TranslatePipe],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

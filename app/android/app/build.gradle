@@ -28,8 +28,21 @@ android {
         play { dimension "store" }
         foss { dimension "store" }
     }
+    // Release signing from environment variables (set by .github/workflows/release.yml from secrets).
+    // Without them a release build is unsigned; debug builds are not affected.
+    signingConfigs {
+        release {
+            if (System.getenv("SEABITE_KEYSTORE")) {
+                storeFile file(System.getenv("SEABITE_KEYSTORE"))
+                storePassword System.getenv("SEABITE_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SEABITE_KEY_ALIAS")
+                keyPassword System.getenv("SEABITE_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("SEABITE_KEYSTORE")) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

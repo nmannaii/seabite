@@ -38,7 +38,7 @@
               "../design/theme.css",
               "node_modules/@fontsource-variable/roboto-flex/index.css",
               "node_modules/@fontsource-variable/noto-sans-arabic/index.css",
-              "node_modules/material-symbols/rounded.css",
+              "src/icons.css",
               "src/base.css",
               "src/styles.scss",
               {
@@ -65,7 +65,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,

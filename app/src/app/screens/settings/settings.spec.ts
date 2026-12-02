@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
 import { getSetting } from '../../data/settings';
@@ -7,7 +8,7 @@ import { seedStatic, spot } from '../../testing/seed';
 import { SettingsScreen } from './settings';
 
 async function render() {
-  TestBed.configureTestingModule({ imports: [SettingsScreen], providers: [provideI18n()] });
+  TestBed.configureTestingModule({ imports: [SettingsScreen], providers: [provideI18n(), provideRouter([])] });
   await applyLanguage('en', TestBed.inject(TranslateService));
   const fixture = TestBed.createComponent(SettingsScreen);
   await fixture.componentInstance.loaded;

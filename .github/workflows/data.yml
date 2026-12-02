@@ -1,10 +1,11 @@
 name: data
 
-# Builds the static data and publishes site/ on GitHub Pages (design §5.3).
+# Builds the static data and the PWA and publishes site/ on GitHub Pages (design §5.3, plan Task 33).
+# This is the only workflow that deploys Pages: data at the root, the PWA under /app/.
 on:
   push:
     branches: [main]
-    paths: ['data/**', 'app/src/app/score/**', '.github/workflows/data.yml']
+    paths: ['data/**', 'app/**', '.github/workflows/data.yml']
   workflow_dispatch:
   # re-publish when a generated file changed
   workflow_run:
@@ -45,6 +46,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: node build-manifest.ts
         working-directory: data
+      # The PWA, served from https://<owner>.github.io/<repo>/app/
+      - run: npx ng build --base-href /${{ github.event.repository.name }}/app/
+        working-directory: app
+      - run: |
+          cp -r app/dist/app/browser site/app
+          cp site/app/index.html site/app/404.html # deep links (/app/spots/…) on GitHub Pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

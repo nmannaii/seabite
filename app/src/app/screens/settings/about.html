@@ -1,0 +1,26 @@
+<h1 class="sb-headline-small">{{ 'about.title' | translate }}</h1>
+
+<section class="card warning" role="note">
+  <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+  <p class="sb-body-medium">{{ 'about.disclaimer' | translate }}</p>
+</section>
+
+<section>
+  <h2 class="sb-title-small">{{ 'about.sources' | translate }}</h2>
+  <ul class="sources">
+    @for (s of sources; track s.name) {
+      <li>
+        <a class="sb-body-medium" [href]="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+        <span class="sb-body-small muted">{{ 'about.use.' + s.use | translate }}</span>
+        <span class="licence sb-label-small">{{ s.licence }}</span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section>
+  <h2 class="sb-title-small">{{ 'about.app' | translate }}</h2>
+  <p class="sb-body-medium">{{ 'about.licence' | translate }} MPL-2.0 · <a [href]="repo" target="_blank" rel="noopener">{{ 'about.source' | translate }}</a></p>
+</section>
+
+<a mat-button routerLink="/settings">{{ 'about.back' | translate }}</a>

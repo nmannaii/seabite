@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'session', loadComponent: () => import('./screens/session/session').then((m) => m.SessionScreen) },
       { path: 'stats', loadComponent: () => import('./screens/stats/stats').then((m) => m.StatsScreen) },
       { path: 'settings', loadComponent: () => import('./screens/settings/settings').then((m) => m.SettingsScreen) },
+      { path: 'about', loadComponent: () => import('./screens/settings/about').then((m) => m.AboutScreen) },
       // ?lat&lon&species= → component inputs
       { path: 'forecast', loadComponent: () => import('./screens/forecast/forecast').then((m) => m.ForecastScreen) },
     ],
