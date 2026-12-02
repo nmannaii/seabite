@@ -45,3 +45,29 @@ textarea {
   margin: 0;
   color: var(--sb-error);
 }
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+
+  figure {
+    position: relative;
+    margin: 0;
+  }
+
+  img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--sb-radius-s);
+  }
+
+  figure button {
+    position: absolute;
+    inset-block-start: -8px;
+    inset-inline-end: -8px;
+    background: var(--sb-surface-container-high);
+  }
+}

@@ -1,6 +1,26 @@
 <h1 class="sb-title-large">{{ (id() ? 'log.edit' : 'log.new') | translate }}</h1>
 
 <form (submit)="$event.preventDefault(); save()">
+  <!-- Photos (plan Task 25): up to 4, kept as files on the phone -->
+  <div class="photos">
+    @for (p of draft().photoPaths; track p) {
+      <figure>
+        <img [src]="photoSrc()[p]" alt="" />
+        <button mat-icon-button type="button" (click)="removePhoto(p)" [attr.aria-label]="'log.removePhoto' | translate">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </figure>
+    }
+    @if (draft().photoPaths.length < maxPhotos) {
+      <button mat-stroked-button type="button" (click)="takePhoto('camera')">
+        <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span> {{ 'log.camera' | translate }}
+      </button>
+      <button mat-stroked-button type="button" (click)="takePhoto('gallery')">
+        <span class="material-symbols-rounded" aria-hidden="true">photo_library</span> {{ 'log.gallery' | translate }}
+      </button>
+    }
+  </div>
+
   <label>
     <span class="sb-label-large">{{ 'log.species' | translate }}</span>
     <select class="species" [value]="draft().speciesId" (change)="set({ speciesId: $any($event.target).value })">

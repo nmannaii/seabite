@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Catch, TECHNIQUES, catchProblems, getCatch, newCatch, saveCatch } from '../../data/catches';
 import { getPlace } from '../../data/location';
+import { MAX_PHOTOS, addPhoto, photoUrl } from '../../data/photos';
 import { loadStatic } from '../../data/static-data';
 import { type Lang, currentLang } from '../../i18n';
 import type { Species } from '../../score/model';
@@ -30,6 +31,8 @@ export class CatchEditor implements OnInit {
   protected readonly species = signal<Species[]>([]);
   protected readonly draft = signal<Catch>(newCatch());
   protected readonly errors = signal<string[]>([]);
+  protected readonly maxPhotos = MAX_PHOTOS;
+  protected readonly photoSrc = signal<Record<string, string>>({}); // path → what <img> shows
 
   ngOnInit() {
     this.load();
@@ -39,6 +42,27 @@ export class CatchEditor implements OnInit {
     const [species, existing] = await Promise.all([loadStatic<Species[]>('species'), this.id() ? getCatch(this.id()!) : undefined]);
     this.species.set(species ?? []);
     if (existing) this.draft.set(existing);
+    await this.showPhotos();
+  }
+
+  protected async takePhoto(source: 'camera' | 'gallery') {
+    try {
+      const path = await addPhoto(this.draft().id, source);
+      this.set({ photoPaths: [...this.draft().photoPaths, path] });
+      await this.showPhotos();
+    } catch {
+      // cancelled or permission refused: nothing to do
+    }
+  }
+
+  // Only the path leaves the catch; the file is deleted with the catch (or stays until then).
+  protected removePhoto(path: string) {
+    this.set({ photoPaths: this.draft().photoPaths.filter((p) => p !== path) });
+  }
+
+  private async showPhotos() {
+    const entries = await Promise.all(this.draft().photoPaths.map(async (p) => [p, await photoUrl(p)] as const));
+    this.photoSrc.set(Object.fromEntries(entries));
   }
 
   protected warnings() {

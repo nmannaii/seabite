@@ -1,6 +1,7 @@
 // The catch log (spec 09 S-30/S-31, plan Task 24). Private, on the phone only; backed up later (Task 29).
 import type { Species } from '../score/model';
 import { db } from './db';
+import { deletePhotos } from './photos';
 
 export const TECHNIQUES = ['surfcasting', 'bottom', 'float', 'spinning', 'jigging', 'spearfishing', 'other'] as const;
 
@@ -45,6 +46,7 @@ export async function getCatch(id: string): Promise<Catch | undefined> {
 
 export async function deleteCatch(id: string): Promise<void> {
   await db.catches.delete(id);
+  await deletePhotos(id);
 }
 
 // S-31 rules. errors block saving; warnings are shown (translation keys).
