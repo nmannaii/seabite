@@ -46,6 +46,11 @@
         {{ 'spot.navigate' | translate }}
       </a>
 
+      <p class="correction sb-body-small">
+        <a [href]="correction(s)" target="_blank" rel="noopener">{{ 'spot.correct' | translate }}</a>
+        · <a [href]="correctionMail(s)">{{ 'spot.correctMail' | translate }}</a>
+      </p>
+
       @if (!s.restricted) {
         <app-forecast [lat]="'' + s.lat" [lon]="'' + s.lon" />
       }

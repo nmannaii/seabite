@@ -198,7 +198,9 @@
     "faces": "Faces {{dir}}",
     "rules": "Rules",
     "rulesText": "Check the minimum sizes and closed seasons before keeping a fish. Never fish inside a protected area.",
-    "navigate": "Navigate"
+    "navigate": "Navigate",
+    "correct": "Suggest a correction",
+    "correctMail": "by e-mail"
   },
   "dir": {
     "n": "north",

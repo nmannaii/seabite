@@ -2,6 +2,7 @@ import { Component, type OnInit, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { fetchEnsemble } from '../../data/ensemble';
+import { correctionMailto, correctionUrl } from '../../data/feedback';
 import { fetchConditions } from '../../data/open-meteo';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
 import type { Lang } from '../../i18n';
@@ -62,6 +63,13 @@ export class SpotDetailScreen implements OnInit {
   // The direction the shore faces, as one of 8 compass points.
   protected facing(deg: number) {
     return `dir.${COMPASS[Math.round(deg / 45) % 8]}`;
+  }
+
+  protected correction(spot: Spot) {
+    return correctionUrl(spot, (this.translate.getCurrentLang() ?? 'en') as Lang);
+  }
+  protected correctionMail(spot: Spot) {
+    return correctionMailto(spot);
   }
 
   // geo: opens the phone's map app (Android) at the spot.

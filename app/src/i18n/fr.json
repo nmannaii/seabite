@@ -198,7 +198,9 @@
     "faces": "Face : {{dir}}",
     "rules": "Règles",
     "rulesText": "Vérifiez les tailles minimales et les périodes de fermeture avant de garder un poisson. Ne pêchez jamais dans une aire protégée.",
-    "navigate": "Itinéraire"
+    "navigate": "Itinéraire",
+    "correct": "Proposer une correction",
+    "correctMail": "par e-mail"
   },
   "dir": {
     "n": "nord",

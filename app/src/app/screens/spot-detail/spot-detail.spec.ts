@@ -44,3 +44,17 @@ describe('Spot detail', () => {
     expect(el.textContent).toContain('Spot not found');
   });
 });
+
+describe('Spot detail: correction', () => {
+  beforeEach(async () => {
+    vi.unstubAllGlobals();
+    stubOpenMeteo();
+    await seedStatic([spot('a', 36.86, 11.1)]);
+  });
+
+  it('links to a pre-filled GitHub issue', async () => {
+    const el = await render('a');
+    const link = [...el.querySelectorAll('a')].find((a) => a.textContent?.includes('Suggest a correction'));
+    expect(link?.getAttribute('href')).toContain('spot_id=a');
+  });
+});

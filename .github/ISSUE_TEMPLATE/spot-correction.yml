@@ -1,0 +1,34 @@
+name: Spot correction
+description: Something is wrong about a fishing spot (name, place, type, a protected area)
+title: 'Correction: '
+labels: [spot-correction]
+body:
+  - type: input
+    id: spot_id
+    attributes:
+      label: Spot id
+      description: Filled in by the app.
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location (latitude, longitude)
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - The spot does not exist or cannot be reached
+        - It is inside a protected area / fishing is not allowed
+        - Wrong name
+        - Wrong place on the map
+        - Wrong type (jetty, rocks, beach, harbour)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Please say how you know (you went there, a sign, an official source). Do not post personal information.
