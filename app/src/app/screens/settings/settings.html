@@ -27,6 +27,22 @@
   </mat-radio-group>
 </section>
 
+<!-- Saved spots and alerts (plan Task 31) -->
+<section class="saved">
+  <h2 class="sb-title-small">{{ 'alerts.title' | translate }}</h2>
+  <p class="sb-body-small muted">{{ 'alerts.explain' | translate }}</p>
+  <ul>
+    @for (s of saved(); track s.spotId) {
+      <li>
+        <span class="sb-body-medium">{{ s.name }} · {{ 'alerts.atLeast' | translate: { n: s.minStars } }}</span>
+        <button mat-button (click)="removeSaved(s.spotId)">{{ 'alerts.remove' | translate }}</button>
+      </li>
+    } @empty {
+      <li class="sb-body-medium muted">{{ 'alerts.none' | translate }}</li>
+    }
+  </ul>
+</section>
+
 <!-- Offline maps (plan Task 23) -->
 <section class="maps">
   <h2 class="sb-title-small">{{ 'maps.title' | translate }}</h2>

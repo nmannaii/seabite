@@ -46,6 +46,9 @@
                 "bundleName": "maplibre",
                 "inject": false
               }
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip"
             ]
           },
           "configurations": {

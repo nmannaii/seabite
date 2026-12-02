@@ -2,6 +2,9 @@ import { Component, type OnInit, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Capacitor } from '@capacitor/core';
+import { BackgroundRunner } from '@capacitor/background-runner';
+import { alertFor, deleteAlert, saveAlert } from '../../data/alerts';
 import { fetchEnsemble } from '../../data/ensemble';
 import { personalCoefficients } from '../../data/sessions';
 import { correctionMailto, correctionUrl } from '../../data/feedback';
@@ -30,6 +33,8 @@ export class SpotDetailScreen implements OnInit {
   protected readonly state = signal<'loading' | 'missing' | 'ready'>('loading');
   protected readonly spot = signal<Spot | null>(null);
   protected readonly rating = signal<NowRating | null>(null);
+  protected readonly alertStars = signal(0); // 0 = not saved
+  protected readonly native = Capacitor.isNativePlatform(); // alerts are Android-only
 
   ngOnInit() {
     this.load();
@@ -42,6 +47,7 @@ export class SpotDetailScreen implements OnInit {
       this.state.set('missing');
       return;
     }
+    this.alertStars.set((await alertFor(spot.id))?.minStars ?? 0);
     // Inside a protected area: no stars at all (CLAUDE.md, protected areas always excluded).
     if (!spot.restricted) {
       const conditions = await fetchConditions(spot.lat, spot.lon);
@@ -76,5 +82,13 @@ export class SpotDetailScreen implements OnInit {
   // geo: opens the phone's map app (Android) at the spot.
   protected navigateUrl(spot: Spot) {
     return `geo:${spot.lat},${spot.lon}?q=${spot.lat},${spot.lon}(${encodeURIComponent(this.name(spot))})`;
+  }
+
+  // Saved spot with an alert (plan Task 31): 0 removes it.
+  protected async setAlert(spot: Spot, minStars: number) {
+    this.alertStars.set(minStars);
+    if (minStars === 0) return deleteAlert(spot.id);
+    if (this.native) await BackgroundRunner.requestPermissions({ apis: ['notifications'] });
+    await saveAlert({ spotId: spot.id, minStars, days: null });
   }
 }

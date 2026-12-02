@@ -39,3 +39,9 @@ p {
   background: var(--sb-error-container);
   color: var(--sb-on-error-container);
 }
+
+.alert-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

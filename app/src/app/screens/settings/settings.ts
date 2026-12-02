@@ -6,10 +6,12 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
+import { deleteAlert, listAlerts } from '../../data/alerts';
 import { exportBackup, restoreBackup } from '../../data/backup';
 import { backUpToDrive, driveAvailable, driveLatest, driveSignIn } from '../../data/drive';
 import { deleteMaps, downloadMaps, mayDownload, storedMapsSize } from '../../data/offline-maps';
 import { getSetting, setSetting } from '../../data/settings';
+import { type Spot, loadStatic } from '../../data/static-data';
 import type { WindUnit } from '../../format';
 
 @Component({
@@ -39,6 +41,8 @@ export class SettingsScreen {
   protected readonly driveAuto = signal(false);
   protected readonly driveLast = signal<string | null>(null);
   protected readonly driveBusy = signal(false);
+  // Saved spots with alerts (plan Task 31)
+  protected readonly saved = signal<{ spotId: string; name: string; minStars: number }[]>([]);
   readonly loaded = this.load();
 
   private async load() {
@@ -58,6 +62,21 @@ export class SettingsScreen {
     this.drive.set(drive);
     this.driveAuto.set(driveAuto);
     this.driveLast.set(driveLast);
+    await this.loadSaved();
+  }
+
+  private async loadSaved() {
+    const [alerts, spots] = await Promise.all([listAlerts(), loadStatic<Spot[]>('spots')]);
+    this.saved.set(alerts.map((a) => ({
+      spotId: a.spotId,
+      name: spots?.find((s) => s.id === a.spotId)?.names[this.lang()] ?? a.spotId,
+      minStars: a.minStars,
+    })));
+  }
+
+  protected async removeSaved(spotId: string) {
+    await deleteAlert(spotId);
+    await this.loadSaved();
   }
 
   protected async chooseLang(lang: Lang) {

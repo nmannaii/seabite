@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
+import { alertFor } from '../../data/alerts';
+import { db } from '../../data/db';
 import { seedStatic, spot, stubOpenMeteo } from '../../testing/seed';
 import { SpotDetailScreen } from './spot-detail';
 
@@ -56,5 +58,17 @@ describe('Spot detail: correction', () => {
     const el = await render('a');
     const link = [...el.querySelectorAll('a')].find((a) => a.textContent?.includes('Suggest a correction'));
     expect(link?.getAttribute('href')).toContain('spot_id=a');
+  });
+
+  it('saves the spot with an alert for 4 stars and more, and removes it', async () => {
+    await db.alerts.clear();
+    const el = await render('a');
+    const select = el.querySelector('select.alert') as HTMLSelectElement;
+    select.value = '4';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(async () => expect(await alertFor('a')).toMatchObject({ spotId: 'a', minStars: 4, days: null }));
+    select.value = '0';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(async () => expect(await alertFor('a')).toBeNull());
   });
 });

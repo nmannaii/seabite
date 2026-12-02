@@ -16,3 +16,4 @@ __pycache__/
 data/node_modules/
 data/.venv/
 site/spots.json
+app/public/runners/

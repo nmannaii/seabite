@@ -315,5 +315,15 @@
     "done": "Sauvegarde enregistrée sur Google Drive.",
     "none": "Aucune sauvegarde Seabite sur ce compte Google.",
     "failed": "Google Drive est injoignable. Réessayez plus tard."
+  },
+  "alerts": {
+    "label": "Enregistrer ce coin et me prévenir quand la pêche est bonne",
+    "off": "Non enregistré",
+    "atLeast": "Enregistré — alerte dès {{n}} étoiles",
+    "androidOnly": "Les alertes sont envoyées par l'application Android uniquement. Dans le navigateur, le coin est enregistré sans alertes.",
+    "title": "Coins enregistrés",
+    "none": "Aucun coin enregistré. Enregistrez-en un depuis sa page.",
+    "remove": "Retirer",
+    "explain": "Seabite vérifie vos coins vers 06:00, 13:00 et 19:00 et vous prévient d’un bon créneau dans les 36 heures, jamais pour une heure dangereuse."
   }
 }

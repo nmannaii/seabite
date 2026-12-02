@@ -315,5 +315,15 @@
     "done": "Backup saved to Google Drive.",
     "none": "No Seabite backup found on this Google account.",
     "failed": "Google Drive could not be reached. Try again later."
+  },
+  "alerts": {
+    "label": "Save this spot and tell me when fishing is good",
+    "off": "Not saved",
+    "atLeast": "Saved — alert from {{n}} stars",
+    "androidOnly": "Alerts are sent by the Android app only. In the browser the spot is saved without alerts.",
+    "title": "Saved spots",
+    "none": "No saved spots yet. Save one from its page.",
+    "remove": "Remove",
+    "explain": "Seabite checks your saved spots around 06:00, 13:00 and 19:00 and notifies you about a good window in the next 36 hours, never for dangerous hours."
   }
 }

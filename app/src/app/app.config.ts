@@ -18,6 +18,8 @@ export const appConfig: ApplicationConfig = {
       await applyLanguage(lang, translate);
       // In the background, loaded on demand: the first screen does not wait for it (or for JSZip).
       void import('./data/drive').then((m) => m.dailyDriveBackup());
+      // Give the alerts runner fresh spots, percentiles and language (Task 31).
+      void import('./data/alerts').then((m) => m.syncAlertsToRunner());
     }),
   ],
 };

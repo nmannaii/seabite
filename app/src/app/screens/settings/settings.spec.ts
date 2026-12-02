@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
 import { getSetting } from '../../data/settings';
+import { listAlerts, saveAlert } from '../../data/alerts';
+import { seedStatic, spot } from '../../testing/seed';
 import { SettingsScreen } from './settings';
 
 async function render() {
@@ -29,5 +31,21 @@ describe('Settings', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(await getSetting('windUnit', 'kmh')).toBe('kn');
+  });
+
+  it('lists saved spots with their alert and removes one', async () => {
+    await seedStatic([spot('a', 36.86, 11.1)]);
+    await saveAlert({ spotId: 'a', minStars: 4, days: null });
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    const row = el.querySelector('.saved li')!;
+    expect(row.textContent).toContain('Spot a');
+    expect(row.textContent).toContain('from 4 stars');
+    (row.querySelector('button') as HTMLButtonElement).click();
+    await vi.waitFor(async () => expect(await listAlerts()).toEqual([]));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.textContent).toContain('No saved spots yet');
+    });
   });
 });

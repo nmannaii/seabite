@@ -1,6 +1,7 @@
 // The app's local database (IndexedDB through Dexie). One table per kind of record.
 // Each new table is added with a new version number below, never by editing an old one.
 import { Dexie, type EntityTable } from 'dexie';
+import type { SavedSpot } from './alerts';
 import type { Hour } from '../score/model';
 import type { Catch } from './catches';
 import type { Session } from './sessions';
@@ -20,6 +21,7 @@ export const db = new Dexie('seabite') as Dexie & {
   tiles: EntityTable<TilesFile, 'name'>;
   catches: EntityTable<Catch, 'id'>;
   sessions: EntityTable<Session, 'id'>;
+  alerts: EntityTable<SavedSpot, 'id'>;
 };
 
 db.version(1).stores({ forecasts: 'key' });
@@ -27,3 +29,4 @@ db.version(2).stores({ staticFiles: 'name' });
 db.version(3).stores({ tiles: 'name' });
 db.version(4).stores({ catches: 'id, time' });
 db.version(5).stores({ sessions: 'id, start', catches: 'id, time, sessionId' });
+db.version(6).stores({ alerts: 'id, spotId' });
