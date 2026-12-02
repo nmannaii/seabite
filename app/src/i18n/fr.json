@@ -304,5 +304,16 @@
     "restored": "Restauré : {{added}} nouveaux, {{updated}} mis à jour, {{kept}} inchangés.",
     "notABackup": "Ce fichier n'est pas une sauvegarde Seabite.",
     "newerVersion": "Cette sauvegarde vient d'une version plus récente de Seabite. Mettez d'abord l'application à jour."
+  },
+  "drive": {
+    "title": "Google Drive",
+    "explain": "Votre sauvegarde va dans un dossier caché de votre propre Google Drive, que seul Seabite peut lire.",
+    "last": "Dernière sauvegarde : {{time}}.",
+    "now": "Sauvegarder maintenant",
+    "restore": "Restaurer depuis Google Drive",
+    "auto": "Sauvegarder chaque jour en Wi-Fi",
+    "done": "Sauvegarde enregistrée sur Google Drive.",
+    "none": "Aucune sauvegarde Seabite sur ce compte Google.",
+    "failed": "Google Drive est injoignable. Réessayez plus tard."
   }
 }

@@ -304,5 +304,16 @@
     "restored": "Restored: {{added}} new, {{updated}} updated, {{kept}} kept as they were.",
     "notABackup": "This file is not a Seabite backup.",
     "newerVersion": "This backup was made by a newer version of Seabite. Update the app first."
+  },
+  "drive": {
+    "title": "Google Drive",
+    "explain": "Your backup goes to a hidden folder of your own Google Drive that only Seabite can read. It does not count as a visible file.",
+    "last": "Last backup: {{time}}.",
+    "now": "Back up now",
+    "restore": "Restore from Google Drive",
+    "auto": "Back up every day on Wi-Fi",
+    "done": "Backup saved to Google Drive.",
+    "none": "No Seabite backup found on this Google account.",
+    "failed": "Google Drive could not be reached. Try again later."
   }
 }

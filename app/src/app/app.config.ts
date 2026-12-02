@@ -16,6 +16,8 @@ export const appConfig: ApplicationConfig = {
       const [lang, theme] = await Promise.all([getSetting<Lang>('lang', deviceLangOr('en')), getSetting<Theme>('theme', 'system')]);
       applyTheme(theme);
       await applyLanguage(lang, translate);
+      // In the background, loaded on demand: the first screen does not wait for it (or for JSZip).
+      void import('./data/drive').then((m) => m.dailyDriveBackup());
     }),
   ],
 };

@@ -304,5 +304,16 @@
     "restored": "تمت الاستعادة: {{added}} جديدة، {{updated}} محدّثة، {{kept}} بقيت كما هي.",
     "notABackup": "هذا الملف ليس نسخة احتياطية من Seabite.",
     "newerVersion": "أُنشئت هذه النسخة بإصدار أحدث من Seabite. حدّث التطبيق أولًا."
+  },
+  "drive": {
+    "title": "Google Drive",
+    "explain": "تذهب نسختك الاحتياطية إلى مجلد مخفي في Google Drive الخاص بك، لا يقرؤه إلا Seabite.",
+    "last": "آخر نسخة احتياطية: {{time}}.",
+    "now": "نسخ احتياطي الآن",
+    "restore": "الاستعادة من Google Drive",
+    "auto": "نسخ احتياطي يوميًا عبر Wi-Fi",
+    "done": "حُفظت النسخة الاحتياطية في Google Drive.",
+    "none": "لا توجد نسخة احتياطية من Seabite في حساب Google هذا.",
+    "failed": "تعذر الوصول إلى Google Drive. حاول لاحقًا."
   }
 }

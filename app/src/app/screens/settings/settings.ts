@@ -7,6 +7,7 @@ import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
 import { exportBackup, restoreBackup } from '../../data/backup';
+import { backUpToDrive, driveAvailable, driveLatest, driveSignIn } from '../../data/drive';
 import { deleteMaps, downloadMaps, mayDownload, storedMapsSize } from '../../data/offline-maps';
 import { getSetting, setSetting } from '../../data/settings';
 import type { WindUnit } from '../../format';
@@ -34,6 +35,10 @@ export class SettingsScreen {
   protected readonly mapsMessage = signal<string | null>(null); // translation key
 
   protected readonly backupMessage = signal<{ key: string; params?: object } | null>(null);
+  protected readonly drive = signal(false); // shown only in the Android play build
+  protected readonly driveAuto = signal(false);
+  protected readonly driveLast = signal<string | null>(null);
+  protected readonly driveBusy = signal(false);
   readonly loaded = this.load();
 
   private async load() {
@@ -45,6 +50,14 @@ export class SettingsScreen {
     this.windUnit.set(windUnit);
     this.wifiOnly.set(wifiOnly);
     this.mapsMb.set(Math.round(size / 1e6));
+    const [drive, driveAuto, driveLast] = await Promise.all([
+      driveAvailable(),
+      getSetting('driveAuto', false),
+      getSetting<string | null>('driveLastBackup', null),
+    ]);
+    this.drive.set(drive);
+    this.driveAuto.set(driveAuto);
+    this.driveLast.set(driveLast);
   }
 
   protected async chooseLang(lang: Lang) {
@@ -105,5 +118,41 @@ export class SettingsScreen {
       const key = (e as Error).message;
       this.backupMessage.set({ key: key.startsWith('backup.') ? key : 'backup.notABackup' });
     }
+  }
+
+  // Google Drive backup (plan Task 30)
+  protected async setDriveAuto(on: boolean) {
+    this.driveAuto.set(on);
+    await setSetting('driveAuto', on);
+  }
+
+  protected async driveBackupNow() {
+    await this.driveTask(async () => {
+      await backUpToDrive();
+      this.driveLast.set(new Date().toISOString());
+      return { key: 'drive.done' };
+    });
+  }
+
+  protected async driveRestore() {
+    await this.driveTask(async () => {
+      const zip = await driveLatest(await driveSignIn());
+      if (!zip) return { key: 'drive.none' };
+      return { key: 'backup.restored', params: await restoreBackup(zip) };
+    });
+  }
+
+  private async driveTask(task: () => Promise<{ key: string; params?: object }>) {
+    this.driveBusy.set(true);
+    try {
+      this.backupMessage.set(await task());
+    } catch {
+      this.backupMessage.set({ key: 'drive.failed' });
+    }
+    this.driveBusy.set(false);
+  }
+
+  protected lastBackup(iso: string) {
+    return new Intl.DateTimeFormat(`${this.lang()}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }).format(new Date(iso));
   }
 }

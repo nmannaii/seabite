@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto Backup, Android 11 and older (design §5.6): settings only. Catches, sessions and photos
+     go to the Google Drive / file backup, which the owner controls. -->
+<full-backup-content>
+    <include domain="sharedpref" path="CapacitorStorage.xml" />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+</full-backup-content>

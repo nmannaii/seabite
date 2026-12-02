@@ -64,6 +64,20 @@
     <button mat-button (click)="picker.click()">{{ 'backup.import' | translate }}</button>
     <input #picker type="file" accept=".zip,application/zip" hidden (change)="import($any($event.target).files?.[0])" />
   </div>
+  @if (drive()) {
+    <h3 class="sb-title-small">{{ 'drive.title' | translate }}</h3>
+    <p class="sb-body-medium muted">
+      {{ 'drive.explain' | translate }}
+      @if (driveLast(); as last) {
+        {{ 'drive.last' | translate: { time: lastBackup(last) } }}
+      }
+    </p>
+    <div class="actions">
+      <button mat-flat-button [disabled]="driveBusy()" (click)="driveBackupNow()">{{ 'drive.now' | translate }}</button>
+      <button mat-button [disabled]="driveBusy()" (click)="driveRestore()">{{ 'drive.restore' | translate }}</button>
+    </div>
+    <mat-slide-toggle [checked]="driveAuto()" (change)="setDriveAuto($event.checked)">{{ 'drive.auto' | translate }}</mat-slide-toggle>
+  }
   @if (backupMessage(); as m) {
     <p class="sb-body-small" role="status">{{ m.key | translate: m.params }}</p>
   }
