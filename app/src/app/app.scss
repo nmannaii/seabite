@@ -1,0 +1,59 @@
+// M3 navigation bar: 80 dp high, active item marked by a 64×32 pill (design/04-components-light.png)
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.nav-bar {
+  display: flex;
+  height: 80px;
+  background: var(--sb-surface-container);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-bar a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--sb-on-surface-variant);
+  text-decoration: none;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.nav-bar a.active {
+  color: var(--sb-on-surface);
+
+  .pill {
+    background: var(--sb-secondary-container);
+    color: var(--sb-on-secondary-container);
+  }
+
+  .material-symbols-rounded {
+    font-variation-settings: 'FILL' 1;
+  }
+}

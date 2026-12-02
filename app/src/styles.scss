@@ -1,1 +1,26 @@
-/* You can add global styles to this file, and also import other style files */
+@use './theme';
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--sb-font);
+  background: var(--sb-surface);
+  color: var(--sb-on-surface);
+}
+
+// Numbers stay left-to-right and tabular, also inside Arabic text (plan Review Focus 4)
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+// Material Symbols Rounded, self-hosted (spec 09 §7)
+.material-symbols-rounded {
+  font-size: 24px;
+  line-height: 1;
+}

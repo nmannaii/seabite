@@ -1,24 +1,28 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 
-describe('App', () => {
+describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideRouter(routes)],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('shows four navigation destinations', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, app');
+    // read the label span only: the Material Symbols icon puts its name ("partly_cloudy_day") in the link text
+    const labels = [...fixture.nativeElement.querySelectorAll('nav a .label')].map((a: HTMLElement) => a.textContent!.trim());
+    expect(labels).toEqual(['Today', 'Spots', 'Log', 'Settings']);
+  });
+
+  it('opens the Spots screen', async () => {
+    await TestBed.inject(Router).navigateByUrl('/spots');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('app-spots')).not.toBeNull();
   });
 });

@@ -30,6 +30,10 @@
               }
             ],
             "styles": [
+              "../design/theme.css",
+              "node_modules/@fontsource-variable/roboto-flex/index.css",
+              "node_modules/@fontsource-variable/noto-sans-arabic/index.css",
+              "node_modules/material-symbols/rounded.css",
               "src/styles.scss"
             ]
           },

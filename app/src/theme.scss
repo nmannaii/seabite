@@ -1,0 +1,30 @@
+// Angular Material M3 theme. The colours are NOT defined here: every M3 colour role
+// points at the matching --sb-* variable from design/theme.css (generated from design/tokens.json),
+// so light, dark and "follow the system" come from one place.
+@use '@angular/material' as mat;
+
+$colour-roles: primary, on-primary, primary-container, on-primary-container,
+  secondary, on-secondary, secondary-container, on-secondary-container,
+  tertiary, on-tertiary, tertiary-container, on-tertiary-container,
+  error, on-error, error-container, on-error-container,
+  surface, on-surface, surface-variant, on-surface-variant, surface-dim, surface-bright,
+  surface-container-lowest, surface-container-low, surface-container,
+  surface-container-high, surface-container-highest,
+  outline, outline-variant, inverse-surface, inverse-on-surface, inverse-primary,
+  scrim, shadow;
+
+html {
+  // Material's typography, shape and density tokens; colour is overridden just below.
+  @include mat.theme((
+    color: mat.$azure-palette,
+    typography: (plain-family: 'Roboto Flex', brand-family: 'Roboto Flex'),
+    density: 0,
+  ));
+
+  @each $role in $colour-roles {
+    --mat-sys-#{$role}: var(--sb-#{$role});
+  }
+  --mat-sys-background: var(--sb-surface);
+  --mat-sys-on-background: var(--sb-on-surface);
+  --mat-sys-surface-tint: var(--sb-primary);
+}
