@@ -1,0 +1,49 @@
+name: data
+
+# Builds the static data and publishes site/ on GitHub Pages (design §5.3).
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'app/src/app/score/**', '.github/workflows/data.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: app # score/ imports suncalc from app/node_modules
+      - run: npm ci
+        working-directory: data
+      - run: node --test
+        working-directory: data
+      - run: node build-species.ts
+        working-directory: data
+      - run: node build-manifest.ts
+        working-directory: data
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
