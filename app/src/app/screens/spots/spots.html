@@ -1,0 +1,9 @@
+<h1 class="sb-title-large">{{ 'spots.title' | translate }}</h1>
+<p class="sb-body-medium muted">{{ 'spots.count' | translate: { count: spots().length } }} · {{ 'spots.openData' | translate }}</p>
+
+<div #map class="map" role="region" [attr.aria-label]="'spots.map' | translate">
+  @if (mapFailed()) {
+    <p class="sb-body-medium muted">{{ 'spots.noMap' | translate }}</p>
+  }
+</div>
+<p class="attribution sb-label-small muted">{{ attribution }}</p>

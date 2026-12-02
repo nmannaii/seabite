@@ -167,5 +167,12 @@
     "chart": "Conditions de pêche heure par heure",
     "hour": "Heure",
     "stars": "Étoiles"
+  },
+  "spots": {
+    "title": "Coins de pêche",
+    "count": "Coins : {{count}}",
+    "openData": "Données ouvertes — non vérifiées sur place",
+    "map": "Carte des coins de pêche",
+    "noMap": "La carte n'est pas encore disponible."
   }
 }
