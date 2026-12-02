@@ -25,7 +25,11 @@
     "2": "Below usual",
     "3": "Normal",
     "4": "Better than usual",
-    "5": "One of the best times this month"
+    "5": "One of the best times this month",
+    "estimate": "Estimate",
+    "confidence": "Confidence",
+    "why": "Why?",
+    "notYet": "Stars are not available yet for this area."
   },
   "today": {
     "refresh": "Refresh",
@@ -34,7 +38,9 @@
     "unavailableHint": "No connection and no saved forecast for this place.",
     "retry": "Retry",
     "offline": "Offline · data from {{time}}",
-    "now": "Now"
+    "now": "Now",
+    "fishingNow": "Fishing now",
+    "windows": "Best times in the next 24 hours"
   },
   "cond": {
     "wind": "Wind",
@@ -76,5 +82,80 @@
     "sfax": "Sfax",
     "gabes": "Gabès",
     "medenine": "Medenine (Djerba)"
+  },
+  "why": {
+    "temp": {
+      "up": "Sea temperature suits these fish",
+      "down": "Sea temperature is outside what these fish like"
+    },
+    "dawn": {
+      "up": "Dawn: many fish feed now",
+      "down": "Dawn is a quiet time for these fish"
+    },
+    "dusk": {
+      "up": "Dusk: many fish feed now",
+      "down": "Dusk is a quiet time for these fish"
+    },
+    "night": {
+      "up": "Night suits these fish",
+      "down": "These fish are less active at night"
+    },
+    "cloud": {
+      "up": "Cloud cover dims the light",
+      "down": "Bright sun makes fish wary"
+    },
+    "tide": {
+      "up": "Tidal flow is running",
+      "down": "Slack water, little tidal flow"
+    },
+    "cur": {
+      "up": "A light current spreads the bait scent",
+      "down": "Little current"
+    },
+    "cur2": {
+      "up": "Moderate current",
+      "down": "Strong current pushes fish to shelter"
+    },
+    "windOn": {
+      "up": "Light onshore wind colours the water",
+      "down": "Onshore wind"
+    },
+    "windOff": {
+      "up": "Offshore wind",
+      "down": "Offshore wind flattens the water"
+    },
+    "wind2": {
+      "up": "Calm enough to cast",
+      "down": "Strong wind makes casting hard"
+    },
+    "hs": {
+      "up": "Some swell stirs up food",
+      "down": "Little swell"
+    },
+    "hs2": {
+      "up": "Waves are moderate",
+      "down": "Big waves stop fishing"
+    },
+    "moon": {
+      "up": "Moon phase",
+      "down": "Moon phase"
+    },
+    "moonOverhead": {
+      "up": "Moon overhead or underfoot",
+      "down": "Moon position"
+    },
+    "pressure": {
+      "up": "Pressure is changing",
+      "down": "Pressure is changing"
+    }
+  },
+  "danger": {
+    "danger": "Dangerous — don't fish here ({{hit}} of {{total}} forecasts)",
+    "caution": "Caution — {{hit}} of {{total}} forecasts show dangerous conditions"
+  },
+  "confidence": {
+    "high": "high",
+    "medium": "medium",
+    "low": "low"
   }
 }

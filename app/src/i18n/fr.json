@@ -25,7 +25,11 @@
     "2": "Moins bien que d'habitude",
     "3": "Normal",
     "4": "Mieux que d'habitude",
-    "5": "Un des meilleurs moments du mois"
+    "5": "Un des meilleurs moments du mois",
+    "estimate": "Estimation",
+    "confidence": "Confiance",
+    "why": "Pourquoi ?",
+    "notYet": "Les étoiles ne sont pas encore disponibles pour cette zone."
   },
   "today": {
     "refresh": "Actualiser",
@@ -34,7 +38,9 @@
     "unavailableHint": "Pas de connexion et aucune prévision enregistrée pour ce lieu.",
     "retry": "Réessayer",
     "offline": "Hors ligne · données de {{time}}",
-    "now": "Maintenant"
+    "now": "Maintenant",
+    "fishingNow": "Pêche maintenant",
+    "windows": "Meilleurs moments dans les 24 heures"
   },
   "cond": {
     "wind": "Vent",
@@ -76,5 +82,80 @@
     "sfax": "Sfax",
     "gabes": "Gabès",
     "medenine": "Médenine (Djerba)"
+  },
+  "why": {
+    "temp": {
+      "up": "La température de l'eau convient à ces poissons",
+      "down": "La température de l'eau ne convient pas à ces poissons"
+    },
+    "dawn": {
+      "up": "Aube : beaucoup de poissons se nourrissent",
+      "down": "L’aube est calme pour ces poissons"
+    },
+    "dusk": {
+      "up": "Crépuscule : beaucoup de poissons se nourrissent",
+      "down": "Le crépuscule est calme pour ces poissons"
+    },
+    "night": {
+      "up": "La nuit convient à ces poissons",
+      "down": "Ces poissons sont moins actifs la nuit"
+    },
+    "cloud": {
+      "up": "Les nuages atténuent la lumière",
+      "down": "Le plein soleil rend les poissons méfiants"
+    },
+    "tide": {
+      "up": "Le courant de marée est actif",
+      "down": "Étale, peu de courant de marée"
+    },
+    "cur": {
+      "up": "Un léger courant diffuse l'odeur de l'appât",
+      "down": "Peu de courant"
+    },
+    "cur2": {
+      "up": "Courant modéré",
+      "down": "Un fort courant pousse les poissons à s’abriter"
+    },
+    "windOn": {
+      "up": "Un léger vent de mer trouble l'eau",
+      "down": "Vent de mer"
+    },
+    "windOff": {
+      "up": "Vent de terre",
+      "down": "Le vent de terre aplatit l'eau"
+    },
+    "wind2": {
+      "up": "Assez calme pour lancer",
+      "down": "Le vent fort gêne le lancer"
+    },
+    "hs": {
+      "up": "Un peu de houle remue la nourriture",
+      "down": "Peu de houle"
+    },
+    "hs2": {
+      "up": "Vagues modérées",
+      "down": "Les grosses vagues empêchent de pêcher"
+    },
+    "moon": {
+      "up": "Phase de la lune",
+      "down": "Phase de la lune"
+    },
+    "moonOverhead": {
+      "up": "Lune au zénith ou au nadir",
+      "down": "Position de la lune"
+    },
+    "pressure": {
+      "up": "La pression change",
+      "down": "La pression change"
+    }
+  },
+  "danger": {
+    "danger": "Dangereux — ne pêchez pas ici ({{hit}} prévisions sur {{total}})",
+    "caution": "Prudence — {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses"
+  },
+  "confidence": {
+    "high": "élevée",
+    "medium": "moyenne",
+    "low": "faible"
   }
 }

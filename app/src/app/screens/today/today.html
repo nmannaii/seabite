@@ -44,6 +44,73 @@
         </p>
       }
 
+      @if (rating(); as r) {
+        <!-- S-10 item 2: danger banner (CLAUDE.md fixed limits, counted over the ensemble) -->
+        @if (r.danger.level === 'danger') {
+          <section class="banner danger" role="alert">
+            <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+            <p class="sb-title-small">{{ 'danger.danger' | translate: { hit: r.danger.hit, total: r.danger.total } }}</p>
+          </section>
+        } @else if (r.danger.level === 'caution') {
+          <section class="banner caution" role="status">
+            <span class="material-symbols-rounded" aria-hidden="true">error</span>
+            <p class="sb-title-small">{{ 'danger.caution' | translate: { hit: r.danger.hit, total: r.danger.total } }}</p>
+          </section>
+        }
+
+        <!-- S-10 item 4: fishing now. Never shown when it is dangerous. -->
+        @if (r.danger.level !== 'danger') {
+          @if (r.stars; as st) {
+            <section class="card">
+              <div class="score-head">
+                <h2 class="sb-title-medium">{{ 'today.fishingNow' | translate }}</h2>
+                <span class="tag sb-label-small">{{ 'stars.estimate' | translate }}</span>
+              </div>
+              <div class="stars" [attr.aria-label]="st.count + '/5'">
+                @for (on of starRow(st.count); track $index) {
+                  <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
+                }
+              </div>
+              <p class="sb-title-medium">{{ st.labelKey | translate }}</p>
+              <p class="sb-body-small muted">{{ 'stars.confidence' | translate }}: {{ 'confidence.' + st.confidence | translate }}</p>
+              @if (st.why.length) {
+                <button mat-button (click)="showWhy.set(!showWhy())">{{ 'stars.why' | translate }}</button>
+                @if (showWhy()) {
+                  <ul class="why sb-body-medium">
+                    @for (key of st.why; track key) {
+                      <li>{{ key | translate }}</li>
+                    }
+                  </ul>
+                }
+              }
+            </section>
+          } @else {
+            <section class="card">
+              <p class="sb-body-medium muted">{{ 'stars.notYet' | translate }}</p>
+            </section>
+          }
+        }
+
+        <!-- S-10 item 5: best windows in the next 24 hours -->
+        @if (r.windows.length && r.danger.level !== 'danger') {
+          <section class="card">
+            <h2 class="sb-title-medium">{{ 'today.windows' | translate }}</h2>
+            <ul class="events">
+              @for (w of r.windows; track w.start) {
+                <li>
+                  <span class="num">{{ time(w.start) }}–{{ time(w.end) }}</span>
+                  <span class="mini-stars" [attr.aria-label]="w.stars + '/5'">
+                    @for (on of starRow(w.stars); track $index) {
+                      <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+
       <!-- S-10 item 3: conditions now -->
       @if (now(); as h) {
         <section class="card">
