@@ -294,5 +294,14 @@
     "byMonth": "Par mois",
     "empty": "Pas encore de session ni de prise. Notez une prise ou une session pour voir vos statistiques.",
     "open": "Statistiques"
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "explain": "Enregistrez vos prises, sessions, photos et réglages dans un fichier, et restaurez-les sur un nouveau téléphone. Rien n’est supprimé lors de la restauration.",
+    "export": "Enregistrer une sauvegarde",
+    "import": "Restaurer depuis un fichier",
+    "restored": "Restauré : {{added}} nouveaux, {{updated}} mis à jour, {{kept}} inchangés.",
+    "notABackup": "Ce fichier n'est pas une sauvegarde Seabite.",
+    "newerVersion": "Cette sauvegarde vient d'une version plus récente de Seabite. Mettez d'abord l'application à jour."
   }
 }

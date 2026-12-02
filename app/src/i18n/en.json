@@ -294,5 +294,14 @@
     "byMonth": "By month",
     "empty": "No sessions or catches yet. Log a catch or a fishing session to see your statistics.",
     "open": "Statistics"
+  },
+  "backup": {
+    "title": "Backup",
+    "explain": "Save your catches, sessions, photos and settings to a file, and restore them on a new phone. Nothing is deleted when you restore.",
+    "export": "Save a backup file",
+    "import": "Restore from a file",
+    "restored": "Restored: {{added}} new, {{updated}} updated, {{kept}} kept as they were.",
+    "notABackup": "This file is not a Seabite backup.",
+    "newerVersion": "This backup was made by a newer version of Seabite. Update the app first."
   }
 }

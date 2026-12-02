@@ -6,6 +6,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
+import { exportBackup, restoreBackup } from '../../data/backup';
 import { deleteMaps, downloadMaps, mayDownload, storedMapsSize } from '../../data/offline-maps';
 import { getSetting, setSetting } from '../../data/settings';
 import type { WindUnit } from '../../format';
@@ -32,6 +33,7 @@ export class SettingsScreen {
   protected readonly progress = signal<number | null>(null); // null = not downloading
   protected readonly mapsMessage = signal<string | null>(null); // translation key
 
+  protected readonly backupMessage = signal<{ key: string; params?: object } | null>(null);
   readonly loaded = this.load();
 
   private async load() {
@@ -87,5 +89,21 @@ export class SettingsScreen {
   protected async remove() {
     await deleteMaps();
     this.mapsMb.set(0);
+  }
+
+  // Backup file (plan Task 29)
+  protected async export() {
+    await exportBackup();
+  }
+
+  protected async import(file: File | undefined) {
+    if (!file) return;
+    try {
+      const counts = await restoreBackup(file);
+      this.backupMessage.set({ key: 'backup.restored', params: counts });
+    } catch (e) {
+      const key = (e as Error).message;
+      this.backupMessage.set({ key: key.startsWith('backup.') ? key : 'backup.notABackup' });
+    }
   }
 }
