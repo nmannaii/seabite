@@ -6,13 +6,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { quantile } from '../../app/src/app/score/factors.ts';
 import {
   type CovKey, type Group, type Hour, type Species,
-  covariatesForHours, groupRate, groupTempCovariate, starPlace,
+  COV_KEYS, covariatesForHours, groupRate, groupTempCovariate, starPlace,
 } from '../../app/src/app/score/model.ts';
 import type { PercentileCell } from '../../app/src/app/score/stars.ts';
 
 type Cell = { id: string; lat: number; lon: number; gabes: boolean };
 
-const COV_KEYS: CovKey[] = ['temp', 'dawn', 'dusk', 'night', 'cloud', 'tide', 'cur', 'cur2', 'windOn', 'windOff', 'wind2', 'hs', 'hs2', 'moon', 'moonOverhead', 'pressure'];
 const DECILES = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 const mean = (values: (number | null)[]) => {

@@ -66,11 +66,7 @@
                 <h2 class="sb-title-medium">{{ 'today.fishingNow' | translate }}</h2>
                 <span class="tag sb-label-small">{{ 'stars.estimate' | translate }}</span>
               </div>
-              <div class="stars" [attr.aria-label]="st.count + '/5'">
-                @for (on of starRow(st.count); track $index) {
-                  <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
-                }
-              </div>
+              <app-stars class="stars" [count]="st.count" [size]="32" />
               <p class="sb-title-medium">{{ st.labelKey | translate }}</p>
               <p class="sb-body-small muted">{{ 'stars.confidence' | translate }}: {{ 'confidence.' + st.confidence | translate }}</p>
               @if (st.why.length) {
@@ -99,11 +95,7 @@
               @for (w of r.windows; track w.start) {
                 <li>
                   <span class="num">{{ time(w.start) }}–{{ time(w.end) }}</span>
-                  <span class="mini-stars" [attr.aria-label]="w.stars + '/5'">
-                    @for (on of starRow(w.stars); track $index) {
-                      <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
-                    }
-                  </span>
+                  <app-stars [count]="w.stars" />
                 </li>
               }
             </ul>

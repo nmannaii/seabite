@@ -142,32 +142,9 @@
   color: var(--sb-on-surface-variant);
 }
 
-.stars,
-.mini-stars {
-  display: flex;
-  gap: 2px;
+.stars {
+  display: block;
   margin-top: 8px;
-
-  .material-symbols-rounded {
-    color: var(--sb-outline-variant);
-  }
-
-  .on {
-    color: var(--sb-primary);
-    font-variation-settings: 'FILL' 1;
-  }
-}
-
-.stars .material-symbols-rounded {
-  font-size: 32px;
-}
-
-.mini-stars {
-  margin: 0;
-
-  .material-symbols-rounded {
-    font-size: 16px;
-  }
 }
 
 .why {

@@ -1,8 +1,8 @@
 // Rates every forecast hour for a place: percentile and stars (shared reference place, spec 14 §6),
 // danger (real structure, CLAUDE.md limits) and the factor contributions for "why" (real place).
 import {
-  type CovKey, type Hour, type Place, type Species,
-  covariatesForHours, groupRate, relativeRate, starPlace,
+  type CovKey, type Covariates, type Hour, type Place, type Species,
+  covariatesForHours, groupRate, relativeRate, tempCovariate,
 } from './model.ts';
 import { priorsFor } from './priors.ts';
 import { dangerAt } from './safety.ts';
@@ -16,29 +16,40 @@ export type RatedHour = {
   contributions: Partial<Record<CovKey, number>>;
 };
 
-// `species`: the species asked for, or every species for "any species" (design §5.8).
+const monthOf = (h: Hour) => new Date(h.time).getUTCMonth() + 1;
+
+// Stars use the reference place of Task 8 (starPlace): the same covariates without the shore direction.
+const forStars = (x: Covariates): Covariates => ({ ...x, windOn: null, windOff: null });
+
 // Percentiles exist per species group, so one species is placed among its group's deciles.
+function percentileOf(x: Covariates, h: Hour, place: Place, species: Species[], pct: PercentileCell): number | null {
+  const m = monthOf(h);
+  const g = pct[m]?.groups[species.length === 1 ? species[0].group : 'any'];
+  if (!g) return null;
+  const reference = { ...place, shoreNormalDeg: null, structure: 'beach' as const };
+  return percentileFromDeciles(groupRate(forStars(x), h.sstC, species, m, reference, pct[m].means, g.tempMean), g.deciles);
+}
+
+// `species`: the species asked for, or every species for "any species" (design §5.8).
 export function rateHours(hours: Hour[], place: Place, species: Species[], pct: PercentileCell): RatedHour[] {
-  if (hours.length === 0) return [];
-  const reference = starPlace(place);
-  const group = species.length === 1 ? species[0].group : 'any';
-  const xStars = covariatesForHours(hours, reference, species[0]);
-  // "why" uses the species most in season this month, at the real place (shore direction, structure)
-  const month = (h: Hour) => new Date(h.time).getUTCMonth() + 1;
-  const lead = (m: number) => species.reduce((best, s) => (s.season[m - 1] > best.season[m - 1] ? s : best), species[0]);
-  const xReal = covariatesForHours(hours, place, lead(month(hours[0])));
-
+  const x = species.length ? covariatesForHours(hours, place, species[0]) : [];
   return hours.map((h, i) => {
-    const m = month(h);
-    const stats = pct[m];
-    const g = stats?.groups[group];
     const dangerous = dangerAt(h, place.structure).dangerous;
-    if (!stats || !g) return { time: h.time, percentile: null, stars: null, dangerous, contributions: {} };
+    const percentile = species.length ? percentileOf(x[i], h, place, species, pct) : null;
+    if (percentile === null) return { time: h.time, percentile, stars: null, dangerous, contributions: {} };
 
-    const rate = groupRate(xStars[i], h.sstC, species, m, reference, stats.means, g.tempMean);
-    const percentile = percentileFromDeciles(rate, g.deciles);
-    const s = lead(m);
-    const why = relativeRate(xReal[i], priorsFor(s.group, place.structure, place.gabes), { ...stats.means, temp: g.tempMean });
+    // "why": the species most in season this month, at the real place (shore direction, structure)
+    const m = monthOf(h);
+    const lead = species.reduce((best, s) => (s.season[m - 1] > best.season[m - 1] ? s : best), species[0]);
+    const g = pct[m].groups[species.length === 1 ? lead.group : 'any']!;
+    const why = relativeRate({ ...x[i], temp: tempCovariate(h.sstC, lead) }, priorsFor(lead.group, place.structure, place.gabes), { ...pct[m].means, temp: g.tempMean });
     return { time: h.time, percentile, stars: starsFromPercentile(percentile), dangerous, contributions: why.contributions };
   });
+}
+
+// Percentile of the last hour of `hours` only (cheap: used once per ensemble member for the confidence).
+export function lastHourPercentile(hours: Hour[], place: Place, species: Species[], pct: PercentileCell): number | null {
+  if (!hours.length || !species.length) return null;
+  const x = covariatesForHours(hours, place, species[0]);
+  return percentileOf(x[x.length - 1], hours[hours.length - 1], place, species, pct);
 }

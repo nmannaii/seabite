@@ -2,6 +2,7 @@
 // manifest.json lists each file with a version; a file is downloaded only when its version changed,
 // and the last copy is kept for offline use.
 import { db } from './db';
+import type { PercentileCell } from '../score/stars';
 
 // TODO(owner): replace <owner> with the GitHub account that hosts the seabite repository.
 export const DATA_BASE_URL = 'https://<owner>.github.io/seabite/';
@@ -28,4 +29,14 @@ async function getJson(url: string): Promise<any> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   return response.json();
+}
+
+// site/cells.json and site/percentiles.json (plan Task 15)
+export type Cell = { id: string; lat: number; lon: number; gabes: boolean };
+export type PercentilesFile = { cells: Record<string, PercentileCell> };
+
+// A place that is not a forecast cell centre uses its nearest cell (design §5.8).
+export function nearestCell(cells: Cell[], lat: number, lon: number): Cell | null {
+  const kmLike = (c: Cell) => (c.lat - lat) ** 2 + ((c.lon - lon) * Math.cos((lat * Math.PI) / 180)) ** 2;
+  return cells.reduce<Cell | null>((best, c) => (!best || kmLike(c) < kmLike(best) ? c : best), null);
 }

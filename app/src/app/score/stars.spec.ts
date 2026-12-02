@@ -1,4 +1,4 @@
-import { bestWindows, confidenceFrom, percentileFromDeciles, starLabelKey, starsFromPercentile } from './stars.ts';
+import { bestWindows, confidenceFrom, percentileFromDeciles, starsFromPercentile } from './stars.ts';
 
 function hoursWithPercentiles(ps: number[], dangerousAt: number[] = []) {
   return ps.map((percentile, h) => ({
@@ -20,7 +20,6 @@ describe('stars', () => {
 
   it('turns a percentile into 1–5 stars', () => {
     expect([19, 20, 59.9, 60, 80].map(starsFromPercentile)).toEqual([1, 2, 3, 4, 5]);
-    expect(starLabelKey(5)).toBe('stars.5');
   });
 
   it('confidence from the spread of the ensemble', () => {

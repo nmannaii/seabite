@@ -37,9 +37,11 @@ export type Species = {
   sources: string[];
 };
 
-export type CovKey =
-  | 'temp' | 'dawn' | 'dusk' | 'night' | 'cloud' | 'tide' | 'cur' | 'cur2'
-  | 'windOn' | 'windOff' | 'wind2' | 'hs' | 'hs2' | 'moon' | 'moonOverhead' | 'pressure';
+export const COV_KEYS = [
+  'temp', 'dawn', 'dusk', 'night', 'cloud', 'tide', 'cur', 'cur2',
+  'windOn', 'windOff', 'wind2', 'hs', 'hs2', 'moon', 'moonOverhead', 'pressure',
+] as const;
+export type CovKey = (typeof COV_KEYS)[number];
 export type Covariates = Record<CovKey, number | null>;
 
 // Stars are always computed for this reference place, the same one the percentile job uses (Task 15),

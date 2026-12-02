@@ -24,11 +24,7 @@
           @if (d.dangerous) {
             <span class="material-symbols-rounded warn" [attr.aria-label]="'forecast.dangerous' | translate">warning</span>
           } @else if (d.stars !== null) {
-            <span class="mini-stars" [attr.aria-label]="d.stars + '/5'">
-              @for (on of starRow(d.stars); track $index) {
-                <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
-              }
-            </span>
+            <app-stars class="mini-stars" [count]="d.stars" [size]="12" />
           }
         </button>
       }

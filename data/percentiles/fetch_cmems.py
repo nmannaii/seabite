@@ -31,7 +31,7 @@ DATASETS = {
 
 def nearest_sea_series(field: xr.DataArray, lat: float, lon: float) -> xr.DataArray:
     """Time series at the grid point nearest to (lat, lon) that has sea data (never a land/NaN point)."""
-    has_data = field.notnull().any("time")
+    has_data = field.isel(time=0).notnull()  # land is NaN at every time step: one step is enough
     lats, lons = np.meshgrid(field.latitude, field.longitude, indexing="ij")
     distance = np.where(has_data, (lats - lat) ** 2 + ((lons - lon) * np.cos(np.radians(lat))) ** 2, np.inf)
     i, j = np.unravel_index(np.argmin(distance), distance.shape)

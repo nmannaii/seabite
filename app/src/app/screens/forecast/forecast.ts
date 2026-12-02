@@ -3,16 +3,20 @@ import { MatChipsModule } from '@angular/material/chips';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { getPlace } from '../../data/location';
-import { loadStatic } from '../../data/static-data';
-import { formatTime, formatWind } from '../../format';
+import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
+import { getSetting } from '../../data/settings';
+import { type WindUnit, formatTime, formatWind } from '../../format';
 import type { Lang } from '../../i18n';
 import type { Species } from '../../score/model';
 import { type RatedHour, rateHours } from '../../score/rate';
+import { dangerAt } from '../../score/safety';
 import { type PercentileCell, bestWindows, starsFromPercentile } from '../../score/stars';
 import { HourChart } from '../../shared/hour-chart';
+import { StarsRow } from '../../shared/stars';
 
-type Cell = { id: string; lat: number; lon: number; gabes: boolean };
 type Row = RatedHour & { windKmh: number; hsM: number | null };
+const TUNIS_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }); // YYYY-MM-DD
+
 type Day = { key: string; label: string; rows: Row[]; dangerous: boolean; stars: number | null };
 
 // S-11 Forecast, 7 days (spec 09 S-11, mockup spec/mockups/02-forecast.png): a strip of days,
@@ -20,7 +24,7 @@ type Day = { key: string; label: string; rows: Row[]; dangerous: boolean; stars:
 // Route /forecast?lat&lon&species= (inputs bound from the query string).
 @Component({
   selector: 'app-forecast',
-  imports: [MatChipsModule, TranslatePipe, HourChart],
+  imports: [MatChipsModule, TranslatePipe, HourChart, StarsRow],
   templateUrl: './forecast.html',
   styleUrl: './forecast.scss',
 })
@@ -33,23 +37,37 @@ export class ForecastScreen implements OnInit {
   protected readonly speciesList = signal<Species[]>([]);
   protected readonly speciesId = signal('');
   protected readonly conditions = signal<Conditions | null>(null);
-  protected readonly rated = signal<Row[]>([]);
   protected readonly selected = signal(0);
   protected readonly state = signal<'loading' | 'unavailable' | 'ready'>('loading');
-  private pct: PercentileCell | null = null;
+  protected readonly windUnit = signal<WindUnit>('kmh');
+  private readonly pct = signal<PercentileCell | null>(null);
+  private readonly place = signal({ lat: 0, lon: 0, gabes: false });
+
+  // Every hour rated for the chosen species. Not a spot: the strictest safety limits ('rocks');
+  // the stars use the shared reference place anyway. Without percentiles, danger is still shown.
+  protected readonly rated = computed<Row[]>(() => {
+    const hours = this.conditions()?.hours ?? [];
+    const chosen = this.speciesList().filter((s) => !this.speciesId() || s.id === this.speciesId());
+    const place = { ...this.place(), shoreNormalDeg: null, structure: 'rocks' as const };
+    const pct = this.pct();
+    const rated: RatedHour[] = pct
+      ? rateHours(hours, place, chosen, pct)
+      : hours.map((h) => ({ time: h.time, percentile: null, stars: null, dangerous: dangerAt(h, place.structure).dangerous, contributions: {} }));
+    return rated.map((r, i) => ({ ...r, windKmh: hours[i].windKmh, hsM: hours[i].hsM }));
+  });
 
   // Inputs from the query string are set by now.
   ngOnInit() {
     this.load();
   }
-  private place = { lat: 0, lon: 0, gabes: false };
 
   // Days in Tunisian time, at most 7 (Review Focus 3)
   protected readonly days = computed<Day[]>(() => {
     const byDay = new Map<string, Row[]>();
     for (const r of this.rated()) {
-      const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }).format(new Date(r.time));
-      byDay.set(key, [...(byDay.get(key) ?? []), r]);
+      const key = TUNIS_DATE.format(new Date(r.time));
+      if (!byDay.has(key)) byDay.set(key, []);
+      byDay.get(key)!.push(r);
     }
     return [...byDay.entries()].slice(0, 7).map(([key, rows]) => {
       const dangerous = rows.some((r) => r.dangerous);
@@ -75,29 +93,19 @@ export class ForecastScreen implements OnInit {
       fetchConditions(given.lat, given.lon),
       loadStatic<Species[]>('species'),
       loadStatic<Cell[]>('cells'),
-      loadStatic<{ cells: Record<string, PercentileCell> }>('percentiles'),
+      loadStatic<PercentilesFile>('percentiles'),
     ]);
-    const cell = (cells ?? []).reduce<Cell | null>((b, c) => (!b || (c.lat - given.lat) ** 2 + (c.lon - given.lon) ** 2 < (b.lat - given.lat) ** 2 + (b.lon - given.lon) ** 2 ? c : b), null);
-    this.place = { ...given, gabes: cell?.gabes ?? false };
-    this.pct = (cell && percentiles?.cells[cell.id]) || null;
+    const cell = nearestCell(cells ?? [], given.lat, given.lon);
+    this.place.set({ ...given, gabes: cell?.gabes ?? false });
+    this.pct.set((cell && percentiles?.cells[cell.id]) || null);
+    this.windUnit.set(await getSetting<WindUnit>('windUnit', 'kmh'));
     this.speciesList.set(species ?? []);
     this.conditions.set(conditions);
-    this.rate();
     this.state.set(conditions ? 'ready' : 'unavailable');
   }
 
   protected chooseSpecies(id: string) {
     this.speciesId.set(id);
-    this.rate();
-  }
-
-  private rate() {
-    const hours = this.conditions()?.hours ?? [];
-    const chosen = this.speciesList().filter((s) => !this.speciesId() || s.id === this.speciesId());
-    // Not a spot: strictest safety limits ('rocks'); stars use the shared reference place.
-    const place = { ...this.place, shoreNormalDeg: null, structure: 'rocks' as const };
-    const rated = chosen.length && this.pct ? rateHours(hours, place, chosen, this.pct) : hours.map((h) => ({ time: h.time, percentile: null, stars: null, dangerous: false, contributions: {} }));
-    this.rated.set(rated.map((r, i) => ({ ...r, windKmh: hours[i].windKmh, hsM: hours[i].hsM })));
   }
 
   private get lang(): Lang {
@@ -113,9 +121,6 @@ export class ForecastScreen implements OnInit {
     return formatTime(iso, this.lang);
   }
   protected wind(kmh: number) {
-    return formatWind(kmh, 'kmh');
-  }
-  protected starRow(count: number) {
-    return [1, 2, 3, 4, 5].map((n) => n <= count);
+    return formatWind(kmh, this.windUnit());
   }
 }

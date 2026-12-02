@@ -9,17 +9,16 @@ import { getSetting, setSetting } from '../../data/settings';
 import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
 import type { Lang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
-import { loadStatic } from '../../data/static-data';
+import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
 import { moonFraction, sunTimes } from '../../score/astro';
 import { explain } from '../../score/explain';
 import type { Hour, Species } from '../../score/model';
-import { rateHours } from '../../score/rate';
+import { lastHourPercentile, rateHours } from '../../score/rate';
 import { dangerFromMembers, dangerLevel } from '../../score/safety';
-import { type PercentileCell, bestWindows, confidenceFrom, starLabelKey, starsFromPercentile } from '../../score/stars';
+import { bestWindows, confidenceFrom, starsFromPercentile } from '../../score/stars';
+import { StarsRow } from '../../shared/stars';
 import { tideSummary } from '../../score/tide';
 
-type Cell = { id: string; lat: number; lon: number; gabes: boolean };
-type PercentilesFile = { cells: Record<string, PercentileCell> };
 
 // What the stars card and the danger banner show (spec 09 S-10 items 2, 4, 5).
 export type TodayRating = {
@@ -32,7 +31,7 @@ export type TodayRating = {
 // sun and moon (spec 09 S-10 items 1–7). Species in season and spots nearby come in Task 21.
 @Component({
   selector: 'app-today',
-  imports: [MatButtonModule, MatSelectModule, RouterLink, TranslatePipe],
+  imports: [MatButtonModule, MatSelectModule, RouterLink, StarsRow, TranslatePipe],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })
@@ -53,8 +52,7 @@ export class TodayScreen {
   // The forecast hour closest to now.
   protected readonly now = computed(() => {
     const hours = this.conditions()?.hours ?? [];
-    const t = Date.now();
-    return hours.reduce((best, h) => (Math.abs(Date.parse(h.time) - t) < Math.abs(Date.parse(best.time) - t) ? h : best), hours[0]);
+    return hours[hourIndex(hours, Date.now())];
   });
 
   // 3 h pressure change for the trend arrow (spec 09 S-10 item 3)
@@ -117,9 +115,6 @@ export class TodayScreen {
   protected age(iso: string) {
     return formatAge(iso, new Date(), this.lang);
   }
-  protected starRow(count: number) {
-    return [1, 2, 3, 4, 5].map((n) => n <= count);
-  }
   protected wind(kmh: number) {
     return formatWind(kmh, this.windUnit());
   }
@@ -157,8 +152,8 @@ export function rateToday(
 
   // Confidence from the spread of the members' percentiles; forced low when sea data is missing (Review Focus 2).
   const memberPercentiles = (members ?? [])
-    .map((m) => rateHours(m.slice(Math.max(0, now - 3), now + 1), place, species, pct).at(-1)?.percentile)
-    .filter((p): p is number => p !== null && p !== undefined);
+    .map((m) => lastHourPercentile(m.slice(Math.max(0, now - 3), now + 1), place, species, pct))
+    .filter((p): p is number => p !== null);
   const seaMissing = hours[now].hsM === null || hours[now].sstC === null;
   const confidence = seaMissing || memberPercentiles.length < 2 ? 'low' : confidenceFrom(memberPercentiles);
 
@@ -170,12 +165,8 @@ export function rateToday(
 
   return {
     danger: { level, ...danger },
-    stars: { count: r.stars, labelKey: starLabelKey(r.stars), confidence, why: explain(r.contributions) },
+    stars: { count: r.stars, labelKey: `stars.${r.stars}`, confidence, why: explain(r.contributions) },
     windows,
   };
 }
 
-function nearestCell(cells: Cell[], lat: number, lon: number): Cell | null {
-  const d = (c: Cell) => (c.lat - lat) ** 2 + ((c.lon - lon) * Math.cos((lat * Math.PI) / 180)) ** 2;
-  return cells.reduce<Cell | null>((best, c) => (!best || d(c) < d(best) ? c : best), null);
-}

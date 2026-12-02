@@ -33,10 +33,6 @@ export function starsFromPercentile(p: number): Stars {
   return 5;
 }
 
-// Translation key of the plain label: "Poor" … "One of the best times this month".
-export function starLabelKey(stars: Stars): string {
-  return `stars.${stars}`;
-}
 
 // 14 §6.4: the spread of the ensemble members' percentiles (p90 − p10) says how sure the forecast is.
 export function confidenceFrom(percentiles: number[]): 'high' | 'medium' | 'low' {
