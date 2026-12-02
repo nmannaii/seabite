@@ -1,0 +1,26 @@
+// Formatting for display. Every time is shown in Tunisian time, whatever the phone's zone (Review Focus 3).
+// Digits stay Western (0–9) in every language, as in Tunisia ("-u-nu-latn"); the .num class keeps them left-to-right.
+import type { Lang } from './i18n';
+
+const TUNIS = 'Africa/Tunis';
+
+export function formatTime(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(`${lang}-TN-u-nu-latn`, {
+    timeZone: TUNIS, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(iso));
+}
+
+// "12 min ago", "il y a 3 h"…
+export function formatAge(iso: string, now: Date, lang: Lang): string {
+  const minutes = Math.round((now.getTime() - Date.parse(iso)) / 60_000);
+  const rtf = new Intl.RelativeTimeFormat(`${lang}-u-nu-latn`, { numeric: 'auto', style: 'short' });
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  if (minutes < 48 * 60) return rtf.format(-Math.round(minutes / 60), 'hour');
+  return rtf.format(-Math.round(minutes / 1440), 'day');
+}
+
+export type WindUnit = 'kmh' | 'kn';
+
+export function formatWind(kmh: number, unit: WindUnit): string {
+  return unit === 'kn' ? `${Math.round(kmh / 1.852)} kn` : `${Math.round(kmh)} km/h`;
+}

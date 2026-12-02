@@ -26,5 +26,55 @@
     "3": "Normal",
     "4": "Mieux que d'habitude",
     "5": "Un des meilleurs moments du mois"
+  },
+  "today": {
+    "refresh": "Actualiser",
+    "loading": "Chargement des conditions…",
+    "unavailable": "Données indisponibles",
+    "unavailableHint": "Pas de connexion et aucune prévision enregistrée pour ce lieu.",
+    "retry": "Réessayer",
+    "offline": "Hors ligne · données de {{time}}",
+    "now": "Maintenant"
+  },
+  "cond": {
+    "wind": "Vent",
+    "gusts": "Rafales",
+    "waves": "Vagues",
+    "sea": "Mer",
+    "current": "Courant",
+    "pressure": "Pression",
+    "noMarine": "Le modèle n’a pas de données marines à ce point précis."
+  },
+  "tide": {
+    "title": "Marée",
+    "high": "Pleine mer",
+    "low": "Basse mer",
+    "negligible": "La marée est très faible ici (moins de 10 cm).",
+    "unavailable": "Données de marée indisponibles."
+  },
+  "sky": {
+    "title": "Soleil et lune",
+    "sunrise": "Lever du soleil",
+    "sunset": "Coucher du soleil",
+    "moon": "Lune éclairée"
+  },
+  "place": {
+    "here": "Ma position",
+    "choose": "Où pêchez-vous ?",
+    "governorate": "Gouvernorat"
+  },
+  "gov": {
+    "jendouba": "Jendouba (Tabarka)",
+    "bizerte": "Bizerte",
+    "ariana": "Ariana",
+    "tunis": "Tunis",
+    "benarous": "Ben Arous",
+    "nabeul": "Nabeul (Kélibia)",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "gabes": "Gabès",
+    "medenine": "Médenine (Djerba)"
   }
 }

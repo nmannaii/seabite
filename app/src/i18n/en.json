@@ -26,5 +26,55 @@
     "3": "Normal",
     "4": "Better than usual",
     "5": "One of the best times this month"
+  },
+  "today": {
+    "refresh": "Refresh",
+    "loading": "Loading conditions…",
+    "unavailable": "Data unavailable",
+    "unavailableHint": "No connection and no saved forecast for this place.",
+    "retry": "Retry",
+    "offline": "Offline · data from {{time}}",
+    "now": "Now"
+  },
+  "cond": {
+    "wind": "Wind",
+    "gusts": "Gusts",
+    "waves": "Waves",
+    "sea": "Sea",
+    "current": "Current",
+    "pressure": "Pressure",
+    "noMarine": "No sea data from the model at this exact point."
+  },
+  "tide": {
+    "title": "Tide",
+    "high": "High tide",
+    "low": "Low tide",
+    "negligible": "Tide is very small here (under 10 cm).",
+    "unavailable": "Tide data not available."
+  },
+  "sky": {
+    "title": "Sun and moon",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "moon": "Moon lit"
+  },
+  "place": {
+    "here": "My location",
+    "choose": "Where are you fishing?",
+    "governorate": "Governorate"
+  },
+  "gov": {
+    "jendouba": "Jendouba (Tabarka)",
+    "bizerte": "Bizerte",
+    "ariana": "Ariana",
+    "tunis": "Tunis",
+    "benarous": "Ben Arous",
+    "nabeul": "Nabeul (Kélibia)",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "gabes": "Gabès",
+    "medenine": "Medenine (Djerba)"
   }
 }
