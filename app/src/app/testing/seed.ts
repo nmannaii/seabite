@@ -1,6 +1,7 @@
 // Test helpers shared by the screen specs: static data in the local database and a stubbed Open-Meteo.
 import { db } from '../data/db';
 import type { Spot } from '../data/static-data';
+import type { Group, Species } from '../score/model';
 import forecast from '../data/fixtures/forecast-kelibia.json';
 import marine from '../data/fixtures/marine-kelibia.json';
 
@@ -8,7 +9,7 @@ const deciles = [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2];
 const means = Object.fromEntries(
   ['temp', 'dawn', 'dusk', 'night', 'cloud', 'tide', 'cur', 'cur2', 'windOn', 'windOff', 'wind2', 'hs', 'hs2', 'moon', 'moonOverhead', 'pressure'].map((k) => [k, 0]),
 );
-const fish = (id: string, group: string, season: number) => ({
+const fish = (id: string, group: Group, season: number): Species => ({
   id, scientific: id, names: { en: `${id} (en)`, fr: id, ar: id }, group,
   temp: { min: 8, prefMin: 12, prefMax: 24, max: 30 }, season: Array(12).fill(season), minSizeCm: null, sizeRef: null, sources: ['t'],
 });

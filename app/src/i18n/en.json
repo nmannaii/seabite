@@ -228,5 +228,37 @@
   "unit": {
     "kmh": "km/h",
     "kn": "knots"
+  },
+  "log": {
+    "title": "Log",
+    "empty": "No catches yet. Log your first one — it stays on your phone.",
+    "add": "Log a catch",
+    "new": "New catch",
+    "edit": "Edit catch",
+    "species": "Species",
+    "weight": "Weight (kg)",
+    "length": "Length (cm)",
+    "count": "Count",
+    "released": "Released",
+    "time": "Date and time",
+    "bait": "Bait",
+    "technique": "Technique",
+    "notes": "Notes",
+    "save": "Save",
+    "speciesRequired": "Choose a species.",
+    "futureTime": "The time cannot be in the future.",
+    "weightRange": "Weight must be between 0.01 and 300 kg.",
+    "lengthRange": "Length must be between 1 and 400 cm.",
+    "notesTooLong": "Notes are limited to 2000 characters.",
+    "belowLegalSize": "Below the legal minimum size for this species. Please release it."
+  },
+  "technique": {
+    "surfcasting": "Surfcasting",
+    "bottom": "Bottom fishing",
+    "float": "Float fishing",
+    "spinning": "Spinning",
+    "jigging": "Jigging",
+    "spearfishing": "Spearfishing",
+    "other": "Other"
   }
 }

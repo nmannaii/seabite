@@ -1,0 +1,22 @@
+<h1 class="sb-title-large">{{ 'log.title' | translate }}</h1>
+
+@if (catches().length) {
+  <ul class="catches">
+    @for (c of catches(); track c.id) {
+      <li>
+        <a [routerLink]="['/log', c.id]">
+          <span class="sb-body-large">{{ speciesName(c.speciesId) }}@if (c.count > 1) { <span class="num"> ×{{ c.count }}</span> }</span>
+          <span class="num sb-body-medium">{{ size(c) }}</span>
+          <span class="num sb-body-small muted">{{ date(c.time) }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="sb-body-medium muted">{{ 'log.empty' | translate }}</p>
+}
+
+<a mat-fab extended class="fab" routerLink="/log/new">
+  <span class="material-symbols-rounded" aria-hidden="true">add</span>
+  {{ 'log.add' | translate }}
+</a>

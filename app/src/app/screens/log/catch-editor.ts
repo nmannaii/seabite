@@ -1,0 +1,87 @@
+import { Component, type OnInit, inject, input, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { type Catch, TECHNIQUES, catchProblems, getCatch, newCatch, saveCatch } from '../../data/catches';
+import { getPlace } from '../../data/location';
+import { loadStatic } from '../../data/static-data';
+import type { Lang } from '../../i18n';
+import type { Species } from '../../score/model';
+
+// "YYYY-MM-DDTHH:mm" in the phone's own time, for <input type="datetime-local">.
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+// S-31 Catch editor, without photos (Task 25) and without visibility (no accounts). Routes /log/new, /log/:id.
+@Component({
+  selector: 'app-catch-editor',
+  imports: [MatButtonModule, TranslatePipe],
+  templateUrl: './catch-editor.html',
+  styleUrl: './catch-editor.scss',
+})
+export class CatchEditor implements OnInit {
+  private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  readonly id = input<string>(); // from the route; empty = new catch
+
+  protected readonly techniques = TECHNIQUES;
+  protected readonly species = signal<Species[]>([]);
+  protected readonly draft = signal<Catch>(newCatch());
+  protected readonly errors = signal<string[]>([]);
+
+  ngOnInit() {
+    this.load();
+  }
+
+  async load(): Promise<void> {
+    const [species, existing] = await Promise.all([loadStatic<Species[]>('species'), this.id() ? getCatch(this.id()!) : undefined]);
+    this.species.set(species ?? []);
+    if (existing) this.draft.set(existing);
+  }
+
+  protected warnings() {
+    return catchProblems(this.draft(), this.species(), new Date()).warnings;
+  }
+
+  protected set(patch: Partial<Catch>) {
+    this.draft.update((c) => ({ ...c, ...patch }));
+  }
+
+  // Inputs in the units people use (kg, cm); stored in grams and millimetres.
+  protected setNumber(field: 'weightG' | 'lengthMm', value: string, factor: number) {
+    this.set({ [field]: value === '' ? null : Math.round(Number(value) * factor) });
+  }
+
+  protected setTime(value: string) {
+    if (value) this.set({ time: new Date(value).toISOString() });
+  }
+
+  async save(): Promise<void> {
+    let c = this.draft();
+    const { errors } = catchProblems(c, this.species(), new Date());
+    this.errors.set(errors);
+    if (errors.length) return;
+    // The position is private; it is taken from GPS or the saved governorate when none was given.
+    if (c.lat === null) {
+      const place = await getPlace();
+      if (place) c = { ...c, lat: place.lat, lon: place.lon };
+    }
+    await saveCatch(c);
+    await this.router.navigate(['/log']);
+  }
+
+  protected speciesName(s: Species) {
+    return s.names[(this.translate.getCurrentLang() ?? 'en') as Lang];
+  }
+  protected localTime() {
+    return toLocalInput(this.draft().time);
+  }
+  protected kg() {
+    return this.draft().weightG === null ? '' : this.draft().weightG! / 1000;
+  }
+  protected cm() {
+    return this.draft().lengthMm === null ? '' : this.draft().lengthMm! / 10;
+  }
+}
