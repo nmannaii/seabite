@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+}
+
+.muted {
+  color: var(--sb-on-surface-variant);
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.day {
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--sb-outline-variant);
+  border-radius: var(--sb-radius-m);
+  background: var(--sb-surface);
+  color: var(--sb-on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.day.selected {
+  background: var(--sb-secondary-container);
+  color: var(--sb-on-secondary-container);
+  border-color: transparent;
+}
+
+.warn {
+  color: var(--sb-error);
+  font-size: 18px;
+}
+
+.mini-stars {
+  display: flex;
+
+  .material-symbols-rounded {
+    font-size: 12px;
+    color: var(--sb-outline-variant);
+  }
+
+  .on {
+    color: var(--sb-primary);
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+.hours {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    text-align: start;
+    font-weight: 500;
+    color: var(--sb-on-surface-variant);
+    padding: 6px 4px;
+  }
+
+  td {
+    padding: 6px 4px;
+    border-top: 1px solid var(--sb-outline-variant);
+  }
+
+  tr.danger td {
+    background: var(--sb-error-container);
+    color: var(--sb-on-error-container);
+  }
+}

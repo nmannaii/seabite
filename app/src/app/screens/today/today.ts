@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
@@ -31,7 +32,7 @@ export type TodayRating = {
 // sun and moon (spec 09 S-10 items 1–7). Species in season and spots nearby come in Task 21.
 @Component({
   selector: 'app-today',
-  imports: [MatButtonModule, MatSelectModule, TranslatePipe],
+  imports: [MatButtonModule, MatSelectModule, RouterLink, TranslatePipe],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })

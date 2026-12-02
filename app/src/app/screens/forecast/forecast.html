@@ -1,0 +1,67 @@
+<h1 class="sb-title-large">{{ 'forecast.title' | translate }}</h1>
+
+@if (speciesList().length) {
+  <mat-chip-listbox [value]="speciesId()" (change)="chooseSpecies($event.value ?? '')" [attr.aria-label]="'forecast.species' | translate">
+    <mat-chip-option value="">{{ 'forecast.anySpecies' | translate }}</mat-chip-option>
+    @for (s of speciesList(); track s.id) {
+      <mat-chip-option [value]="s.id">{{ speciesName(s) }}</mat-chip-option>
+    }
+  </mat-chip-listbox>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="sb-body-medium muted">{{ 'today.loading' | translate }}</p>
+  }
+  @case ('unavailable') {
+    <p class="sb-body-medium muted">{{ 'today.unavailable' | translate }}</p>
+  }
+  @case ('ready') {
+    <div class="strip" role="tablist">
+      @for (d of days(); track d.key; let i = $index) {
+        <button class="day" role="tab" [class.selected]="i === selected()" [attr.aria-selected]="i === selected()" (click)="selected.set(i)">
+          <span class="sb-label-medium">{{ d.label }}</span>
+          @if (d.dangerous) {
+            <span class="material-symbols-rounded warn" [attr.aria-label]="'forecast.dangerous' | translate">warning</span>
+          } @else if (d.stars !== null) {
+            <span class="mini-stars" [attr.aria-label]="d.stars + '/5'">
+              @for (on of starRow(d.stars); track $index) {
+                <span class="material-symbols-rounded" [class.on]="on" aria-hidden="true">star</span>
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (day(); as d) {
+      <app-hour-chart [hours]="d.rows" [label]="'forecast.chart' | translate" />
+      <table class="hours">
+        <thead>
+          <tr>
+            <th>{{ 'forecast.hour' | translate }}</th>
+            <th>{{ 'forecast.stars' | translate }}</th>
+            <th>{{ 'cond.wind' | translate }}</th>
+            <th>{{ 'cond.waves' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of d.rows; track r.time) {
+            <tr [class.danger]="r.dangerous">
+              <td class="num">{{ time(r.time) }}</td>
+              <td class="num">
+                @if (r.dangerous) {
+                  <span class="material-symbols-rounded warn" aria-hidden="true">warning</span>
+                } @else {
+                  {{ r.stars ?? '–' }}
+                }
+              </td>
+              <td class="num">{{ wind(r.windKmh) }}</td>
+              <td class="num">{{ r.hsM === null ? '–' : r.hsM.toFixed(1) + ' m' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+}

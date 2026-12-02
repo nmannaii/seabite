@@ -195,3 +195,8 @@
     }
   }
 }
+
+@if (state() === 'ready' && place(); as p) {
+  <!-- S-10 item 10 -->
+  <a mat-stroked-button routerLink="/forecast" [queryParams]="{ lat: p.lat, lon: p.lon }">{{ 'today.forecastLink' | translate }}</a>
+}

@@ -40,7 +40,8 @@
     "offline": "Offline · data from {{time}}",
     "now": "Now",
     "fishingNow": "Fishing now",
-    "windows": "Best times in the next 24 hours"
+    "windows": "Best times in the next 24 hours",
+    "forecastLink": "7-day forecast"
   },
   "cond": {
     "wind": "Wind",
@@ -157,5 +158,14 @@
     "high": "high",
     "medium": "medium",
     "low": "low"
+  },
+  "forecast": {
+    "title": "7-day forecast",
+    "species": "Species",
+    "anySpecies": "Any species",
+    "dangerous": "Dangerous hours this day",
+    "chart": "Fishing conditions hour by hour",
+    "hour": "Hour",
+    "stars": "Stars"
   }
 }

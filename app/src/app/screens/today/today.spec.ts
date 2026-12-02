@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
 import { db } from '../../data/db';
@@ -8,7 +9,7 @@ import forecast from '../../data/fixtures/forecast-kelibia.json';
 import marine from '../../data/fixtures/marine-kelibia.json';
 
 async function renderToday(): Promise<HTMLElement> {
-  TestBed.configureTestingModule({ imports: [TodayScreen], providers: [provideI18n()] });
+  TestBed.configureTestingModule({ imports: [TodayScreen], providers: [provideI18n(), provideRouter([])] });
   await applyLanguage('en', TestBed.inject(TranslateService));
   const fixture = TestBed.createComponent(TodayScreen);
   await fixture.componentInstance.loaded;

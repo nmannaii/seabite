@@ -40,7 +40,8 @@
     "offline": "Hors ligne · données de {{time}}",
     "now": "Maintenant",
     "fishingNow": "Pêche maintenant",
-    "windows": "Meilleurs moments dans les 24 heures"
+    "windows": "Meilleurs moments dans les 24 heures",
+    "forecastLink": "Prévisions sur 7 jours"
   },
   "cond": {
     "wind": "Vent",
@@ -157,5 +158,14 @@
     "high": "élevée",
     "medium": "moyenne",
     "low": "faible"
+  },
+  "forecast": {
+    "title": "Prévisions sur 7 jours",
+    "species": "Espèce",
+    "anySpecies": "Toutes espèces",
+    "dangerous": "Heures dangereuses ce jour",
+    "chart": "Conditions de pêche heure par heure",
+    "hour": "Heure",
+    "stars": "Étoiles"
   }
 }
