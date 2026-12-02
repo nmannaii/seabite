@@ -1,4 +1,8 @@
 <h1 class="sb-title-large">{{ 'log.title' | translate }}</h1>
+<a mat-stroked-button routerLink="/session">
+  <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
+  {{ 'log.sessions' | translate }}
+</a>
 
 @if (catches().length) {
   <ul class="catches">

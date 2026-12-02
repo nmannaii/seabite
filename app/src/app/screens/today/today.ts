@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
+import { type Session, openSession } from '../../data/sessions';
 import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
 import { type Lang, currentLang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
@@ -36,6 +37,7 @@ export class TodayScreen {
   protected readonly state = signal<'loading' | 'pick-place' | 'unavailable' | 'ready'>('loading');
   protected readonly windUnit = signal<WindUnit>('kmh');
   protected readonly rating = signal<NowRating | null>(null);
+  protected readonly session = signal<Session | null>(null);
   protected readonly inSeason = signal<{ species: Species; stars: number | null }[]>([]);
   protected readonly nearby = signal<{ spot: Spot; distanceKm: number }[]>([]);
 
@@ -74,6 +76,7 @@ export class TodayScreen {
   protected async load(): Promise<void> {
     this.state.set('loading');
     this.windUnit.set(await getSetting<WindUnit>('windUnit', 'kmh'));
+    this.session.set(await openSession());
     const place = await getPlace();
     this.place.set(place);
     if (!place) {

@@ -1,5 +1,6 @@
 import { Component, type OnInit, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { fetchEnsemble } from '../../data/ensemble';
 import { correctionMailto, correctionUrl } from '../../data/feedback';
@@ -17,7 +18,7 @@ const COMPASS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 // and shore direction), 7-day forecast, depth, orientation, rules and Navigate. Route /spots/:id.
 @Component({
   selector: 'app-spot-detail',
-  imports: [ForecastScreen, MatButtonModule, NowRatingCard, TranslatePipe],
+  imports: [ForecastScreen, MatButtonModule, NowRatingCard, RouterLink, TranslatePipe],
   templateUrl: './spot-detail.html',
   styleUrl: './spot-detail.scss',
 })

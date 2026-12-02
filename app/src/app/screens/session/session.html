@@ -1,0 +1,39 @@
+<h1 class="sb-title-large">{{ 'session.title' | translate }}</h1>
+
+@if (open(); as s) {
+  <section class="card">
+    <p class="sb-title-medium">{{ 'session.since' | translate: { time: time(s.start) } }}</p>
+    <label>
+      <span class="sb-label-large">{{ 'session.catches' | translate }}</span>
+      <input class="count num" type="number" min="0" step="1" [value]="catchCount()" (input)="catchCount.set(+$any($event.target).value || 0)" />
+    </label>
+    <p class="sb-body-small muted">{{ 'session.blankCounts' | translate }}</p>
+    <button mat-flat-button (click)="stop()">{{ 'session.stop' | translate }}</button>
+  </section>
+} @else {
+  <section class="card">
+    <p class="sb-body-medium">{{ 'session.why' | translate }}</p>
+    <button mat-flat-button (click)="start()">{{ 'session.start' | translate }}</button>
+  </section>
+
+  <section class="card">
+    <h2 class="sb-title-medium">{{ 'session.past' | translate }}</h2>
+    <label>
+      <span class="sb-label-large">{{ 'session.from' | translate }}</span>
+      <input #from class="from num" type="datetime-local" />
+    </label>
+    <label>
+      <span class="sb-label-large">{{ 'session.to' | translate }}</span>
+      <input #to class="to num" type="datetime-local" />
+    </label>
+    <label>
+      <span class="sb-label-large">{{ 'session.catches' | translate }}</span>
+      <input #count class="num" type="number" min="0" step="1" value="0" />
+    </label>
+    <button mat-stroked-button (click)="addPast(from.value, to.value, +count.value || 0)">{{ 'session.add' | translate }}</button>
+  </section>
+}
+
+@if (error(); as e) {
+  <p class="error sb-body-medium" role="alert">{{ e | translate }}</p>
+}

@@ -1,3 +1,12 @@
+@if (session(); as s) {
+  <!-- Open fishing session (plan Task 26) -->
+  <a class="session-banner sb-title-small" routerLink="/session">
+    <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
+    {{ 'session.banner' | translate: { time: time(s.start) } }}
+    <span class="open">{{ 'session.open' | translate }}</span>
+  </a>
+}
+
 <header class="place">
   @if (place(); as p) {
     <h1 class="sb-title-large">{{ p.label | translate }}</h1>

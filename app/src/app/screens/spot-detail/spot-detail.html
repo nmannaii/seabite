@@ -41,6 +41,12 @@
         <p class="sb-body-medium">{{ 'spot.rulesText' | translate }}</p>
       </section>
 
+      @if (!s.restricted) {
+        <a mat-stroked-button routerLink="/session" [queryParams]="{ spot: s.id, lat: s.lat, lon: s.lon }">
+          <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
+          {{ 'spot.startFishing' | translate }}
+        </a>
+      }
       <a mat-flat-button class="navigate" [href]="navigateUrl(s)">
         <span class="material-symbols-rounded" aria-hidden="true">directions</span>
         {{ 'spot.navigate' | translate }}

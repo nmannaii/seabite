@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Catch, TECHNIQUES, catchProblems, getCatch, newCatch, saveCatch } from '../../data/catches';
 import { getPlace } from '../../data/location';
+import { openSession } from '../../data/sessions';
 import { MAX_PHOTOS, addPhoto, photoUrl } from '../../data/photos';
 import { loadStatic } from '../../data/static-data';
 import { type Lang, currentLang } from '../../i18n';
@@ -88,6 +89,9 @@ export class CatchEditor implements OnInit {
     this.errors.set(errors);
     if (errors.length) return;
     // The position is private; it is taken from GPS or the saved governorate when none was given.
+    // A catch logged while a session is open belongs to it, and is caught where the session is.
+    const session = c.sessionId === null ? await openSession() : null;
+    if (session) c = { ...c, sessionId: session.id, spotId: c.spotId ?? session.spotId, lat: c.lat ?? session.lat, lon: c.lon ?? session.lon };
     if (c.lat === null) {
       const place = await getPlace();
       if (place) c = { ...c, lat: place.lat, lon: place.lon };

@@ -201,7 +201,8 @@
     "rulesText": "Vérifiez les tailles minimales et les périodes de fermeture avant de garder un poisson. Ne pêchez jamais dans une aire protégée.",
     "navigate": "Itinéraire",
     "correct": "Proposer une correction",
-    "correctMail": "par e-mail"
+    "correctMail": "par e-mail",
+    "startFishing": "Commencer à pêcher ici"
   },
   "dir": {
     "n": "nord",
@@ -253,7 +254,8 @@
     "belowLegalSize": "En dessous de la taille minimale légale pour cette espèce. Merci de la relâcher.",
     "camera": "Appareil photo",
     "gallery": "Galerie",
-    "removePhoto": "Retirer la photo"
+    "removePhoto": "Retirer la photo",
+    "sessions": "Session de pêche"
   },
   "technique": {
     "surfcasting": "Surfcasting",
@@ -263,5 +265,24 @@
     "jigging": "Jigging",
     "spearfishing": "Chasse sous-marine",
     "other": "Autre"
+  },
+  "session": {
+    "title": "Session de pêche",
+    "since": "En pêche depuis {{time}}",
+    "catches": "Poissons pris",
+    "blankCounts": "Zéro compte aussi : les jours sans poisson apprennent autant à l'application que les bons jours.",
+    "stop": "Arrêter de pêcher",
+    "start": "Commencer à pêcher ici",
+    "why": "Démarrez une session quand vous commencez à pêcher et arrêtez-la en partant. Seabite apprend de vos sessions, même sans prise.",
+    "past": "Ajouter une session passée",
+    "from": "De",
+    "to": "À",
+    "add": "Ajouter",
+    "alreadyOpen": "Une session est déjà ouverte.",
+    "endBeforeStart": "La fin doit être après le début.",
+    "future": "Une session passée ne peut pas finir dans le futur.",
+    "noPlace": "Choisissez d'abord un lieu dans Aujourd'hui.",
+    "banner": "En pêche depuis {{time}}",
+    "open": "Ouvrir"
   }
 }

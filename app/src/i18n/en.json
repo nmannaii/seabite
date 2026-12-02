@@ -201,7 +201,8 @@
     "rulesText": "Check the minimum sizes and closed seasons before keeping a fish. Never fish inside a protected area.",
     "navigate": "Navigate",
     "correct": "Suggest a correction",
-    "correctMail": "by e-mail"
+    "correctMail": "by e-mail",
+    "startFishing": "Start fishing here"
   },
   "dir": {
     "n": "north",
@@ -253,7 +254,8 @@
     "belowLegalSize": "Below the legal minimum size for this species. Please release it.",
     "camera": "Camera",
     "gallery": "Gallery",
-    "removePhoto": "Remove photo"
+    "removePhoto": "Remove photo",
+    "sessions": "Fishing session"
   },
   "technique": {
     "surfcasting": "Surfcasting",
@@ -263,5 +265,24 @@
     "jigging": "Jigging",
     "spearfishing": "Spearfishing",
     "other": "Other"
+  },
+  "session": {
+    "title": "Fishing session",
+    "since": "Fishing since {{time}}",
+    "catches": "Fish caught",
+    "blankCounts": "Zero is useful too: days without fish teach the app as much as good days.",
+    "stop": "Stop fishing",
+    "start": "Start fishing here",
+    "why": "Start a session when you begin fishing and stop it when you leave. Seabite learns from your sessions, even without a catch.",
+    "past": "Add a past session",
+    "from": "From",
+    "to": "To",
+    "add": "Add",
+    "alreadyOpen": "A session is already open.",
+    "endBeforeStart": "The end must be after the start.",
+    "future": "A past session cannot end in the future.",
+    "noPlace": "Choose a place on Today first.",
+    "banner": "Fishing since {{time}}",
+    "open": "Open"
   }
 }

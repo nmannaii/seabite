@@ -3,6 +3,7 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { Hour } from '../score/model';
 import type { Catch } from './catches';
+import type { Session } from './sessions';
 
 // Last forecast downloaded for a 0.1° cell, kept for offline use (plan Review Focus 1).
 export type CachedForecast = { key: string; hours: Hour[]; fetchedAt: string };
@@ -18,9 +19,11 @@ export const db = new Dexie('seabite') as Dexie & {
   staticFiles: EntityTable<StaticFile, 'name'>;
   tiles: EntityTable<TilesFile, 'name'>;
   catches: EntityTable<Catch, 'id'>;
+  sessions: EntityTable<Session, 'id'>;
 };
 
 db.version(1).stores({ forecasts: 'key' });
 db.version(2).stores({ staticFiles: 'name' });
 db.version(3).stores({ tiles: 'name' });
 db.version(4).stores({ catches: 'id, time' });
+db.version(5).stores({ sessions: 'id, start', catches: 'id, time, sessionId' });
