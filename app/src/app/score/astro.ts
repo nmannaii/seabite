@@ -31,13 +31,31 @@ export function moonFraction(time: Date): number {
 }
 
 // 14 §2.7: "moon overhead or underfoot" = within ±60 min of the upper or lower transit.
-// The neighbouring days are checked too, for transits just across a day boundary.
 export function moonOverhead(time: Date, lat: number, lon: number): boolean {
-  for (const offset of [-DAY_MS, 0, DAY_MS]) {
-    const m = getMoonTimes(new Date(time.getTime() + offset), lat, lon);
-    for (const transit of [m.transit, m.lowerTransit]) {
-      if (transit && Math.abs(transit.getTime() - time.getTime()) <= HOUR_MS) return true;
-    }
+  return nearTransit(time, moonTransits(time, time, lat, lon));
+}
+
+// Every upper and lower moon transit (ms) from the day before `start` to the day after `end`.
+// Computing them once for a whole series is much faster than once per hour (the percentile job needs it).
+export function moonTransits(start: Date, end: Date, lat: number, lon: number): number[] {
+  const transits: number[] = [];
+  for (let t = start.getTime() - DAY_MS; t <= end.getTime() + DAY_MS; t += DAY_MS) {
+    const m = getMoonTimes(new Date(t), lat, lon);
+    for (const transit of [m.transit, m.lowerTransit]) if (transit) transits.push(transit.getTime());
   }
-  return false;
+  return transits.sort((a, b) => a - b);
+}
+
+// `transits` sorted ascending (as moonTransits returns them): binary search for the closest one.
+export function nearTransit(time: Date, transits: number[]): boolean {
+  const t = time.getTime();
+  let lo = 0;
+  let hi = transits.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (transits[mid] < t) lo = mid + 1;
+    else hi = mid;
+  }
+  // transits[lo] is the first one at or after t; transits[lo - 1] the last one before it
+  return [transits[lo - 1], transits[lo]].some((x) => x !== undefined && Math.abs(x - t) <= HOUR_MS);
 }

@@ -1,0 +1,8 @@
+# Python tools for data/ (cells, spots, CMEMS). Install: python3 -m venv data/.venv && data/.venv/bin/pip install -r data/requirements.txt
+shapely>=2.1
+numpy
+pandas
+xarray
+netCDF4
+pytest
+copernicusmarine

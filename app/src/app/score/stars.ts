@@ -1,5 +1,14 @@
 // Stars, confidence and best windows (spec 14 §6).
 import { quantile } from './factors.ts';
+import type { CovKey, Group } from './model.ts';
+
+// One month of one forecast cell in site/percentiles.json (built by data/percentiles, plan Task 15):
+// covariate means to centre on, and per species group the deciles of the hourly rate over the hindcast.
+export type PercentileMonth = {
+  means: Record<CovKey, number>;
+  groups: Partial<Record<Group | 'any', { deciles: number[]; tempMean: number }>>;
+};
+export type PercentileCell = Record<string, PercentileMonth>; // keyed by month '1'…'12'
 
 // 14 §6.1: where this hour's rate falls among the month's rates over the hindcast.
 // deciles = 11 values, the 0th, 10th … 100th percentile; linear in between, clamped to 0–100.

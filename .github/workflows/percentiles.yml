@@ -1,0 +1,52 @@
+name: percentiles
+
+# Star percentiles (plan Task 15). Runs daily until the Open-Meteo hindcast cache is complete
+# (about three weeks, 8,000 weighted calls a day), then the build is re-run once a year.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      cells:
+        description: 'Only the first N cells (test run)'
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: data/.cache
+          key: hindcast-${{ github.run_id }}
+          restore-keys: hindcast-
+      - run: npm ci
+        working-directory: app
+      - run: npm ci
+        working-directory: data
+      - run: pip install -r data/requirements.txt
+      - run: python data/cells/build_cells.py
+      - run: node build-species.ts
+        working-directory: data
+      - run: python data/percentiles/fetch_cmems.py
+        env:
+          CMEMS_USER: ${{ secrets.CMEMS_USER }}
+          CMEMS_PASS: ${{ secrets.CMEMS_PASS }}
+      - run: node percentiles/fetch-open-meteo.ts
+        working-directory: data
+      - run: node percentiles/build-percentiles.ts ${{ inputs.cells && format('--cells {0}', inputs.cells) || '' }}
+        working-directory: data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: percentiles
+          path: |
+            site/cells.json
+            site/percentiles.json

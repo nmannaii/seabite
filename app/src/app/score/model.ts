@@ -1,6 +1,7 @@
 // The catch-rate model (spec 14 §1–2, §6.3): log R = Σ β·(x − mean), so each factor's share is exact.
-import { lightPeriod, moonFraction, moonOverhead } from './astro.ts';
+import { lightPeriod, moonFraction, moonTransits, nearTransit } from './astro.ts';
 import { type Envelope, thermalSuitability, windComponents } from './factors.ts';
+import { priorsFor } from './priors.ts';
 import { tideFlow } from './tide.ts';
 
 // One forecast hour. Marine values are null where the model has no sea data (near land): never 0.
@@ -47,6 +48,11 @@ export function starPlace(place: Place): Place {
   return { ...place, shoreNormalDeg: null, structure: 'beach' };
 }
 
+// 14 §2.1: log of thermal habitat suitability, floored so a cold or hot sea is "very poor", not −∞.
+export function tempCovariate(sstC: number | null, species: Species): number | null {
+  return sstC === null ? null : Math.log(Math.max(thermalSuitability(sstC, species.temp), 0.02));
+}
+
 export function covariatesForHours(hours: Hour[], place: Place, species: Species): Covariates[] {
   // 14 §2.3: tide only matters in the macro-tidal Gulf of Gabès; needs a complete sea-level series
   const levels = hours.map((h) => h.seaLevelM);
@@ -54,6 +60,7 @@ export function covariatesForHours(hours: Hour[], place: Place, species: Species
     place.gabes && levels.every((m) => m !== null)
       ? tideFlow(hours.map((h, i) => ({ time: h.time, m: levels[i]! })))
       : hours.map(() => null);
+  const transits = hours.length ? moonTransits(new Date(hours[0].time), new Date(hours[hours.length - 1].time), place.lat, place.lon) : [];
 
   return hours.map((h, i) => {
     const t = new Date(h.time);
@@ -62,8 +69,7 @@ export function covariatesForHours(hours: Hour[], place: Place, species: Species
     const threeHoursAgo = i >= 3 ? hours[i - 3] : null;
 
     return {
-      // 14 §2.1: log of thermal habitat suitability, floored so a cold or hot sea is "very poor", not −∞
-      temp: h.sstC === null ? null : Math.log(Math.max(thermalSuitability(h.sstC, species.temp), 0.02)),
+      temp: tempCovariate(h.sstC, species),
       // 14 §2.2: light period dummies, day is the reference
       dawn: light === 'dawn' ? 1 : 0,
       dusk: light === 'dusk' ? 1 : 0,
@@ -83,7 +89,7 @@ export function covariatesForHours(hours: Hour[], place: Place, species: Species
       hs2: h.hsM === null ? null : h.hsM ** 2,
       // 14 §2.7: moon
       moon: moonFraction(t),
-      moonOverhead: moonOverhead(t, place.lat, place.lon) ? 1 : 0,
+      moonOverhead: nearTransit(t, transits) ? 1 : 0,
       // 14 §2.8: pressure change over 3 h (hourly series)
       pressure: threeHoursAgo ? h.pressureHpa - threeHoursAgo.pressureHpa : null,
     };
@@ -114,4 +120,31 @@ export function anySpeciesRate(rates: { rate: number; season: number }[]): numbe
   if (inSeason.length === 0) return rates.reduce((sum, r) => sum + r.rate, 0) / rates.length;
   const weight = inSeason.reduce((sum, r) => sum + r.season, 0);
   return inSeason.reduce((sum, r) => sum + r.rate * r.season, 0) / weight;
+}
+
+// Rate of one hour for a group of species ("any" = all of them), as both the app and the percentile job
+// compute it: each species gets its own temperature term and group priors, then they are mixed by season.
+// `x` holds the covariates that don't depend on the species; `tempMean` is the group's mean temp covariate.
+export function groupRate(
+  x: Covariates,
+  sstC: number | null,
+  species: Species[],
+  month: number, // 1…12
+  place: Place,
+  means: Record<CovKey, number>,
+  tempMean: number,
+): number {
+  const rates = species.map((s) => ({
+    rate: relativeRate({ ...x, temp: tempCovariate(sstC, s) }, priorsFor(s.group, place.structure, place.gabes), { ...means, temp: tempMean }).rate,
+    season: s.season[month - 1],
+  }));
+  return anySpeciesRate(rates);
+}
+
+// The group's temperature term for one hour: season-weighted mean over its species (used for tempMean).
+export function groupTempCovariate(sstC: number | null, species: Species[], month: number): number | null {
+  if (sstC === null) return null;
+  const weight = species.reduce((sum, s) => sum + s.season[month - 1], 0);
+  if (weight === 0) return null;
+  return species.reduce((sum, s) => sum + tempCovariate(sstC, s)! * s.season[month - 1], 0) / weight;
 }
