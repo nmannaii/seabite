@@ -5,12 +5,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { localTiles } from '../../data/offline-maps';
 import { type Spot, type TilesName, loadStatic, tileEntry } from '../../data/static-data';
 import { getPlace } from '../../data/location';
-import { type Lang, currentTheme } from '../../i18n';
+import { type Lang, currentTheme, currentLang } from '../../i18n';
 import { starsFromPercentile } from '../../score/stars';
 import { StarsRow } from '../../shared/stars';
-import { nearbyRanked } from './ranking';
+import { type RankingData, loadRankingData, nearbyRanked } from './ranking';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { ATTRIBUTION, mapStyle, spotsGeoJson, tilesAddress } from './map-data';
+import { ATTRIBUTION, mapStyle, spotsGeoJson } from './map-data';
 
 // S-20 Spots (plan Tasks 20–21, mockup spec/mockups/04-spots.png): the map (base, depth lines, spots,
 // "no fishing" markers) and the nearby spots ranked for a chosen day and radius. Tap a spot → /spots/:id.
@@ -34,6 +34,8 @@ export class SpotsScreen {
   protected readonly ranked = signal<{ spot: Spot; distanceKm: number; stars: number }[]>([]);
   protected readonly noPlace = signal(false);
   private centre: { lat: number; lon: number } | null = null;
+  private data: RankingData = { species: null, cells: null, percentiles: null };
+  private rankRequest = 0; // only the newest chip choice may fill the list
   readonly loaded = this.load();
 
   constructor() {
@@ -44,8 +46,9 @@ export class SpotsScreen {
   }
 
   private async load() {
-    const [spots, place] = await Promise.all([loadStatic<Spot[]>('spots'), getPlace()]);
+    const [spots, place, data] = await Promise.all([loadStatic<Spot[]>('spots'), getPlace(), loadRankingData()]);
     this.spots.set(spots ?? []);
+    this.data = data;
     this.centre = place;
     this.noPlace.set(!place);
     await this.rank();
@@ -63,7 +66,9 @@ export class SpotsScreen {
 
   private async rank() {
     if (!this.centre) return;
-    const ranked = await nearbyRanked(this.spots(), this.centre, this.radius(), this.dayOffset());
+    const request = ++this.rankRequest;
+    const ranked = await nearbyRanked(this.spots(), this.centre, this.radius(), this.dayOffset(), this.data);
+    if (request !== this.rankRequest) return; // a newer choice was made meanwhile
     this.ranked.set(ranked.slice(0, 20).map((r) => ({ spot: r.spot, distanceKm: r.distanceKm, stars: starsFromPercentile(r.percentile) })));
   }
 
@@ -78,7 +83,7 @@ export class SpotsScreen {
   }
 
   private get lang(): Lang {
-    return (this.translate.getCurrentLang() ?? 'en') as Lang;
+    return currentLang(this.translate);
   }
 
   private async showMap() {
@@ -93,8 +98,11 @@ export class SpotsScreen {
     // Downloaded tiles (Settings → offline maps) first, else the online files.
     const address = async (name: TilesName) => {
       const local = await localTiles(name);
-      if (local) protocol.add(new PMTiles(new FileSource(local)));
-      return tilesAddress(local, local ? null : ((await tileEntry(name))?.url ?? null));
+      if (local) {
+        protocol.add(new PMTiles(new FileSource(local))); // registered under the file's name
+        return local.name;
+      }
+      return (await tileEntry(name).catch(() => null))?.url ?? null;
     };
     const [base, depth] = await Promise.all([address('base_tiles'), address('depth_tiles')]);
     if (!base || !depth) {

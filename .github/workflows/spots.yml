@@ -17,5 +17,9 @@ jobs:
       - run: python -m pytest -q data/spots
       - run: python data/spots/build_spots.py
       # Generated files live on the "data-latest" release; the data workflow publishes them on Pages.
+      # the release that holds generated files; created on the first run
+      - run: gh release view data-latest >/dev/null 2>&1 || gh release create data-latest --title 'Generated data' --notes 'Built by GitHub Actions; published on Pages by the data workflow.'
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: gh release upload data-latest site/spots.json --clobber
         env: { GH_TOKEN: '${{ github.token }}' }

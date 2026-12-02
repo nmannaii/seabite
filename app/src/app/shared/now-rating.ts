@@ -2,7 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { formatTime } from '../format';
-import type { Lang } from '../i18n';
+import { type Lang, currentLang } from '../i18n';
 import type { NowRating } from './rate-now';
 import { StarsRow } from './stars';
 
@@ -19,6 +19,6 @@ export class NowRatingCard {
   protected readonly showWhy = signal(false);
 
   protected time(iso: string) {
-    return formatTime(iso, (this.translate.getCurrentLang() ?? 'en') as Lang);
+    return formatTime(iso, currentLang(this.translate));
   }
 }

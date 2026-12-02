@@ -7,7 +7,7 @@ import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
 import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
-import type { Lang } from '../../i18n';
+import { type Lang, currentLang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
 import { moonFraction, sunTimes } from '../../score/astro';
@@ -93,7 +93,7 @@ export class TodayScreen {
       this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members));
       this.inSeason.set(inSeasonNow(conditions.hours, place, species, cells, percentiles));
       // S-10 item 9: the 3 best spots within 25 km today
-      this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0)).slice(0, 3));
+      this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0, { species, cells, percentiles })).slice(0, 3));
     }
     this.state.set(conditions ? 'ready' : 'unavailable');
   }
@@ -110,7 +110,7 @@ export class TodayScreen {
     return s.names[this.lang];
   }
   private get lang(): Lang {
-    return (this.translate.getCurrentLang() ?? 'en') as Lang;
+    return currentLang(this.translate);
   }
   protected time(iso: string) {
     return formatTime(iso, this.lang);

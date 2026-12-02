@@ -75,8 +75,3 @@ export function mapStyle(theme: 'light' | 'dark', lang: Lang, baseUrl: string, d
   };
 }
 
-// What follows "pmtiles://" in the style: the downloaded file's name (registered with the pmtiles
-// protocol as a FileSource, plan Task 23), else the online URL.
-export function tilesAddress(local: File | null, online: string | null): string | null {
-  return local?.name ?? online;
-}

@@ -44,6 +44,11 @@ export function applyTheme(theme: Theme): void {
 }
 
 // The theme currently applied, read back from <html>.
+// The language the app shows now (set at startup and in Settings).
+export function currentLang(translate: TranslateService): Lang {
+  return (translate.getCurrentLang() ?? 'en') as Lang;
+}
+
 export function currentTheme(): Theme {
   const classes = document.documentElement.classList;
   return classes.contains('dark') ? 'dark' : classes.contains('light') ? 'light' : 'system';

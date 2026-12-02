@@ -20,6 +20,10 @@ jobs:
       - run: data/tiles/build_tiles.sh
         env:
           RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/data-latest
+      # the release that holds generated files; created on the first run
+      - run: gh release view data-latest >/dev/null 2>&1 || gh release create data-latest --title 'Generated data' --notes 'Built by GitHub Actions; published on Pages by the data workflow.'
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: gh release upload data-latest data/.cache/tiles/tunisia-base.pmtiles data/.cache/tiles/tunisia-depth.pmtiles site/tiles.json --clobber
         env:
           GH_TOKEN: ${{ github.token }}

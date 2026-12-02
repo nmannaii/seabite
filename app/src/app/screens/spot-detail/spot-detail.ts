@@ -5,7 +5,7 @@ import { fetchEnsemble } from '../../data/ensemble';
 import { correctionMailto, correctionUrl } from '../../data/feedback';
 import { fetchConditions } from '../../data/open-meteo';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
-import type { Lang } from '../../i18n';
+import { type Lang, currentLang } from '../../i18n';
 import type { Species } from '../../score/model';
 import { NowRatingCard } from '../../shared/now-rating';
 import { type NowRating, rateNow } from '../../shared/rate-now';
@@ -57,7 +57,7 @@ export class SpotDetailScreen implements OnInit {
   }
 
   protected name(spot: Spot) {
-    return spot.names[(this.translate.getCurrentLang() ?? 'en') as Lang];
+    return spot.names[currentLang(this.translate)];
   }
 
   // The direction the shore faces, as one of 8 compass points.
@@ -66,11 +66,9 @@ export class SpotDetailScreen implements OnInit {
   }
 
   protected correction(spot: Spot) {
-    return correctionUrl(spot, (this.translate.getCurrentLang() ?? 'en') as Lang);
+    return correctionUrl(spot, currentLang(this.translate));
   }
-  protected correctionMail(spot: Spot) {
-    return correctionMailto(spot);
-  }
+  protected readonly correctionMail = correctionMailto;
 
   // geo: opens the phone's map app (Android) at the spot.
   protected navigateUrl(spot: Spot) {

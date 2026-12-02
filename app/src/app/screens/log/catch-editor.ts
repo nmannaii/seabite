@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Catch, TECHNIQUES, catchProblems, getCatch, newCatch, saveCatch } from '../../data/catches';
 import { getPlace } from '../../data/location';
 import { loadStatic } from '../../data/static-data';
-import type { Lang } from '../../i18n';
+import { type Lang, currentLang } from '../../i18n';
 import type { Species } from '../../score/model';
 
 // "YYYY-MM-DDTHH:mm" in the phone's own time, for <input type="datetime-local">.
@@ -73,7 +73,7 @@ export class CatchEditor implements OnInit {
   }
 
   protected speciesName(s: Species) {
-    return s.names[(this.translate.getCurrentLang() ?? 'en') as Lang];
+    return s.names[currentLang(this.translate)];
   }
   protected localTime() {
     return toLocalInput(this.draft().time);

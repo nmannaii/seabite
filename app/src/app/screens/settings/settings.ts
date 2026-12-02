@@ -5,7 +5,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme } from '../../i18n';
+import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
 import { deleteMaps, downloadMaps, mayDownload, storedMapsSize } from '../../data/offline-maps';
 import { getSetting, setSetting } from '../../data/settings';
 import type { WindUnit } from '../../format';
@@ -22,7 +22,7 @@ export class SettingsScreen {
   protected readonly themes = THEMES;
   protected readonly windUnits: WindUnit[] = ['kmh', 'kn'];
   // Start from what the app shows now (applied at startup in app.config.ts).
-  protected readonly lang = signal((this.translate.getCurrentLang() ?? 'en') as Lang);
+  protected readonly lang = signal(currentLang(this.translate));
   protected readonly theme = signal(currentTheme());
   protected readonly windUnit = signal<WindUnit>('kmh');
 

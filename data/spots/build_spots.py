@@ -6,12 +6,16 @@ OpenStreetMap extract of Tunisia, adds depth and the static score, and writes si
 """
 import json
 import math
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from shapely import STRtree
 from shapely.geometry import LineString, Point, shape
-from shapely.ops import unary_union
 
-LAT0 = 34.0  # projection centre (same as cells/build_cells.py)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cells.build_cells import LAT0, cell_for, to_km  # noqa: E402  same projection and cell rule as the cells
+
 MAX_FROM_COAST_M = 150  # spec 10 §6 step 3
 CLUSTER_M = 250  # spec 10 §6 step 4
 BEACH_SEGMENT_M = 400  # spec 10 §6 step 1
@@ -33,10 +37,6 @@ GENERIC_NAMES = {
 }
 
 
-def to_km(lon, lat):
-    return lon * 111.32 * math.cos(math.radians(LAT0)), lat * 110.57
-
-
 def from_km(x, y):
     return x / (111.32 * math.cos(math.radians(LAT0))), y / 110.57
 
@@ -46,9 +46,7 @@ def km_line(coords):
 
 
 def cell_id(lat, lon):
-    """Same rule as cellIdFor() in app/src/app/score/factors.ts."""
-    centre = lambda x: math.floor(round(x * 1e6) / 1e5) / 10 + 0.05
-    return f"{centre(lat):.2f}_{centre(lon):.2f}"
+    return cell_for(lat, lon)["id"]
 
 
 def structure_of(tags):
@@ -58,7 +56,7 @@ def structure_of(tags):
     return None, None
 
 
-def candidate_points(feature, coast_km):
+def candidate_points(feature, coast_distance):
     """Where to put spots for one OSM feature (all in km coordinates)."""
     line = km_line(feature["coords"]) if len(feature["coords"]) > 1 else None
     if feature["tags"].get("natural") == "beach" and line is not None:
@@ -68,21 +66,21 @@ def candidate_points(feature, coast_km):
     if line is not None:
         # a pier or breakwater: its end farthest from the coast (where people fish)
         ends = [Point(line.coords[0]), Point(line.coords[-1])]
-        return [max(ends, key=lambda p: coast_km.distance(p))]
+        return [max(ends, key=coast_distance)]
     return [Point(to_km(*feature["coords"][0]))]
 
 
-def shore_normal_deg(point_km, coastlines_km):
+def shore_normal_deg(point_km, coast_index, coastlines_km):
     """spec 10 §6 step 5: OSM coastlines keep the land on the left, so the sea-facing normal is the
     nearest segment's bearing + 90°. Bearing 0 = north, 90 = east."""
-    best = None
-    for line in coastlines_km:
-        coords = list(line.coords)
-        for a, b in zip(coords, coords[1:]):
-            d = LineString([a, b]).distance(point_km)
-            if best is None or d < best[0]:
-                best = (d, a, b)
-    _, a, b = best
+    line = coastlines_km[coast_index.nearest(point_km)]
+    along = line.project(point_km)
+    coords = list(line.coords)
+    walked = 0.0
+    for a, b in zip(coords, coords[1:]):  # the segment that contains the nearest point
+        walked += math.dist(a, b)
+        if walked >= along:
+            break
     bearing = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
     return round((bearing + 90) % 360)
 
@@ -97,7 +95,11 @@ def build_spots(features, coastlines, protected_areas):
     """features: [{kind, coords: [(lon, lat)…], tags}]; coastlines: [[(lon, lat)…]] drawn land-on-the-left;
     protected_areas: GeoJSON features."""
     coastlines_km = [km_line(c) for c in coastlines]
-    coast_km = unary_union(coastlines_km)
+    coast_index = STRtree(coastlines_km)
+
+    def coast_distance(geom):
+        """km to the nearest coastline (the index finds it without testing every line)."""
+        return coastlines_km[coast_index.nearest(geom)].distance(geom)
     mpas = [shape(f["geometry"]) for f in protected_areas]
 
     candidates = []
@@ -108,9 +110,9 @@ def build_spots(features, coastlines, protected_areas):
         # spec 10 §6 step 3: drop what is more than 150 m from the coast (inland, or mapped far out at sea).
         # A pier or breakwater counts as one piece: it touches the coast even if its tip is 500 m out.
         whole = km_line(f["coords"]) if len(f["coords"]) > 1 else Point(to_km(*f["coords"][0]))
-        for p in candidate_points(f, coast_km):
+        for p in candidate_points(f, coast_distance):
             near = whole if structure == "pier" else p
-            if coast_km.distance(near) * 1000 > MAX_FROM_COAST_M:
+            if coast_distance(near) * 1000 > MAX_FROM_COAST_M:
                 continue
             candidates.append({"point": p, "structure": structure, "value": value, "tags": f["tags"]})
 
@@ -131,7 +133,7 @@ def build_spots(features, coastlines, protected_areas):
             "lon": round(lon, 5),
             "structure": c["structure"],
             "structureValue": c["value"],
-            "shoreNormalDeg": shore_normal_deg(c["point"], coastlines_km),
+            "shoreNormalDeg": shore_normal_deg(c["point"], coast_index, coastlines_km),
             "cellId": cell_id(lat, lon),
             "restricted": any(m.contains(Point(lon, lat)) for m in mpas),
             "source": "osm",
@@ -249,8 +251,11 @@ def main():
 
     spots = build_spots(features, coastlines, protected)
     spots = apply_overrides(spots, overrides)
-    for s in spots:
-        s["depth50m"] = depth_50m_out(s)
+    # one EMODnet request per spot, 16 at a time
+    with ThreadPoolExecutor(16) as pool:
+        depths = list(pool.map(depth_50m_out, spots))
+    for s, depth in zip(spots, depths):
+        s["depth50m"] = depth
         s["governorate"] = governorate_of(s["lat"], s["lon"])
     add_static_scores(spots)
     out = DATA.parent / "site" / "spots.json"

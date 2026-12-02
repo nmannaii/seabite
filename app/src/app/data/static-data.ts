@@ -9,13 +9,29 @@ import type { PercentileCell } from '../score/stars';
 export const DATA_BASE_URL = 'https://<owner>.github.io/seabite/';
 
 export type StaticName = 'species' | 'percentiles' | 'spots' | 'cells';
-type Manifest = { files: Partial<Record<StaticName, { version: string; sha256: string; url: string }>> };
+export type TilesName = 'base_tiles' | 'depth_tiles';
+type Manifest = { files: Partial<Record<StaticName | TilesName, { version: string; sha256: string; url: string }>> };
+
+// manifest.json is read once per app start (a screen asks for several files); a failed read is retried
+// next time. forgetManifest() makes the next call read it again ("check for a new version").
+let manifestRequest: Promise<Manifest> | null = null;
+
+function manifest(): Promise<Manifest> {
+  manifestRequest ??= getJson(DATA_BASE_URL + 'manifest.json').catch((e) => {
+    manifestRequest = null;
+    throw e;
+  });
+  return manifestRequest;
+}
+
+export function forgetManifest(): void {
+  manifestRequest = null;
+}
 
 export async function loadStatic<T>(name: StaticName): Promise<T | null> {
   const cached = await db.staticFiles.get(name);
   try {
-    const manifest: Manifest = await getJson(DATA_BASE_URL + 'manifest.json');
-    const entry = manifest.files[name];
+    const entry = (await manifest()).files[name];
     if (!entry) return (cached?.data as T) ?? null;
     if (cached?.version === entry.version) return cached.data as T;
     const data = await getJson(DATA_BASE_URL + entry.url);
@@ -58,14 +74,8 @@ export type Spot = {
   source: 'osm' | 'override';
 };
 
-export type TilesName = 'base_tiles' | 'depth_tiles';
-
 // Address and version of the map tiles (plan Task 19): too big for Pages, listed in the manifest with a full URL.
+// Throws when the manifest cannot be read (offline); null = not published yet.
 export async function tileEntry(name: TilesName): Promise<{ url: string; version: string } | null> {
-  try {
-    const manifest: Manifest & { files: Record<string, { url: string; version: string }> } = await getJson(DATA_BASE_URL + 'manifest.json');
-    return manifest.files[name] ?? null;
-  } catch {
-    return null;
-  }
+  return (await manifest()).files[name] ?? null;
 }

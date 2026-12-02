@@ -3,13 +3,26 @@
 import type { Cell, PercentilesFile } from '../data/static-data';
 import { nearestCell } from '../data/static-data';
 import { explain } from '../score/explain';
-import type { Hour, Species, Structure } from '../score/model';
+import type { Hour, Place, Species, Structure } from '../score/model';
 import { lastHourPercentile, rateHours } from '../score/rate';
 import { dangerFromMembers, dangerLevel } from '../score/safety';
 import { bestWindows, confidenceFrom, starsFromPercentile } from '../score/stars';
 
 // A spot knows its structure and shore direction; any other place has neither.
 export type Where = { lat: number; lon: number; structure?: Structure; shoreNormalDeg?: number | null };
+
+// The model's Place for a spot or any other point. A place that is not a spot has no known shore or
+// structure: the strictest safety limits apply (rocks). The stars use the shared reference place anyway
+// (Task 8 starPlace), so this only changes danger and "why".
+export function placeFor(where: Where, cell: Cell | null): Place {
+  return {
+    lat: where.lat,
+    lon: where.lon,
+    shoreNormalDeg: where.shoreNormalDeg ?? null,
+    structure: where.structure ?? 'rocks',
+    gabes: cell?.gabes ?? false,
+  };
+}
 
 // What the stars card and the danger banner show (spec 09 S-10 items 2, 4, 5).
 export type NowRating = {
@@ -33,16 +46,8 @@ export function rateNow(
   members: Hour[][] | null,
 ): NowRating {
   const now = hourIndex(hours, Date.now());
-  // A place that is not a spot has no known shore or structure: the strictest safety limits apply
-  // (rocks). The stars use the shared reference place anyway (Task 8 starPlace).
   const cell = nearestCell(cells ?? [], where.lat, where.lon);
-  const place = {
-    lat: where.lat,
-    lon: where.lon,
-    shoreNormalDeg: where.shoreNormalDeg ?? null,
-    structure: where.structure ?? 'rocks',
-    gabes: cell?.gabes ?? false,
-  };
+  const place = placeFor(where, cell);
 
   // Danger now: N of M ensemble forecasts; without the ensemble, the single forecast counts as 1 of 1.
   const danger = dangerFromMembers(members ? members.map((m) => m[now]) : [hours[now]], place.structure);
@@ -90,12 +95,11 @@ export function inSeasonNow(
   const month = new Date(hours[now].time).getUTCMonth() + 1;
   const cell = nearestCell(cells ?? [], where.lat, where.lon);
   const pct = cell && percentiles?.cells[cell.id];
-  const place = { lat: where.lat, lon: where.lon, shoreNormalDeg: null, structure: 'rocks' as const, gabes: cell?.gabes ?? false };
+  const place = placeFor({ lat: where.lat, lon: where.lon }, cell);
   return species
     .filter((s) => s.season[month - 1] >= 0.6)
     .map((s) => {
-      // only the last 4 hours are rated: enough for the "now" covariates, and cheap
-      const p = pct ? rateHours(hours.slice(Math.max(0, now - 3), now + 1), place, [s], pct).at(-1)?.percentile ?? null : null;
+      const p = pct ? lastHourPercentile(hours.slice(Math.max(0, now - 3), now + 1), place, [s], pct) : null;
       return { species: s, percentile: p };
     })
     .sort((a, b) => (b.percentile ?? -1) - (a.percentile ?? -1))

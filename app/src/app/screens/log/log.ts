@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Catch, listCatches } from '../../data/catches';
 import { loadStatic } from '../../data/static-data';
-import type { Lang } from '../../i18n';
+import { type Lang, currentLang } from '../../i18n';
 import type { Species } from '../../score/model';
 
 // S-30 Log: the catch list, newest first. Private, on this phone only.
@@ -27,7 +27,7 @@ export class LogScreen {
   }
 
   private get lang(): Lang {
-    return (this.translate.getCurrentLang() ?? 'en') as Lang;
+    return currentLang(this.translate);
   }
   protected speciesName(id: string) {
     return this.species.find((s) => s.id === id)?.names[this.lang] ?? id;

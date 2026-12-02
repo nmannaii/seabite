@@ -1,5 +1,5 @@
 import { db } from './db';
-import { DATA_BASE_URL, loadStatic } from './static-data';
+import { DATA_BASE_URL, forgetManifest, loadStatic } from './static-data';
 
 // A fake GitHub Pages site: manifest.json + one file, with a call counter.
 function serveSite(version: string, body: unknown) {
@@ -18,6 +18,7 @@ function serveSite(version: string, body: unknown) {
 describe('static data', () => {
   beforeEach(async () => {
     vi.unstubAllGlobals();
+    forgetManifest(); // each test serves its own manifest.json
     await db.staticFiles.clear();
   });
 
@@ -28,10 +29,12 @@ describe('static data', () => {
     expect(calls.filter((u) => u.endsWith('species.json')).length).toBe(1);
   });
 
-  it('replaces the copy when the version changes', async () => {
+  it('replaces the copy when the version changes (read at the next app start)', async () => {
     serveSite('v1', [{ id: 'a' }]);
     await loadStatic('species');
     serveSite('v2', [{ id: 'b' }]);
+    expect(await loadStatic('species')).toEqual([{ id: 'a' }]); // manifest read once per app start
+    forgetManifest(); // next start
     expect(await loadStatic('species')).toEqual([{ id: 'b' }]);
   });
 

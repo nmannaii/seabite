@@ -8,3 +8,4 @@ document.head.appendChild(style);
 
 // IndexedDB for Dexie in jsdom (plan Task 11)
 import 'fake-indexeddb/auto';
+

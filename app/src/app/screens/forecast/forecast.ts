@@ -6,8 +6,9 @@ import { getPlace } from '../../data/location';
 import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
 import { getSetting } from '../../data/settings';
 import { type WindUnit, formatTime, formatWind, tunisDate } from '../../format';
-import type { Lang } from '../../i18n';
-import type { Species } from '../../score/model';
+import { type Lang, currentLang } from '../../i18n';
+import type { Place, Species } from '../../score/model';
+import { placeFor } from '../../shared/rate-now';
 import { type RatedHour, rateHours } from '../../score/rate';
 import { dangerAt } from '../../score/safety';
 import { type PercentileCell, bestWindows, starsFromPercentile } from '../../score/stars';
@@ -39,14 +40,14 @@ export class ForecastScreen implements OnInit {
   protected readonly state = signal<'loading' | 'unavailable' | 'ready'>('loading');
   protected readonly windUnit = signal<WindUnit>('kmh');
   private readonly pct = signal<PercentileCell | null>(null);
-  private readonly place = signal({ lat: 0, lon: 0, gabes: false });
+  private readonly place = signal<Place>(placeFor({ lat: 0, lon: 0 }, null));
 
   // Every hour rated for the chosen species. Not a spot: the strictest safety limits ('rocks');
   // the stars use the shared reference place anyway. Without percentiles, danger is still shown.
   protected readonly rated = computed<Row[]>(() => {
     const hours = this.conditions()?.hours ?? [];
     const chosen = this.speciesList().filter((s) => !this.speciesId() || s.id === this.speciesId());
-    const place = { ...this.place(), shoreNormalDeg: null, structure: 'rocks' as const };
+    const place = this.place();
     const pct = this.pct();
     const rated: RatedHour[] = pct
       ? rateHours(hours, place, chosen, pct)
@@ -94,7 +95,7 @@ export class ForecastScreen implements OnInit {
       loadStatic<PercentilesFile>('percentiles'),
     ]);
     const cell = nearestCell(cells ?? [], given.lat, given.lon);
-    this.place.set({ ...given, gabes: cell?.gabes ?? false });
+    this.place.set(placeFor(given, cell));
     this.pct.set((cell && percentiles?.cells[cell.id]) || null);
     this.windUnit.set(await getSetting<WindUnit>('windUnit', 'kmh'));
     this.speciesList.set(species ?? []);
@@ -107,7 +108,7 @@ export class ForecastScreen implements OnInit {
   }
 
   private get lang(): Lang {
-    return (this.translate.getCurrentLang() ?? 'en') as Lang;
+    return currentLang(this.translate);
   }
   private dayLabel(iso: string) {
     return new Intl.DateTimeFormat(`${this.lang}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', weekday: 'short', day: 'numeric' }).format(new Date(iso));
