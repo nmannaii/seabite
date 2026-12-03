@@ -5,6 +5,25 @@ import { routes } from './app.routes';
 import { provideI18n } from './i18n';
 import { setSetting } from './data/settings';
 
+// First, before any test finishes onboarding: the guard remembers "onboarded" for the app's lifetime.
+describe('First run', () => {
+  beforeEach(async () => {
+    await setSetting('onboarded', false);
+    await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes), provideI18n()] }).compileComponents();
+  });
+
+  it('first run opens the welcome screen without the bottom bar', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/spots');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/welcome');
+    expect(fixture.nativeElement.querySelector('app-onboarding')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('nav')).toBeNull();
+  });
+});
+
 describe('App shell', () => {
   beforeEach(async () => {
     await setSetting('onboarded', true);
@@ -27,17 +46,5 @@ describe('App shell', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('app-spots')).not.toBeNull();
-  });
-
-  it('first run opens the welcome screen without the bottom bar', async () => {
-    await setSetting('onboarded', false);
-    const router = TestBed.inject(Router);
-    await router.navigateByUrl('/spots');
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(router.url).toBe('/welcome');
-    expect(fixture.nativeElement.querySelector('app-onboarding')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('nav')).toBeNull();
   });
 });

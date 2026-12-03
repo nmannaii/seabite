@@ -19,7 +19,7 @@ async function render() {
     const button = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
     if (!button) throw new Error(`no button "${text}" in: ${el.textContent}`);
     button.click();
-    await vi.waitFor(() => expect(fixture.componentInstance.idle()).toBe(true));
+    await vi.waitFor(() => expect(fixture.componentInstance.busy()).toBe(false));
     fixture.detectChanges();
   };
   return { fixture, el, click };

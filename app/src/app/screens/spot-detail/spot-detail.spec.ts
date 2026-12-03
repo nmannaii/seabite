@@ -1,11 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { BackgroundRunner } from '@capacitor/background-runner';
+import { Capacitor } from '@capacitor/core';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
 import { alertFor } from '../../data/alerts';
 import { db } from '../../data/db';
 import { seedStatic, spot, stubOpenMeteo } from '../../testing/seed';
 import { SpotDetailScreen } from './spot-detail';
+
+vi.mock('@capacitor/background-runner', () => ({
+  BackgroundRunner: { dispatchEvent: vi.fn(async () => undefined), requestPermissions: vi.fn(async () => ({ notifications: 'granted' })) },
+}));
 
 async function render(id: string) {
   TestBed.configureTestingModule({ imports: [SpotDetailScreen], providers: [provideI18n(), provideRouter([])] });
@@ -66,9 +72,22 @@ describe('Spot detail: correction', () => {
     const select = el.querySelector('select.alert') as HTMLSelectElement;
     select.value = '4';
     select.dispatchEvent(new Event('change'));
-    await vi.waitFor(async () => expect(await alertFor('a')).toMatchObject({ spotId: 'a', minStars: 4, days: null }));
+    await vi.waitFor(async () => expect(await alertFor('a')).toMatchObject({ spotId: 'a', minStars: 4 }));
     select.value = '0';
     select.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => expect(await alertFor('a')).toBeNull());
+  });
+
+  it('on Android, refusing notifications does not save the alert and says why', async () => {
+    await db.alerts.clear();
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.mocked(BackgroundRunner.requestPermissions).mockResolvedValueOnce({ notifications: 'denied' } as never);
+    const el = await render('a');
+    const select = el.querySelector('select.alert') as HTMLSelectElement;
+    select.value = '4';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(el.textContent).toContain('Notifications are off'));
+    expect(await alertFor('a')).toBeNull();
+    expect(select.value).toBe('0');
   });
 });

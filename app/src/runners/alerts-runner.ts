@@ -1,12 +1,11 @@
 // Background alerts (plan Task 31, design §5.7). Runs in @capacitor/background-runner's own JavaScript
 // context: no IndexedDB, no DOM, no Angular. scripts/build-runner.mjs bundles it to public/runners/.
 // The app copies the rules, spots, species and percentiles here with the "syncAlerts" event.
-import { type AlertRule, type RatedTime, alertsToFire, runnerSlot } from '../app/score/alerts.ts';
-import type { Species } from '../app/score/model.ts';
+import { type AlertRule, type RatedTime, alertsToFire, runnerSlot, tunisClock } from '../app/score/alerts.ts';
+import type { Place, Species } from '../app/score/model.ts';
 import { rateHours } from '../app/score/rate.ts';
 import type { PercentileCell } from '../app/score/stars.ts';
 import { fetchHours } from '../app/data/open-meteo-hours.ts';
-import type { Spot } from '../app/data/static-data.ts';
 
 // What the plugin gives this context (README of @capacitor/background-runner).
 type Handler = (resolve: () => void, reject: (e: unknown) => void, args: { payload?: string }) => void;
@@ -16,13 +15,14 @@ const runner = globalThis as unknown as {
   CapacitorNotifications: { schedule(notifications: { id: number; title: string; body: string }[]): void };
 };
 
-type RunnerSpot = Pick<Spot, 'lat' | 'lon' | 'structure' | 'shoreNormalDeg' | 'cellId' | 'names'>;
+// What data/alerts.ts syncAlertsToRunner sends.
 type Synced = {
   lang: 'en' | 'fr' | 'ar';
-  rules: (Omit<AlertRule, 'lastFiredAt'> & { spot: RunnerSpot })[];
+  rules: { spotId: string; minStars: number; place: Place; cellId: string; name: string }[];
   species: Species[];
   percentiles: Record<string, PercentileCell>;
 };
+type Fired = Record<string, { at: string; window: string }>; // by spotId
 
 // The runner has no translation files: the three notification texts live here.
 const TEXT = {
@@ -44,36 +44,29 @@ runner.addEventListener('syncAlerts', (resolve, _reject, args) => {
 runner.addEventListener('checkAlerts', async (resolve, reject) => {
   try {
     const now = new Date();
-    const checked = read<string[]>('checkedSlots', []);
-    const slot = runnerSlot(now, checked);
+    const slot = runnerSlot(now, runner.CapacitorKV.get('lastSlot')?.value ?? null);
     const synced = read<Synced | null>('alerts', null);
     if (!slot || !synced || synced.rules.length === 0) return resolve();
-    runner.CapacitorKV.set('checkedSlots', JSON.stringify([...checked, slot].slice(-6)));
+    runner.CapacitorKV.set('lastSlot', slot);
 
-    const fired = read<Record<string, string>>('lastFiredAt', {});
+    // All spots at once: the system gives a background task little time.
     const forecasts: Record<string, RatedTime[]> = {};
-    for (const rule of synced.rules) {
-      const { spot } = rule;
-      const pct = synced.percentiles[spot.cellId];
-      if (forecasts[rule.spotId] || !pct) continue;
-      // gabes only changes the "why" priors, which alerts do not show
-      const place = { lat: spot.lat, lon: spot.lon, structure: spot.structure, shoreNormalDeg: spot.shoreNormalDeg, gabes: false };
-      const rated = rateHours(await fetchHours(spot.lat, spot.lon), place, synced.species, pct);
-      forecasts[rule.spotId] = rated.flatMap((h) => (h.stars === null ? [] : [{ time: h.time, stars: h.stars, dangerous: h.dangerous }]));
-    }
+    await Promise.all(synced.rules.map(async ({ spotId, place, cellId }) => {
+      const pct = synced.percentiles[cellId];
+      if (!pct) return;
+      const rated = rateHours(await fetchHours(place.lat, place.lon), place, synced.species, pct);
+      forecasts[spotId] = rated.flatMap((h) => (h.stars === null ? [] : [{ time: h.time, stars: h.stars, dangerous: h.dangerous }]));
+    }));
 
-    const rules = synced.rules.map((r) => ({ ...r, lastFiredAt: fired[r.id] ?? null }));
+    const fired = read<Fired>('fired', {});
+    const rules: AlertRule[] = synced.rules.map((r) => ({ spotId: r.spotId, minStars: r.minStars, lastFiredAt: fired[r.spotId]?.at ?? null, lastWindow: fired[r.spotId]?.window ?? null }));
     const toFire = alertsToFire(rules, forecasts, now);
-    runner.CapacitorNotifications.schedule(
-      toFire.map((f, i) => {
-        const rule = rules.find((r) => r.id === f.ruleId)!;
-        const stars = forecasts[rule.spotId].find((h) => h.time === f.window)!.stars;
-        const time = new Date(Date.parse(f.window) + 3_600_000).toISOString().slice(11, 16); // Tunis = UTC+1
-        return { id: (now.getTime() % 1_000_000) * 10 + i, title: 'Seabite', body: TEXT[synced.lang](rule.spot.names[synced.lang], stars, time) };
-      }),
-    );
-    for (const f of toFire) fired[f.ruleId] = now.toISOString();
-    runner.CapacitorKV.set('lastFiredAt', JSON.stringify(fired));
+    runner.CapacitorNotifications.schedule(toFire.map(({ rule, hour }, i) => {
+      const name = synced.rules.find((r) => r.spotId === rule.spotId)!.name;
+      return { id: (now.getTime() % 1_000_000) * 10 + i, title: 'Seabite', body: TEXT[synced.lang](name, hour.stars, tunisClock(hour.time)) };
+    }));
+    for (const { rule, hour } of toFire) fired[rule.spotId] = { at: now.toISOString(), window: hour.time };
+    runner.CapacitorKV.set('fired', JSON.stringify(fired));
     resolve();
   } catch (e) {
     reject(e); // no network: the next slot tries again

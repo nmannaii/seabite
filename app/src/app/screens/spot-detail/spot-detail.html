@@ -39,7 +39,7 @@
       @if (!s.restricted) {
         <section class="card alert-card">
           <label class="sb-title-small" for="alert">{{ 'alerts.label' | translate }}</label>
-          <select id="alert" class="alert" [value]="'' + alertStars()" (change)="setAlert(s, +$any($event.target).value)">
+          <select id="alert" class="alert" [value]="'' + alertStars()" (change)="setAlert(s, $any($event.target))">
             <option value="0">{{ 'alerts.off' | translate }}</option>
             @for (n of [3, 4, 5]; track n) {
               <option [value]="'' + n">{{ 'alerts.atLeast' | translate: { n } }}</option>
@@ -47,6 +47,9 @@
           </select>
           @if (!native) {
             <p class="sb-body-small muted">{{ 'alerts.androidOnly' | translate }}</p>
+          }
+          @if (alertDenied()) {
+            <p class="sb-body-small error" role="alert">{{ 'alerts.denied' | translate }}</p>
           }
         </section>
       }

@@ -34,6 +34,7 @@ export class SpotDetailScreen implements OnInit {
   protected readonly spot = signal<Spot | null>(null);
   protected readonly rating = signal<NowRating | null>(null);
   protected readonly alertStars = signal(0); // 0 = not saved
+  protected readonly alertDenied = signal(false);
   protected readonly native = Capacitor.isNativePlatform(); // alerts are Android-only
 
   ngOnInit() {
@@ -85,10 +86,20 @@ export class SpotDetailScreen implements OnInit {
   }
 
   // Saved spot with an alert (plan Task 31): 0 removes it.
-  protected async setAlert(spot: Spot, minStars: number) {
+  // Refused notifications: nothing changes, since the alert could never reach the owner.
+  protected async setAlert(spot: Spot, select: HTMLSelectElement) {
+    const minStars = Number(select.value);
+    this.alertDenied.set(false);
+    if (minStars === 0) {
+      this.alertStars.set(0);
+      return deleteAlert(spot.id);
+    }
+    if (this.native && (await BackgroundRunner.requestPermissions({ apis: ['notifications'] })).notifications !== 'granted') {
+      select.value = String(this.alertStars()); // back to what is saved (the binding does not see a same value)
+      this.alertDenied.set(true);
+      return;
+    }
     this.alertStars.set(minStars);
-    if (minStars === 0) return deleteAlert(spot.id);
-    if (this.native) await BackgroundRunner.requestPermissions({ apis: ['notifications'] });
-    await saveAlert({ spotId: spot.id, minStars, days: null });
+    await saveAlert({ spotId: spot.id, minStars });
   }
 }

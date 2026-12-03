@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { Geolocation } from '@capacitor/geolocation';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { restoreBackup } from '../../data/backup';
+import { restoreMessage } from '../../data/backup';
 import { driveAvailable, driveLatest, driveSignIn } from '../../data/drive';
 import { GOVERNORATES } from '../../data/location';
 import { setSetting } from '../../data/settings';
@@ -30,16 +30,11 @@ export class OnboardingScreen {
   protected readonly governorate = signal<string | null>(null);
   protected readonly drive = signal(false);
   protected readonly message = signal<{ key: string; params?: object } | null>(null);
-  protected readonly busy = signal(false);
+  readonly busy = signal(false); // a step is saving or restoring
   readonly loaded = this.load();
 
   private async load() {
     this.drive.set(await driveAvailable());
-  }
-
-  // Tests wait on this between clicks.
-  idle(): boolean {
-    return !this.busy();
   }
 
   private async run(task: () => Promise<void>) {
@@ -86,23 +81,11 @@ export class OnboardingScreen {
   }
 
   protected restoreFromDrive() {
-    return this.restore(async () => driveLatest(await driveSignIn()), 'drive.none');
+    return this.run(async () => this.message.set(await restoreMessage(async () => driveLatest(await driveSignIn()), 'drive.none')));
   }
 
   protected restoreFromFile(file: File | undefined) {
-    return file ? this.restore(async () => file, 'backup.notABackup') : undefined;
-  }
-
-  private restore(source: () => Promise<Blob | null>, noneKey: string) {
-    return this.run(async () => {
-      try {
-        const zip = await source();
-        this.message.set(zip ? { key: 'backup.restored', params: await restoreBackup(zip) } : { key: noneKey });
-      } catch (e) {
-        const key = (e as Error).message;
-        this.message.set({ key: key.startsWith('backup.') ? key : 'drive.failed' });
-      }
-    });
+    return file ? this.run(async () => this.message.set(await restoreMessage(async () => file, 'backup.notABackup'))) : undefined;
   }
 
   protected finish() {

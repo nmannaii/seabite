@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { formatDateTime } from '../../format';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Catch, listCatches } from '../../data/catches';
 import { loadStatic } from '../../data/static-data';
@@ -33,7 +34,7 @@ export class LogScreen {
     return this.species.find((s) => s.id === id)?.names[this.lang] ?? id;
   }
   protected date(iso: string) {
-    return new Intl.DateTimeFormat(`${this.lang}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }).format(new Date(iso));
+    return formatDateTime(iso, this.lang);
   }
   protected size(c: Catch) {
     const parts = [];

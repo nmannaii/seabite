@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import JSZip from 'jszip';
+import type { SavedSpot } from './alerts';
 import type { Catch } from './catches';
 import { db } from './db';
 import type { Session } from './sessions';
@@ -17,14 +18,14 @@ const SETTINGS = ['lang', 'theme', 'windUnit', 'place', 'mapsWifiOnly'];
 type Row = { id: string; updatedAt: string };
 
 export async function buildBackup(): Promise<Blob> {
-  const [catches, sessions] = await Promise.all([db.catches.toArray(), db.sessions.toArray()]);
+  const [catches, sessions, savedSpots] = await Promise.all([db.catches.toArray(), db.sessions.toArray(), db.alerts.toArray()]);
   const settings: Record<string, unknown> = {};
   for (const key of SETTINGS) {
     const value = await getSetting<unknown>(key, undefined);
     if (value !== undefined) settings[key] = value;
   }
   const zip = new JSZip();
-  zip.file('data.json', JSON.stringify({ version: VERSION, exportedAt: new Date().toISOString(), catches, sessions, settings }));
+  zip.file('data.json', JSON.stringify({ version: VERSION, exportedAt: new Date().toISOString(), catches, sessions, savedSpots, settings }));
   for (const path of catches.flatMap((c) => c.photoPaths)) {
     const file = await Filesystem.readFile({ path, directory: Directory.Data }).catch(() => null);
     if (file) zip.file(path, file.data, { base64: typeof file.data === 'string' });
@@ -34,7 +35,9 @@ export async function buildBackup(): Promise<Blob> {
 
 // Merges by id: a row is replaced only by a newer copy (updatedAt); nothing is ever deleted.
 export async function restoreBackup(file: Blob): Promise<{ added: number; updated: number; kept: number }> {
-  const zip = await JSZip.loadAsync(file);
+  const zip = await JSZip.loadAsync(file).catch(() => {
+    throw new Error('backup.notABackup'); // not a zip at all
+  });
   const entry = zip.file('data.json');
   if (!entry) throw new Error('backup.notABackup');
   const data = JSON.parse(await entry.async('string'));
@@ -55,6 +58,10 @@ export async function restoreBackup(file: Blob): Promise<{ added: number; update
   };
   await merge<Catch>(data.catches, (id) => db.catches.get(id), (row) => db.catches.put(row));
   await merge<Session>(data.sessions, (id) => db.sessions.get(id), (row) => db.sessions.put(row));
+  // Saved spots have no date: a spot already saved on this phone keeps its own alert.
+  for (const saved of (data.savedSpots ?? []) as SavedSpot[]) {
+    if (!(await db.alerts.get(saved.spotId))) await db.alerts.put(saved);
+  }
 
   for (const [key, value] of Object.entries(data.settings ?? {})) await setSetting(key, value);
   // Photos: written back only when missing (a photo file never changes once taken).
@@ -79,4 +86,16 @@ export async function exportBackup(): Promise<void> {
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
   link.click();
   URL.revokeObjectURL(link.href);
+}
+
+// What the screens show after a restore (Settings and onboarding): the counts, or why it failed.
+// `getZip` may give null when there is no backup to restore (Google Drive).
+export async function restoreMessage(getZip: () => Promise<Blob | null>, noneKey: string): Promise<{ key: string; params?: object }> {
+  try {
+    const zip = await getZip();
+    return zip ? { key: 'backup.restored', params: await restoreBackup(zip) } : { key: noneKey };
+  } catch (e) {
+    const key = (e as Error).message;
+    return { key: key.startsWith('backup.') ? key : 'drive.failed' };
+  }
 }

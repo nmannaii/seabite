@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Network } from '@capacitor/network';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { buildBackup } from './backup';
+import { mayDownload } from './offline-maps';
 import { getSetting, setSetting } from './settings';
 
 // TODO(owner): the OAuth "Web application" client id from Google Cloud Console (needed by Android sign-in).
@@ -56,13 +57,12 @@ export async function driveLatest(token: string): Promise<Blob | null> {
 
 // Only in the Android "play" build: public/store.json says "play"; the foss build overrides that file
 // (android/app/src/foss/assets/public/store.json). The PWA has no Drive backup.
+let store: Promise<string> | null = null; // read once: the build never changes while the app runs
+
 export async function driveAvailable(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
-  try {
-    return (await (await fetch('store.json')).json()).store === 'play';
-  } catch {
-    return false;
-  }
+  store ??= fetch('store.json').then((r) => r.json()).then((j) => j.store, () => 'unknown');
+  return (await store) === 'play';
 }
 
 const DAY_MS = 86_400_000;
@@ -83,7 +83,7 @@ export async function dailyDriveBackup(): Promise<void> {
   try {
     if (!(await getSetting('driveAuto', false)) || !(await driveAvailable())) return;
     if (!backupDue(await getSetting<string | null>('driveLastBackup', null), new Date())) return;
-    if ((await Network.getStatus()).connectionType !== 'wifi') return;
+    if (!mayDownload(true, (await Network.getStatus()).connectionType)) return; // Wi-Fi only
     await backUpToDrive();
   } catch {
     // no network, sign-in refused…: try again at the next start

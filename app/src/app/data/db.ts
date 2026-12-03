@@ -21,7 +21,7 @@ export const db = new Dexie('seabite') as Dexie & {
   tiles: EntityTable<TilesFile, 'name'>;
   catches: EntityTable<Catch, 'id'>;
   sessions: EntityTable<Session, 'id'>;
-  alerts: EntityTable<SavedSpot, 'id'>;
+  alerts: EntityTable<SavedSpot, 'spotId'>;
 };
 
 db.version(1).stores({ forecasts: 'key' });
@@ -29,4 +29,4 @@ db.version(2).stores({ staticFiles: 'name' });
 db.version(3).stores({ tiles: 'name' });
 db.version(4).stores({ catches: 'id, time' });
 db.version(5).stores({ sessions: 'id, start', catches: 'id, time, sessionId' });
-db.version(6).stores({ alerts: 'id, spotId' });
+db.version(6).stores({ alerts: 'spotId' });

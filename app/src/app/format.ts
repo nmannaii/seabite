@@ -10,6 +10,13 @@ export function formatTime(iso: string, lang: Lang): string {
   }).format(new Date(iso));
 }
 
+// Date and time, Tunis time: "3 Dec 2026, 06:00".
+export function formatDateTime(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(`${lang}-TN-u-nu-latn`, {
+    timeZone: TUNIS, dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23',
+  }).format(new Date(iso));
+}
+
 // "12 min ago", "il y a 3 h"…
 export function formatAge(iso: string, now: Date, lang: Lang): string {
   const minutes = Math.round((now.getTime() - Date.parse(iso)) / 60_000);

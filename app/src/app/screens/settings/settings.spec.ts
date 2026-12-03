@@ -36,7 +36,7 @@ describe('Settings', () => {
 
   it('lists saved spots with their alert and removes one', async () => {
     await seedStatic([spot('a', 36.86, 11.1)]);
-    await saveAlert({ spotId: 'a', minStars: 4, days: null });
+    await saveAlert({ spotId: 'a', minStars: 4 });
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;
     const row = el.querySelector('.saved li')!;

@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { type Catch, getCatch, newCatch, saveCatch } from './catches';
 import { db } from './db';
 import { buildBackup, restoreBackup } from './backup';
+import { alertFor } from './alerts';
 import { getSetting, setSetting } from './settings';
 
 const catchAt = (updatedAt: string, notes: string): Catch => ({ ...newCatch(), id: 'c1', speciesId: 'bass', notes, updatedAt });
@@ -11,6 +12,7 @@ describe('backup file', () => {
   beforeEach(async () => {
     await db.catches.clear();
     await db.sessions.clear();
+    await db.alerts.clear();
   });
 
   it('round trip restores the same rows, settings and photos', async () => {
@@ -45,5 +47,15 @@ describe('backup file', () => {
     const zip = new JSZip();
     zip.file('data.json', JSON.stringify({ version: 2, catches: [] }));
     await expect(restoreBackup(await zip.generateAsync({ type: 'blob' }))).rejects.toThrow('backup.newerVersion');
+  });
+
+  it('carries saved spots; a spot already saved here keeps its local alert', async () => {
+    await db.alerts.bulkPut([{ spotId: 'a', minStars: 4 }, { spotId: 'b', minStars: 3 }]);
+    const zip = await buildBackup();
+    await db.alerts.clear();
+    await db.alerts.put({ spotId: 'b', minStars: 5 });
+    await restoreBackup(zip);
+    expect(await alertFor('a')).toEqual({ spotId: 'a', minStars: 4 });
+    expect(await alertFor('b')).toEqual({ spotId: 'b', minStars: 5 });
   });
 });

@@ -1,13 +1,15 @@
-// Saved spots with a condition alert (plan Task 31). A saved spot is an alert rule: the spot plus the
-// stars wanted and the weekdays. The background runner cannot read IndexedDB, so every change is copied
-// to it (syncAlertsToRunner); the runner keeps lastFiredAt itself.
+// Saved spots with a condition alert (plan Task 31): one row per spot, with the stars wanted.
+// The background runner cannot read IndexedDB, so every change is copied to it (syncAlertsToRunner);
+// the runner remembers itself when each spot last notified.
 import { BackgroundRunner } from '@capacitor/background-runner';
+import { Capacitor } from '@capacitor/core';
 import type { Species } from '../score/model';
+import type { Lang } from '../i18n';
 import { db } from './db';
 import { getSetting } from './settings';
 import { type PercentilesFile, type Spot, loadStatic } from './static-data';
 
-export type SavedSpot = { id: string; spotId: string; minStars: number; days: number[] | null };
+export type SavedSpot = { spotId: string; minStars: number };
 
 export const RUNNER_LABEL = 'org.seabite.alerts';
 
@@ -16,39 +18,40 @@ export function listAlerts(): Promise<SavedSpot[]> {
 }
 
 export async function alertFor(spotId: string): Promise<SavedSpot | null> {
-  return (await db.alerts.where({ spotId }).first()) ?? null;
+  return (await db.alerts.get(spotId)) ?? null;
 }
 
-export async function saveAlert(rule: Omit<SavedSpot, 'id'>): Promise<void> {
-  const existing = await alertFor(rule.spotId);
-  await db.alerts.put({ ...rule, id: existing?.id ?? crypto.randomUUID() });
+export async function saveAlert(saved: SavedSpot): Promise<void> {
+  await db.alerts.put(saved);
   await syncAlertsToRunner();
 }
 
 export async function deleteAlert(spotId: string): Promise<void> {
-  await db.alerts.where({ spotId }).delete();
+  await db.alerts.delete(spotId);
   await syncAlertsToRunner();
 }
 
-// Everything the runner needs to rate a spot: the rules with their spot, the species and the
-// percentiles of the spots' cells only (the whole file is too big for its key-value store).
+// Everything the runner needs to rate a spot: each rule with its place, cell and name in the
+// owner's language, the species and the percentiles of those cells only (the whole file is too big
+// for the runner's key-value store). Android only: the PWA has no background runner.
 export async function syncAlertsToRunner(): Promise<void> {
-  const [lang, rules, spots, species, percentiles] = await Promise.all([
-    getSetting('lang', 'en'),
-    listAlerts(),
-    loadStatic<Spot[]>('spots'),
-    loadStatic<Species[]>('species'),
-    loadStatic<PercentilesFile>('percentiles'),
+  if (!Capacitor.isNativePlatform()) return;
+  const rules = await listAlerts();
+  const [lang, spots, species, percentiles] = await Promise.all([
+    getSetting<Lang>('lang', 'en'),
+    // no saved spot: no need to read the big static files
+    rules.length ? loadStatic<Spot[]>('spots') : null,
+    rules.length ? loadStatic<Species[]>('species') : null,
+    rules.length ? loadStatic<PercentilesFile>('percentiles') : null,
   ]);
-  const withSpot = rules.flatMap((r) => {
+  const synced = rules.flatMap((r) => {
     const spot = spots?.find((s) => s.id === r.spotId);
-    return spot ? [{ ...r, spot: { lat: spot.lat, lon: spot.lon, structure: spot.structure, shoreNormalDeg: spot.shoreNormalDeg, cellId: spot.cellId, names: spot.names } }] : [];
+    if (!spot) return [];
+    // gabes only changes the "why" priors, which a notification does not show
+    const place = { lat: spot.lat, lon: spot.lon, structure: spot.structure, shoreNormalDeg: spot.shoreNormalDeg, gabes: false };
+    return [{ ...r, place, cellId: spot.cellId, name: spot.names[lang] }];
   });
-  const cells = Object.fromEntries(withSpot.map((r) => [r.spot.cellId, percentiles?.cells[r.spot.cellId]]).filter(([, c]) => c));
-  const payload = JSON.stringify({ lang, rules: withSpot, species: species ?? [], percentiles: cells });
-  try {
-    await BackgroundRunner.dispatchEvent({ label: RUNNER_LABEL, event: 'syncAlerts', details: { payload } });
-  } catch {
-    // PWA: no background runner (alerts are Android-only)
-  }
+  const cells = Object.fromEntries(synced.map((r) => [r.cellId, percentiles?.cells[r.cellId]]).filter(([, c]) => c));
+  const payload = JSON.stringify({ lang, rules: synced, species: species ?? [], percentiles: cells });
+  await BackgroundRunner.dispatchEvent({ label: RUNNER_LABEL, event: 'syncAlerts', details: { payload } });
 }

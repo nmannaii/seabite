@@ -1,4 +1,4 @@
-import { SPECIES, spot, stubOpenMeteo } from '../app/testing/seed';
+import { SPECIES, stubOpenMeteo } from '../app/testing/seed';
 
 // Loads the runner with fake plugin globals and returns its handlers, the key-value store and the notifications.
 async function loadRunner() {
@@ -18,7 +18,7 @@ const deciles = [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2];
 const month = { means: {}, groups: Object.fromEntries(['any'].map((g) => [g, { deciles: deciles.map((d) => d - 100), tempMean: 0 }])) };
 const synced = {
   lang: 'en',
-  rules: [{ id: 'r1', spotId: 'a', minStars: 1, days: null, spot: spot('a', 36.86, 11.1, { structure: 'beach' }) }],
+  rules: [{ spotId: 'a', minStars: 1, name: 'Spot a', cellId: '36.85_11.15', place: { lat: 36.86, lon: 11.1, structure: 'beach', shoreNormalDeg: 90, gabes: false } }],
   species: SPECIES,
   percentiles: { '36.85_11.15': Object.fromEntries(Array.from({ length: 12 }, (_, m) => [String(m + 1), month])) },
 };
@@ -35,7 +35,7 @@ describe('alerts runner (background context)', () => {
     await run('checkAlerts');
     expect(notified.length).toBe(1);
     expect(notified[0].body).toMatch(/^Spot a: \d stars from \d\d:00$/);
-    expect(JSON.parse(kv['lastFiredAt'])).toHaveProperty('r1');
+    expect(JSON.parse(kv['fired'])).toHaveProperty('a');
     await run('checkAlerts');
     expect(notified.length).toBe(1);
   });

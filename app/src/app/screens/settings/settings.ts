@@ -7,13 +7,13 @@ import { RouterLink } from '@angular/router';
 import { Network } from '@capacitor/network';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Lang, type Theme, LANGS, THEMES, applyLanguage, applyTheme, currentTheme, currentLang } from '../../i18n';
-import { deleteAlert, listAlerts } from '../../data/alerts';
-import { exportBackup, restoreBackup } from '../../data/backup';
+import { deleteAlert, listAlerts, syncAlertsToRunner } from '../../data/alerts';
+import { exportBackup, restoreMessage } from '../../data/backup';
 import { backUpToDrive, driveAvailable, driveLatest, driveSignIn } from '../../data/drive';
 import { deleteMaps, downloadMaps, mayDownload, storedMapsSize } from '../../data/offline-maps';
 import { getSetting, setSetting } from '../../data/settings';
 import { type Spot, loadStatic } from '../../data/static-data';
-import type { WindUnit } from '../../format';
+import { type WindUnit, formatDateTime } from '../../format';
 
 @Component({
   selector: 'app-settings',
@@ -47,23 +47,21 @@ export class SettingsScreen {
   readonly loaded = this.load();
 
   private async load() {
-    const [windUnit, wifiOnly, size] = await Promise.all([
+    const [windUnit, wifiOnly, size, drive, driveAuto, driveLast] = await Promise.all([
       getSetting<WindUnit>('windUnit', 'kmh'),
       getSetting('mapsWifiOnly', true),
       storedMapsSize(),
+      driveAvailable(),
+      getSetting('driveAuto', false),
+      getSetting<string | null>('driveLastBackup', null),
+      this.loadSaved(),
     ]);
     this.windUnit.set(windUnit);
     this.wifiOnly.set(wifiOnly);
     this.mapsMb.set(Math.round(size / 1e6));
-    const [drive, driveAuto, driveLast] = await Promise.all([
-      driveAvailable(),
-      getSetting('driveAuto', false),
-      getSetting<string | null>('driveLastBackup', null),
-    ]);
     this.drive.set(drive);
     this.driveAuto.set(driveAuto);
     this.driveLast.set(driveLast);
-    await this.loadSaved();
   }
 
   private async loadSaved() {
@@ -84,6 +82,7 @@ export class SettingsScreen {
     this.lang.set(lang);
     await applyLanguage(lang, this.translate);
     await setSetting('lang', lang);
+    await syncAlertsToRunner(); // notifications in the new language
   }
 
   protected async chooseTheme(theme: Theme) {
@@ -130,14 +129,7 @@ export class SettingsScreen {
   }
 
   protected async import(file: File | undefined) {
-    if (!file) return;
-    try {
-      const counts = await restoreBackup(file);
-      this.backupMessage.set({ key: 'backup.restored', params: counts });
-    } catch (e) {
-      const key = (e as Error).message;
-      this.backupMessage.set({ key: key.startsWith('backup.') ? key : 'backup.notABackup' });
-    }
+    if (file) this.backupMessage.set(await restoreMessage(async () => file, 'backup.notABackup'));
   }
 
   // Google Drive backup (plan Task 30)
@@ -155,11 +147,7 @@ export class SettingsScreen {
   }
 
   protected async driveRestore() {
-    await this.driveTask(async () => {
-      const zip = await driveLatest(await driveSignIn());
-      if (!zip) return { key: 'drive.none' };
-      return { key: 'backup.restored', params: await restoreBackup(zip) };
-    });
+    await this.driveTask(() => restoreMessage(async () => driveLatest(await driveSignIn()), 'drive.none'));
   }
 
   private async driveTask(task: () => Promise<{ key: string; params?: object }>) {
@@ -173,6 +161,6 @@ export class SettingsScreen {
   }
 
   protected lastBackup(iso: string) {
-    return new Intl.DateTimeFormat(`${this.lang()}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }).format(new Date(iso));
+    return formatDateTime(iso, this.lang());
   }
 }
