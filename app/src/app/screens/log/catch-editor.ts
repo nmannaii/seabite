@@ -7,14 +7,9 @@ import { getPlace } from '../../data/location';
 import { openSession } from '../../data/sessions';
 import { MAX_PHOTOS, addPhoto, photoUrl } from '../../data/photos';
 import { loadStatic } from '../../data/static-data';
+import { fromTunisInput, toTunisInput } from '../../format';
 import { type Lang, currentLang } from '../../i18n';
 import type { Species } from '../../score/model';
-
-// "YYYY-MM-DDTHH:mm" in the phone's own time, for <input type="datetime-local">.
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 
 // S-31 Catch editor, with up to 4 photos, without visibility (no accounts). Routes /log/new, /log/:id.
 @Component({
@@ -81,7 +76,7 @@ export class CatchEditor implements OnInit {
   }
 
   protected setTime(value: string) {
-    if (value) this.set({ time: new Date(value).toISOString() });
+    if (value) this.set({ time: fromTunisInput(value) });
   }
 
   async save(): Promise<void> {
@@ -105,7 +100,7 @@ export class CatchEditor implements OnInit {
     return s.names[currentLang(this.translate)];
   }
   protected localTime() {
-    return toLocalInput(this.draft().time);
+    return toTunisInput(this.draft().time);
   }
   protected kg() {
     return this.draft().weightG === null ? '' : this.draft().weightG! / 1000;

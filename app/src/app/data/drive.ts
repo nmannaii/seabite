@@ -4,7 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Network } from '@capacitor/network';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { buildBackup } from './backup';
+import { buildBackup, restoreBackup } from './backup';
 import { mayDownload } from './offline-maps';
 import { getSetting, setSetting } from './settings';
 
@@ -73,9 +73,17 @@ export function backupDue(lastBackup: string | null, now: Date): boolean {
 
 // Backs up now and remembers when (Settings button and the daily run).
 export async function backUpToDrive(): Promise<void> {
-  const token = await driveSignIn();
-  await driveUpload(token, await buildBackup());
+  await syncToDrive(await driveSignIn());
   await setSetting('driveLastBackup', new Date().toISOString());
+}
+
+// Merge the Drive copy into this phone first, then upload the result. On a new phone, Android Auto
+// Backup brings back the settings (daily backup on) but not the catches: uploading straight away would
+// replace the owner's whole history with an empty backup.
+export async function syncToDrive(token: string): Promise<void> {
+  const remote = await driveLatest(token);
+  if (remote) await restoreBackup(remote, false);
+  await driveUpload(token, await buildBackup());
 }
 
 // Called at app start: once a day, on Wi-Fi, when the owner turned it on. Failures wait for tomorrow.

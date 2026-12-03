@@ -155,7 +155,8 @@
   },
   "danger": {
     "danger": "Dangereux — ne pêchez pas ici ({{hit}} prévisions sur {{total}})",
-    "caution": "Prudence — {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses"
+    "caution": "Prudence — {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses",
+    "wavesUnknown": "Pas de données de vagues ici pour le moment : vérifiez la mer vous-même avant d’aller sur les rochers ou les jetées."
   },
   "confidence": {
     "high": "élevée",

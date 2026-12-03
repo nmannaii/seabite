@@ -1,10 +1,11 @@
 // Background alerts (plan Task 31, design §5.7). Runs in @capacitor/background-runner's own JavaScript
 // context: no IndexedDB, no DOM, no Angular. scripts/build-runner.mjs bundles it to public/runners/.
 // The app copies the rules, spots, species and percentiles here with the "syncAlerts" event.
-import { type AlertRule, type RatedTime, alertsToFire, runnerSlot, tunisClock } from '../app/score/alerts.ts';
+import { type AlertRule, type RatedTime, alertableHours, alertsToFire, runnerSlot, tunisClock } from '../app/score/alerts.ts';
 import type { Place, Species } from '../app/score/model.ts';
 import { rateHours } from '../app/score/rate.ts';
 import type { PercentileCell } from '../app/score/stars.ts';
+import { fetchEnsemble } from '../app/data/ensemble.ts';
 import { fetchHours } from '../app/data/open-meteo-hours.ts';
 
 // What the plugin gives this context (README of @capacitor/background-runner).
@@ -47,15 +48,15 @@ runner.addEventListener('checkAlerts', async (resolve, reject) => {
     const slot = runnerSlot(now, runner.CapacitorKV.get('lastSlot')?.value ?? null);
     const synced = read<Synced | null>('alerts', null);
     if (!slot || !synced || synced.rules.length === 0) return resolve();
-    runner.CapacitorKV.set('lastSlot', slot);
 
     // All spots at once: the system gives a background task little time.
     const forecasts: Record<string, RatedTime[]> = {};
     await Promise.all(synced.rules.map(async ({ spotId, place, cellId }) => {
       const pct = synced.percentiles[cellId];
       if (!pct) return;
-      const rated = rateHours(await fetchHours(place.lat, place.lon), place, synced.species, pct);
-      forecasts[spotId] = rated.flatMap((h) => (h.stars === null ? [] : [{ time: h.time, stars: h.stars, dangerous: h.dangerous }]));
+      const hours = await fetchHours(place.lat, place.lon);
+      const members = await fetchEnsemble(place.lat, place.lon, hours); // null: the single forecast decides
+      forecasts[spotId] = alertableHours(hours, rateHours(hours, place, synced.species, pct), members, place.structure);
     }));
 
     const fired = read<Fired>('fired', {});
@@ -67,6 +68,7 @@ runner.addEventListener('checkAlerts', async (resolve, reject) => {
     }));
     for (const { rule, hour } of toFire) fired[rule.spotId] = { at: now.toISOString(), window: hour.time };
     runner.CapacitorKV.set('fired', JSON.stringify(fired));
+    runner.CapacitorKV.set('lastSlot', slot); // only after success: a failed check retries within the hour
     resolve();
   } catch (e) {
     reject(e); // no network: the next slot tries again

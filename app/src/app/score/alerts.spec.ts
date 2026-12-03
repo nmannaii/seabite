@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type AlertRule, alertsToFire, runnerSlot, tunisClock } from './alerts.ts';
+import { type AlertRule, alertableHours, alertsToFire, runnerSlot, tunisClock } from './alerts.ts';
+import type { Hour } from './model.ts';
+import type { RatedHour } from './rate.ts';
 
 const rule = (extra: Partial<AlertRule> = {}): AlertRule => ({ spotId: 's1', minStars: 4, lastFiredAt: null, lastWindow: null, ...extra });
 const now = new Date('2026-12-02T15:00:00Z'); // Wednesday 16:00 in Tunis
@@ -38,5 +40,28 @@ describe('runnerSlot (checks at 06, 13 and 19 h Tunis time)', () => {
 
   it('tunisClock gives the Tunis wall time', () => {
     expect(tunisClock('2026-12-03T05:00:00Z')).toBe('06:00');
+  });
+});
+
+describe('alertableHours: only hours safe in every way the app can check', () => {
+  const h = (extra: Partial<Hour> = {}): Hour => ({
+    time: '2026-12-03T05:00:00.000Z', windKmh: 10, gustKmh: 20, windFromDeg: 0, cloudPct: 0, pressureHpa: 1015, weatherCode: 0,
+    hsM: 0.5, periodS: 5, peakPeriodS: 6, sstC: 18, currentKmh: 0, seaLevelM: 0, ...extra,
+  });
+  const rated: RatedHour[] = [{ time: '2026-12-03T05:00:00.000Z', percentile: 0.9, stars: 5, dangerous: false, contributions: {} }];
+
+  it('unknown wave height counts as dangerous on rocks and piers, not on a beach', () => {
+    expect(alertableHours([h({ hsM: null })], rated, null, 'pier')[0].dangerous).toBe(true);
+    expect(alertableHours([h({ hsM: null })], rated, null, 'beach')[0].dangerous).toBe(false);
+  });
+
+  it('an hour where 10 % or more of the ensemble is dangerous is never announced (14 §5.3)', () => {
+    const members = Array.from({ length: 10 }, (_, i) => [h({ gustKmh: i === 0 ? 60 : 20 })]);
+    expect(alertableHours([h()], rated, members, 'beach')[0].dangerous).toBe(true);
+    expect(alertableHours([h()], rated, members.slice(1), 'beach')[0].dangerous).toBe(false);
+  });
+
+  it('drops hours without stars', () => {
+    expect(alertableHours([h()], [{ ...rated[0], stars: null, percentile: null }], null, 'beach')).toEqual([]);
   });
 });

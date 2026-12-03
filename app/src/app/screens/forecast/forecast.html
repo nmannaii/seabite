@@ -17,6 +17,12 @@
     <p class="sb-body-medium muted">{{ 'today.unavailable' | translate }}</p>
   }
   @case ('ready') {
+    @if (conditions()?.offline) {
+      <p class="offline sb-label-large">
+        <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+        {{ 'today.offline' | translate: { time: stamp(conditions()!.fetchedAt) } }}
+      </p>
+    }
     <div class="strip" role="tablist">
       @for (d of days(); track d.key; let i = $index) {
         <button class="day" role="tab" [class.selected]="i === selected()" [attr.aria-selected]="i === selected()" (click)="selected.set(i)">

@@ -58,4 +58,12 @@ describe('backup file', () => {
     expect(await alertFor('a')).toEqual({ spotId: 'a', minStars: 4 });
     expect(await alertFor('b')).toEqual({ spotId: 'b', minStars: 5 });
   });
+
+  it('never writes a file outside photos/ (a crafted backup)', async () => {
+    const zip = new JSZip();
+    zip.file('data.json', JSON.stringify({ version: 1, catches: [], sessions: [], settings: {} }));
+    zip.file('photos/../evil.txt', btoa('x'), { base64: true });
+    await restoreBackup(await zip.generateAsync({ type: 'blob' }));
+    await expect(Filesystem.stat({ path: 'evil.txt', directory: Directory.Data })).rejects.toBeTruthy();
+  });
 });

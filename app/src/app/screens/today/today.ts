@@ -7,7 +7,7 @@ import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
 import { type Session, openSession, personalCoefficients } from '../../data/sessions';
-import { type WindUnit, formatAge, formatTime, formatWind } from '../../format';
+import { type WindUnit, formatAge, formatStamp, formatTime, formatWind } from '../../format';
 import { type Lang, currentLang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
@@ -118,6 +118,9 @@ export class TodayScreen {
   }
   protected time(iso: string) {
     return formatTime(iso, this.lang);
+  }
+  protected stamp(iso: string) {
+    return formatStamp(iso, new Date(), this.lang);
   }
   protected age(iso: string) {
     return formatAge(iso, new Date(), this.lang);

@@ -1,5 +1,8 @@
 // Condition alerts for saved spots (plan Task 31, design §5.7): which saved spots should notify now.
 // Pure functions: used by the background runner, which has no IndexedDB, no DOM and no Angular.
+import type { Hour, Structure } from './model.ts';
+import type { RatedHour } from './rate.ts';
+import { dangerFromMembers, dangerLevel } from './safety.ts';
 
 // lastFiredAt / lastWindow: when the spot last notified, and for which hour (kept by the runner).
 export type AlertRule = { spotId: string; minStars: number; lastFiredAt: string | null; lastWindow: string | null };
@@ -36,4 +39,16 @@ export function runnerSlot(now: Date, lastSlot: string | null): string | null {
   if (!CHECK_HOURS.includes(hour)) return null;
   const slot = `${tunisDay(now)}T${String(hour).padStart(2, '0')}`;
   return slot === lastSlot ? null : slot;
+}
+
+// The hours a notification may announce: rated, and safe in every way the app checks — the single
+// forecast, the ensemble (14 §5.3: any caution counts), and on rocks and piers a known wave height
+// (no wave data there means the wave limit could not be checked). `members` aligned with `hours`.
+export function alertableHours(hours: Hour[], rated: RatedHour[], members: Hour[][] | null, structure: Structure): RatedTime[] {
+  return rated.flatMap((r, i) => {
+    if (r.stars === null) return [];
+    const ensembleRisk = members !== null && dangerLevel(dangerFromMembers(members.map((m) => m[i]), structure)) !== 'none';
+    const wavesUnknown = hours[i].hsM === null && (structure === 'rocks' || structure === 'pier');
+    return [{ time: r.time, stars: r.stars, dangerous: r.dangerous || ensembleRisk || wavesUnknown }];
+  });
 }

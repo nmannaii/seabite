@@ -10,6 +10,13 @@
     <p class="sb-title-small">{{ 'danger.caution' | translate: { hit: rating().danger.hit, total: rating().danger.total } }}</p>
   </section>
 }
+@if (rating().wavesUnknown) {
+  <!-- Task 9 ruling: without wave data the wave limit cannot be checked; say so next to the danger state. -->
+  <section class="banner caution" role="status">
+    <span class="material-symbols-rounded" aria-hidden="true">error</span>
+    <p class="sb-title-small">{{ 'danger.wavesUnknown' | translate }}</p>
+  </section>
+}
 
 <!-- S-10 item 4: fishing now. Never shown when it is dangerous. -->
 @if (rating().danger.level !== 'danger') {

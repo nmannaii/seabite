@@ -66,3 +66,15 @@ h1 {
     color: var(--sb-on-error-container);
   }
 }
+
+// Same badge as Today: these numbers come from the offline copy.
+.offline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--sb-radius-s);
+  background: var(--sb-secondary-container);
+  color: var(--sb-on-secondary-container);
+}

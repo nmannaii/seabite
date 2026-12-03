@@ -16,6 +16,8 @@ export async function fetchConditions(lat: number, lon: number): Promise<Conditi
     return { hours: fresh.hours, fetchedAt: fresh.fetchedAt, offline: false };
   } catch {
     const cached = await db.forecasts.get(key);
-    return cached ? { hours: cached.hours, fetchedAt: cached.fetchedAt, offline: true } : null;
+    // A copy whose last hour has passed has nothing about now: unavailable, never old numbers.
+    const current = cached && Date.parse(cached.hours[cached.hours.length - 1].time) >= Date.now();
+    return current ? { hours: cached.hours, fetchedAt: cached.fetchedAt, offline: true } : null;
   }
 }

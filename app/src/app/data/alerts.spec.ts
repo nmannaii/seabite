@@ -29,4 +29,12 @@ describe('alert rules', () => {
     expect(payload.species.length).toBeGreaterThan(0);
     expect(Object.keys(payload.percentiles)).toEqual(['36.85_11.15']);
   });
+
+  it('a saved spot that became a protected area is never sent to the runner', async () => {
+    await seedStatic([spot('a', 36.86, 11.1, { restricted: true })]);
+    await saveAlert({ spotId: 'a', minStars: 4 });
+    const dispatch = vi.mocked(BackgroundRunner.dispatchEvent);
+    const { details } = dispatch.mock.calls.at(-1)![0] as unknown as { details: { payload: string } };
+    expect(JSON.parse(details.payload).rules).toEqual([]);
+  });
 });

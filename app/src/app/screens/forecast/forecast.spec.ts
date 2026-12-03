@@ -76,4 +76,24 @@ describe('Forecast', () => {
     const b = (await render(false, 'cuttlefish')).fixture.componentInstance;
     expect(a.allStars()).not.toEqual(b.allStars());
   });
+
+  it('says the numbers are from the offline copy, with their date (Review Focus 1)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T10:00:00Z'));
+    await render(); // fills the cache
+    await db.forecasts.toCollection().modify({ fetchedAt: '2026-12-01T13:20:00Z' });
+    vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch'); });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [ForecastScreen], providers: [provideI18n()] });
+    await applyLanguage('en', TestBed.inject(TranslateService));
+    const fixture = TestBed.createComponent(ForecastScreen);
+    fixture.componentRef.setInput('lat', '36.85');
+    fixture.componentRef.setInput('lon', '11.1');
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.offline')?.textContent).toContain('Offline · data from');
+    expect(el.querySelector('.offline')?.textContent).toContain('1'); // 1 Dec, not only a time
+    vi.useRealTimers();
+  });
 });

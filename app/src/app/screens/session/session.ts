@@ -7,7 +7,7 @@ import { getPlace } from '../../data/location';
 import { type Session, addPastSession, openSession, startSession, stopSession } from '../../data/sessions';
 import { fetchConditions } from '../../data/open-meteo';
 import { loadStatic } from '../../data/static-data';
-import { formatTime } from '../../format';
+import { formatTime, fromTunisInput } from '../../format';
 import { averageCovariates } from '../../score/learn';
 import { covariatesForHours, type Covariates, type Species } from '../../score/model';
 import { placeFor } from '../../shared/rate-now';
@@ -69,7 +69,7 @@ export class SessionScreen {
     await this.router.navigate(['/log']);
   }
 
-  // Times come from <input type="datetime-local"> (the phone's own time).
+  // Times come from <input type="datetime-local">, in Tunis time (Review Focus 3).
   async addPast(start: string, end: string, catchCount: number): Promise<void> {
     const where = await this.where();
     if (!start || !end) {
@@ -82,7 +82,7 @@ export class SessionScreen {
     }
     try {
       await addPastSession({
-        start: new Date(start).toISOString(), end: new Date(end).toISOString(), lat: where.lat, lon: where.lon,
+        start: fromTunisInput(start), end: fromTunisInput(end), lat: where.lat, lon: where.lon,
         spotId: where.spotId, group: null, catchCount,
       });
       this.error.set(null);

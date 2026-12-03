@@ -51,3 +51,35 @@ describe('daily Drive backup', () => {
     expect(backupDue('2026-12-01T11:00:00Z', now)).toBe(true);
   });
 });
+
+describe('Drive backup on a new phone (Android Auto Backup restores settings, not catches)', () => {
+  it('merges the Drive copy before uploading, so an empty phone never overwrites the history', async () => {
+    const { buildBackup } = await import('./backup');
+    const { db } = await import('./db');
+    const { newCatch, saveCatch, getCatch } = await import('./catches');
+    const { getSetting, setSetting } = await import('./settings');
+    const { syncToDrive } = await import('./drive');
+    await db.catches.clear();
+    const old = { ...newCatch(), speciesId: 'bass' };
+    await saveCatch(old);
+    await setSetting('windUnit', 'kn');
+    const remote = await (await buildBackup()).arrayBuffer();
+    await db.catches.clear(); // the new phone
+    await setSetting('windUnit', 'kmh');
+
+    let uploaded: Blob | null = null;
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      if (url.includes('/drive/v3/files?')) return Response.json({ files: [{ id: 'abc' }] });
+      if (url.includes('alt=media')) return new Response(remote);
+      uploaded = init.body as Blob;
+      return Response.json({ id: 'abc' });
+    });
+    await syncToDrive('tok');
+
+    expect(await getCatch(old.id)).toBeTruthy();
+    expect(await getSetting('windUnit', 'kmh')).toBe('kmh'); // this phone's settings stay
+    const JSZip = (await import('jszip')).default;
+    const data = JSON.parse(await (await JSZip.loadAsync(uploaded!)).file('data.json')!.async('string'));
+    expect(data.catches.map((c: { id: string }) => c.id)).toEqual([old.id]);
+  });
+});

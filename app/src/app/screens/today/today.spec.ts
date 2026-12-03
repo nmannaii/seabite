@@ -79,15 +79,18 @@ describe('Today', () => {
   });
 
   it('shows cached data offline (Review Focus 1)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T15:00:00Z')); // inside the fixture; same Tunis day as the cache
     const hours = (await import('../../data/open-meteo')).fetchConditions;
     vi.stubGlobal('fetch', async (url: string) =>
       new Response(JSON.stringify(url.includes('marine-api') ? marine : forecast), { status: 200 }));
     await hours(36.85, 11.1);
-    await db.forecasts.toCollection().modify({ fetchedAt: '2026-12-01T13:20:00Z' });
+    await db.forecasts.toCollection().modify({ fetchedAt: '2026-12-02T13:20:00Z' });
     networkDown();
     const el = await renderToday();
     expect(el.textContent).toContain('Offline · data from 14:20');
     expect(el.querySelector('.metric .v')).not.toBeNull();
+    vi.useRealTimers();
   });
 
   it('never shows numbers without data', async () => {

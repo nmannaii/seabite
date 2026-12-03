@@ -155,7 +155,8 @@
   },
   "danger": {
     "danger": "Dangerous — don't fish here ({{hit}} of {{total}} forecasts)",
-    "caution": "Caution — {{hit}} of {{total}} forecasts show dangerous conditions"
+    "caution": "Caution — {{hit}} of {{total}} forecasts show dangerous conditions",
+    "wavesUnknown": "No wave data here right now: check the sea yourself before going on rocks or jetties."
   },
   "confidence": {
     "high": "high",

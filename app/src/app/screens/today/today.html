@@ -49,7 +49,7 @@
       @if (c.offline) {
         <p class="offline sb-label-large">
           <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
-          {{ 'today.offline' | translate: { time: time(c.fetchedAt) } }}
+          {{ 'today.offline' | translate: { time: stamp(c.fetchedAt) } }}
         </p>
       }
 

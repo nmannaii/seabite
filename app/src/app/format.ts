@@ -38,3 +38,21 @@ const TUNIS_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }
 export function tunisDate(iso: string | Date): string {
   return TUNIS_DATE.format(new Date(iso));
 }
+
+// Age stamp of cached data: the time if it is from today (Tunis day), else the date and time,
+// so a 3-day-old forecast never reads like this morning's.
+export function formatStamp(iso: string, now: Date, lang: Lang): string {
+  return tunisDate(iso) === tunisDate(now) ? formatTime(iso, lang) : formatDateTime(iso, lang);
+}
+
+// <input type="datetime-local"> in Tunis time, whatever zone the phone is set to (Review Focus 3).
+// "sv-SE" formats as "2026-07-01 06:00". Tunisia is UTC+1 all year (no summer time since 2009).
+export function toTunisInput(iso: string): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: TUNIS, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(iso)).replace(' ', 'T');
+}
+
+export function fromTunisInput(value: string): string {
+  return new Date(`${value}:00+01:00`).toISOString();
+}

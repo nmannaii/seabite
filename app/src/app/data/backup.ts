@@ -34,7 +34,8 @@ export async function buildBackup(): Promise<Blob> {
 }
 
 // Merges by id: a row is replaced only by a newer copy (updatedAt); nothing is ever deleted.
-export async function restoreBackup(file: Blob): Promise<{ added: number; updated: number; kept: number }> {
+// `withSettings` false: rows and photos only (the daily Drive merge must not undo this phone's settings).
+export async function restoreBackup(file: Blob, withSettings = true): Promise<{ added: number; updated: number; kept: number }> {
   const zip = await JSZip.loadAsync(file).catch(() => {
     throw new Error('backup.notABackup'); // not a zip at all
   });
@@ -63,9 +64,10 @@ export async function restoreBackup(file: Blob): Promise<{ added: number; update
     if (!(await db.alerts.get(saved.spotId))) await db.alerts.put(saved);
   }
 
-  for (const [key, value] of Object.entries(data.settings ?? {})) await setSetting(key, value);
-  // Photos: written back only when missing (a photo file never changes once taken).
-  for (const path of Object.keys(zip.files).filter((p) => p.startsWith('photos/') && !zip.files[p].dir)) {
+  if (withSettings) for (const [key, value] of Object.entries(data.settings ?? {})) await setSetting(key, value);
+  // Photos: written back only when missing, and never outside photos/ (a crafted file could say "..").
+  // (a photo file never changes once taken).
+  for (const path of Object.keys(zip.files).filter((p) => p.startsWith('photos/') && !p.split('/').includes('..') && !zip.files[p].dir)) {
     const exists = await Filesystem.stat({ path, directory: Directory.Data }).then(() => true, () => false);
     if (!exists) {
       await Filesystem.writeFile({ path, directory: Directory.Data, data: await zip.files[path].async('base64'), recursive: true });

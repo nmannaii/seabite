@@ -46,7 +46,7 @@ export async function syncAlertsToRunner(): Promise<void> {
   ]);
   const synced = rules.flatMap((r) => {
     const spot = spots?.find((s) => s.id === r.spotId);
-    if (!spot) return [];
+    if (!spot || spot.restricted) return []; // a spot now in a protected area is never rated
     // gabes only changes the "why" priors, which a notification does not show
     const place = { lat: spot.lat, lon: spot.lon, structure: spot.structure, shoreNormalDeg: spot.shoreNormalDeg, gabes: false };
     return [{ ...r, place, cellId: spot.cellId, name: spot.names[lang] }];

@@ -46,6 +46,8 @@ describe('open-meteo', () => {
   });
 
   it('serves the cached copy when offline (Review Focus 1)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-03T10:00:00Z')); // inside the fixture's 7 days
     serveFixtures();
     const first = (await fetchConditions(36.85, 11.1))!;
     networkDown();
@@ -53,6 +55,18 @@ describe('open-meteo', () => {
     expect(r.offline).toBe(true);
     expect(r.fetchedAt).toBe(first.fetchedAt);
     expect(r.hours.length).toBe(168);
+    vi.useRealTimers();
+  });
+
+  it('a cached copy whose forecast has fully passed counts as unavailable, never old numbers', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T10:00:00Z'));
+    serveFixtures();
+    await fetchConditions(36.85, 11.1);
+    vi.setSystemTime(new Date('2026-12-10T10:00:00Z')); // after the last fixture hour (12-08 23:00)
+    networkDown();
+    expect(await fetchConditions(36.85, 11.1)).toBeNull();
+    vi.useRealTimers();
   });
 
   it('returns null offline with nothing cached', async () => {

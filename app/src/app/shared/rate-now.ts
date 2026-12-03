@@ -29,6 +29,7 @@ export type NowRating = {
   danger: { level: 'none' | 'caution' | 'danger'; hit: number; total: number };
   stars: { count: number; labelKey: string; confidence: 'high' | 'medium' | 'low'; why: string[] } | null;
   windows: { start: string; end: string; stars: number }[];
+  wavesUnknown: boolean; // no wave height now: the wave limit could not be checked
 };
 
 
@@ -54,12 +55,13 @@ export function rateNow(
   const danger = dangerFromMembers(members ? members.map((m) => m[now]) : [hours[now]], place.structure);
   const level = dangerLevel(danger);
 
+  const wavesUnknown = hours[now].hsM === null;
   const pct = cell && percentiles?.cells[cell.id];
-  if (!species?.length || !pct) return { danger: { level, ...danger }, stars: null, windows: [] };
+  if (!species?.length || !pct) return { danger: { level, ...danger }, stars: null, windows: [], wavesUnknown };
 
   const rated = rateHours(hours, place, species, pct, personal);
   const r = rated[now];
-  if (r.stars === null) return { danger: { level, ...danger }, stars: null, windows: [] };
+  if (r.stars === null) return { danger: { level, ...danger }, stars: null, windows: [], wavesUnknown };
 
   // Confidence from the spread of the members' percentiles; forced low when sea data is missing (Review Focus 2).
   const memberPercentiles = (members ?? [])
@@ -78,6 +80,7 @@ export function rateNow(
     danger: { level, ...danger },
     stars: { count: r.stars, labelKey: `stars.${r.stars}`, confidence, why: explain(r.contributions) },
     windows,
+    wavesUnknown,
   };
 }
 

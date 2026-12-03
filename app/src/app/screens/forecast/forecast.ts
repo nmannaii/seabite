@@ -5,7 +5,7 @@ import { type Conditions, fetchConditions } from '../../data/open-meteo';
 import { getPlace } from '../../data/location';
 import { type Cell, type PercentilesFile, loadStatic, nearestCell } from '../../data/static-data';
 import { getSetting } from '../../data/settings';
-import { type WindUnit, formatTime, formatWind, tunisDate } from '../../format';
+import { type WindUnit, formatStamp, formatTime, formatWind, tunisDate } from '../../format';
 import { type Lang, currentLang } from '../../i18n';
 import type { Place, Species } from '../../score/model';
 import { placeFor } from '../../shared/rate-now';
@@ -107,6 +107,9 @@ export class ForecastScreen implements OnInit {
     this.speciesId.set(id);
   }
 
+  protected stamp(iso: string) {
+    return formatStamp(iso, new Date(), this.lang);
+  }
   private get lang(): Lang {
     return currentLang(this.translate);
   }
