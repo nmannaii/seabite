@@ -15,6 +15,7 @@ const SOURCES = [
   { name: 'GEBCO', use: 'depth', licence: 'Public domain', url: 'https://www.gebco.net' },
   { name: 'AquaMaps / FishBase', use: 'species', licence: 'CC BY-NC 4.0', url: 'https://www.aquamaps.org' },
   { name: 'OBIS', use: 'species', licence: 'CC BY 4.0', url: 'https://obis.org' },
+  { name: 'MAPAMED, SPA/RAC and MedPAN (via EMODnet)', use: 'protected', licence: 'CC BY-NC-SA 4.0', url: 'https://www.mapamed.org' },
   { name: 'Natural Earth', use: 'coast', licence: 'Public domain', url: 'https://www.naturalearthdata.com' },
 ];
 

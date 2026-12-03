@@ -371,6 +371,7 @@
       "map": "Carte et coins de pêche",
       "depth": "Profondeur de l'eau",
       "species": "Températures des espèces et zones de vie",
+      "protected": "Aires marines protégées (les coins à l’intérieur sont signalés interdits)",
       "coast": "Trait de côte"
     }
   }

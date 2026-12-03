@@ -371,6 +371,7 @@
       "map": "Map and fishing spots",
       "depth": "Water depth",
       "species": "Species temperature ranges and where they live",
+      "protected": "Marine protected areas (spots inside are marked restricted)",
       "coast": "Coastline"
     }
   }
