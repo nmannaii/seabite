@@ -4,15 +4,15 @@ scientific: Sepia officinalis
 names:
   en: Common cuttlefish
   fr: Seiche commune
-  ar: حبار # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: حبار # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: cephalopod
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 7.5, prefMin: 11, prefMax: 21.18, max: 28.3 }
 season: [0.362, 0.551, 0.878, 1, 0.617, 0.238, 0.097, 0.066, 0.084, 0.143, 0.222, 0.284] # OBIS 516 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 10
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-3 (seiche), dorsal mantle length"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.sealifebase.se/summary/Sepia-officinalis.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=W-Msc-141444
   - https://api.obis.org/v3/occurrence?scientificname=Sepia%20officinalis

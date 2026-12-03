@@ -4,15 +4,15 @@ scientific: Sarpa salpa
 names:
   en: Salema
   fr: Saupe
-  ar: شلبة # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: شلبة # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: sparid
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 14.86, prefMin: 17.53, prefMax: 23.46, max: 27.83 }
 season: [0.147, 0.153, 0.146, 0.127, 0.133, 0.215, 0.475, 0.915, 1, 0.596, 0.283, 0.169] # OBIS 1562 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 20
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-2 (saupe, listed as Boops salpa), measured from the tip of the snout to the base of the tail"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.fishbase.se/summary/Sarpa-salpa.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-22952
   - https://api.obis.org/v3/occurrence?scientificname=Sarpa%20salpa

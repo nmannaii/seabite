@@ -4,15 +4,15 @@ scientific: Sparus aurata
 names:
   en: Gilthead seabream
   fr: Dorade royale
-  ar: دنيس # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: دنيس # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: sparid
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 10.13, prefMin: 12.72, prefMax: 21.44, max: 25.34 }
 season: [1, 0.73, 0.453, 0.336, 0.319, 0.318, 0.269, 0.203, 0.185, 0.254, 0.484, 0.863] # OBIS 194 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 20
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-2 (daurade), measured from the tip of the snout to the base of the tail"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.fishbase.se/summary/Sparus-aurata.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-6123
   - https://api.obis.org/v3/occurrence?scientificname=Sparus%20aurata

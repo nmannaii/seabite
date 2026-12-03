@@ -4,15 +4,15 @@ scientific: Pomatomus saltatrix
 names:
   en: Bluefish
   fr: Tassergal
-  ar: السمك الأزرق # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: السمك الأزرق # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: predator
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 3.91, prefMin: 14.04, prefMax: 27.44, max: 31.64 }
 season: [0.504, 0.46, 0.646, 1, 0.948, 0.445, 0.161, 0.095, 0.131, 0.305, 0.598, 0.658] # OBIS 77 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 22
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-2 (serre), measured from the tip of the snout to the base of the tail"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.fishbase.se/summary/Pomatomus-saltatrix.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-22935
   - https://api.obis.org/v3/occurrence?scientificname=Pomatomus%20saltatrix

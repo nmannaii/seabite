@@ -4,15 +4,16 @@ scientific: Loligo vulgaris
 names:
   en: European squid
   fr: Calmar commun
-  ar: كلمار # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: كلمار # FAO ASFIS 2026.1 gives ذو الأذرع العشر أوروبي (literal); كلمار is the usual name. TODO(owner): confirm
 group: cephalopod
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 8.5, prefMin: 13, prefMax: 27.21, max: 31.41 }
 season: [0.529, 0.626, 0.83, 1, 0.802, 0.402, 0.173, 0.104, 0.113, 0.191, 0.334, 0.462] # OBIS 333 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
+# No legal size: squid is not listed in art. 9 of the 1995 arrêté
+minSizeCm: null
 sizeRef: null
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.sealifebase.se/summary/Loligo-vulgaris.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=W-Msc-140271
   - https://api.obis.org/v3/occurrence?scientificname=Loligo%20vulgaris

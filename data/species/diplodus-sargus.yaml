@@ -4,15 +4,15 @@ scientific: Diplodus sargus
 names:
   en: White seabream
   fr: Sar commun
-  ar: سرغوس # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: سرغوس # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: sparid
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 13.76, prefMin: 16.84, prefMax: 22.59, max: 27.21 }
 season: [0.756, 0.806, 0.693, 0.534, 0.474, 0.558, 0.783, 1, 0.972, 0.774, 0.642, 0.652] # OBIS 593 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 11
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-1 (general limit for fish not listed), measured from the tip of the snout to the base of the tail"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.fishbase.se/summary/Diplodus-sargus.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-58308
   - https://api.obis.org/v3/occurrence?scientificname=Diplodus%20sargus

@@ -4,15 +4,15 @@ scientific: Lithognathus mormyrus
 names:
   en: Sand steenbras
   fr: Marbré
-  ar: مرمور # TODO(owner): check the Arabic name (Modern Standard Arabic, not Derja)
+  ar: مرمور # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
 group: sparid
-# TODO(owner): AquaMaps temperature envelope (°C), min / pref min (10th) / pref max (90th) / max.
-# aquamaps.org only shows it in the interactive species page (not reachable by script, 2026-12-02).
-temp: null
+# AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
+temp: { min: 12.69, prefMin: 17.81, prefMax: 25.23, max: 29.43 }
 season: [0.532, 0.281, 0.223, 0.347, 0.715, 1, 0.707, 0.364, 0.263, 0.356, 0.635, 0.792] # OBIS 387 records, 2026-12-02
-minSizeCm: null # TODO(owner): legal size from the 1995 decree text, with the article in sizeRef
-sizeRef: null
+minSizeCm: 15
+sizeRef: "Arrêté du ministre de l'agriculture du 28 septembre 1995 (JORT n° 80, 6 octobre 1995), art. 9-2 (marbré), measured from the tip of the snout to the base of the tail"
 sources:
+  - https://faolex.fao.org/docs/pdf/tun44397.pdf # legal sizes, art. 9
   - https://www.fishbase.se/summary/Lithognathus-mormyrus.html
   - https://www.aquamaps.org/premap2.php?cache=1&SpecID=Fis-23177
   - https://api.obis.org/v3/occurrence?scientificname=Lithognathus%20mormyrus
