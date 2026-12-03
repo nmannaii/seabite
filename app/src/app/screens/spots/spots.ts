@@ -89,10 +89,13 @@ export class SpotsScreen {
   private async showMap() {
     // No WebGL (tests, very old phones): the list of spots stays usable without the map.
     if (typeof WebGLRenderingContext === 'undefined') return;
-    const [{ Map, addProtocol, getRTLTextPluginStatus, setRTLTextPlugin }, { FileSource, PMTiles, Protocol }] = await Promise.all([
+    const [{ Map, addProtocol, getRTLTextPluginStatus, setRTLTextPlugin, setWorkerUrl }, { FileSource, PMTiles, Protocol }] = await Promise.all([
       import('maplibre-gl'),
       import('pmtiles'),
     ]);
+    // MapLibre 6 loads its worker from a file next to its own script, which the bundler does not keep;
+    // angular.json copies it to map/ (absolute URL: the PWA lives under /seabite/app/).
+    setWorkerUrl(`${document.baseURI}map/maplibre-gl-worker.mjs`);
     const protocol = new Protocol();
     addProtocol('pmtiles', protocol.tile);
     // Downloaded tiles (Settings → offline maps) first, else the online files.

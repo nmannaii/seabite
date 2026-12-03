@@ -32,6 +32,11 @@
                 "glob": "mapbox-gl-rtl-text.js",
                 "input": "node_modules/@mapbox/mapbox-gl-rtl-text/dist",
                 "output": "map"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "map"
               }
             ],
             "styles": [
