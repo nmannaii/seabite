@@ -11,7 +11,14 @@ BBOX=7.0,30.0,12.0,37.6  # same box as the forecast cells (Task 15)
 # 1. Base map: a cut of the latest Protomaps daily build (OpenStreetMap, ODbL). Zoom 13 is enough
 #    to find a jetty; 14+ would triple the size.
 BUILD=$(curl -sf https://build-metadata.protomaps.dev/builds.json | jq -r '.[-1].key')
-pmtiles extract "https://build.protomaps.com/$BUILD" "$OUT/tunisia-base.pmtiles" --bbox=$BBOX --maxzoom=13
+# One failed HTTP range request makes pmtiles extract crash, so try up to 3 times.
+for try in 1 2 3; do
+  rm -f "$OUT/tunisia-base.pmtiles"
+  pmtiles extract "https://build.protomaps.com/$BUILD" "$OUT/tunisia-base.pmtiles" --bbox=$BBOX --maxzoom=13 \
+    --download-threads=2 && break
+  [ "$try" -lt 3 ] || { echo "pmtiles extract failed 3 times"; exit 1; }
+  echo "pmtiles extract failed (try $try), retrying in 60 s"; sleep 60
+done
 
 # 2. Depth: EMODnet mean depth (metres, positive down) → 10/20/50/100/200 m contour lines.
 #    EMODnet covers the whole box (the Mediterranean); GEBCO is not needed here.
