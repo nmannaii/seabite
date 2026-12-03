@@ -35,7 +35,7 @@ for lat in 30 31 32 33 34 35 36 37; do
 done
 gdalbuildvrt "$OUT/depth.vrt" "$OUT"/depth-*.tif
 rm -f "$OUT/contours.geojson"
-gdal_contour -fl -10 -20 -50 -100 -200 -a depth "$OUT/depth.vrt" "$OUT/contours.geojson"
+gdal_contour -fl -200 -100 -50 -20 -10 -a depth "$OUT/depth.vrt" "$OUT/contours.geojson"
 tippecanoe -f -o "$OUT/tunisia-depth.pmtiles" -l contours -Z5 -z12 --simplification=4 \
   --attribution="EMODnet Bathymetry" "$OUT/contours.geojson"
 
