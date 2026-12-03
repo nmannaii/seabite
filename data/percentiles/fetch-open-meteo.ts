@@ -51,12 +51,30 @@ export function toHours(weather: Hourly, waves: Hourly, sea: Map<string, SeaValu
 const CACHE = new URL('../.cache/', import.meta.url);
 let spent = 0;
 
-// Fetches once and keeps the answer in .cache/open-meteo/; throws "budget" when today's budget is used.
+// Open-Meteo is sometimes busy (connect timeout, 429, 5xx): wait and try again, 4 tries in about 2 minutes.
+// Returns null when it is still unreachable, so the run can stop and keep what it has.
+async function fetchWithRetry(url: string): Promise<Response | null> {
+  for (const waitS of [0, 10, 30, 90]) {
+    await new Promise((resolve) => setTimeout(resolve, waitS * 1000));
+    try {
+      const response = await fetch(url);
+      if (response.status !== 429 && response.status < 500) return response;
+      console.warn(`${response.status} from Open-Meteo, retrying`);
+    } catch (e) {
+      console.warn(`${(e as Error).message} from Open-Meteo, retrying`);
+    }
+  }
+  return null;
+}
+
+// Fetches once and keeps the answer in .cache/open-meteo/. Throws "budget" when today's budget is used,
+// or when Open-Meteo stays unreachable: either way the next scheduled run carries on from the cache.
 async function cached(file: string, url: string, weight: number): Promise<Hourly> {
   const path = new URL(`open-meteo/${file}`, CACHE);
   if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8'));
   if (spent + weight > DAILY_BUDGET) throw new Error('budget');
-  const response = await fetch(url);
+  const response = await fetchWithRetry(url);
+  if (!response) throw new Error('budget');
   if (!response.ok) throw new Error(`${response.status} ${url}`);
   spent += weight;
   const text = await response.text();
@@ -98,6 +116,6 @@ if (import.meta.main) {
     }
   } catch (e) {
     if ((e as Error).message !== 'budget') throw e;
-    console.log(`Daily budget reached (${Math.round(spent)} weighted calls); the next run continues.`);
+    console.log(`Stopped: daily budget reached or Open-Meteo unreachable (${Math.round(spent)} weighted calls); the next run continues.`);
   }
 }
