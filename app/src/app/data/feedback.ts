@@ -2,8 +2,8 @@
 import type { Lang } from '../i18n';
 import type { Spot } from './static-data';
 
-// TODO(owner): replace <owner> with the GitHub account, and set the contact address.
-export const REPO_URL = 'https://github.com/<owner>/seabite';
+// TODO(owner): set the contact address.
+export const REPO_URL = 'https://github.com/nmannaii/seabite';
 const CONTACT = 'corrections@<owner-domain>';
 
 const query = (params: Record<string, string>) =>

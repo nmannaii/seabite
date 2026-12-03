@@ -2,7 +2,7 @@
 # Offline map tiles for Tunisia (plan Task 19). Needs: pmtiles (go-pmtiles), gdal-bin, tippecanoe, jq.
 #   data/tiles/build_tiles.sh  → data/.cache/tiles/tunisia-base.pmtiles, tunisia-depth.pmtiles, site/tiles.json
 set -euo pipefail
-: "${RELEASE_URL:?set RELEASE_URL to https://github.com/<owner>/seabite/releases/download/data-latest}"
+: "${RELEASE_URL:?set RELEASE_URL to https://github.com/nmannaii/seabite/releases/download/data-latest}"
 cd "$(dirname "$0")/.."
 OUT=.cache/tiles
 mkdir -p "$OUT" ../site

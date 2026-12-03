@@ -5,8 +5,7 @@ import { db } from './db';
 import type { Structure } from '../score/model';
 import type { PercentileCell } from '../score/stars';
 
-// TODO(owner): replace <owner> with the GitHub account that hosts the seabite repository.
-export const DATA_BASE_URL = 'https://<owner>.github.io/seabite/';
+export const DATA_BASE_URL = 'https://nmannaii.github.io/seabite/';
 
 export type StaticName = 'species' | 'percentiles' | 'spots' | 'cells';
 export type TilesName = 'base_tiles' | 'depth_tiles';

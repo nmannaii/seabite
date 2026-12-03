@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: node build-manifest.ts
         working-directory: data
-      # The PWA, served from https://<owner>.github.io/<repo>/app/
+      # The PWA, served from https://nmannaii.github.io/seabite/app/
       - run: npx ng build --base-href /${{ github.event.repository.name }}/app/
         working-directory: app
       - run: |
