@@ -2,7 +2,9 @@
 # Offline map tiles for Tunisia (plan Task 19). Needs: pmtiles (go-pmtiles), gdal-bin, tippecanoe, jq.
 #   data/tiles/build_tiles.sh  → data/.cache/tiles/tunisia-base.pmtiles, tunisia-depth.pmtiles, site/tiles.json
 set -euo pipefail
-: "${RELEASE_URL:?set RELEASE_URL to https://github.com/nmannaii/seabite/releases/download/data-latest}"
+: "${TILES_URL:?set TILES_URL to https://nmannaii.github.io/seabite}"
+# The files are kept on the data-latest release and served from GitHub Pages: release downloads send no
+# CORS header, so the browser and the app's WebView cannot read them; Pages sends one.
 cd "$(dirname "$0")/.."
 OUT=.cache/tiles
 mkdir -p "$OUT" ../site
@@ -46,7 +48,7 @@ done
 # 4. Manifest entries for the app (build-manifest.ts copies them into manifest.json)
 entry() {
   local sha; sha=$(sha256sum "$OUT/$1" | cut -d' ' -f1)
-  jq -n --arg sha "$sha" --arg url "$RELEASE_URL/$1" '{version: $sha[0:12], sha256: $sha, url: $url}'
+  jq -n --arg sha "$sha" --arg url "$TILES_URL/$1" '{version: $sha[0:12], sha256: $sha, url: $url}'
 }
 jq -n --argjson base "$(entry tunisia-base.pmtiles)" --argjson depth "$(entry tunisia-depth.pmtiles)" \
   '{base_tiles: $base, depth_tiles: $depth}' > ../site/tiles.json

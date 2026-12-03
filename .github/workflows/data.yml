@@ -39,8 +39,11 @@ jobs:
         working-directory: data
       - run: node build-species.ts
         working-directory: data
-      # cells, percentiles and spots are built by their own workflows and kept on the data-latest release
-      - run: gh release download data-latest --dir site --pattern '*.json' --clobber || echo "no generated files yet"
+      # cells, percentiles, spots and map tiles are built by their own workflows and kept on the data-latest
+      # release; Pages serves them (release downloads have no CORS header, so the app could not read them)
+      - run: |
+          gh release download data-latest --dir site --pattern '*.json' --clobber || echo "no generated files yet"
+          gh release download data-latest --dir site --pattern '*.pmtiles' --clobber || echo "no map tiles yet"
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
