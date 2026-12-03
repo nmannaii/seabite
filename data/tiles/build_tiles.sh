@@ -22,7 +22,8 @@ for try in 1 2 3; do
   echo "pmtiles extract failed (try $try), retrying in 60 s"; sleep 60
 done
 
-# 2. Depth: EMODnet mean depth (metres, positive down) → 10/20/50/100/200 m contour lines.
+# 2. Depth: EMODnet mean elevation (metres, positive up, so the sea is negative) → 10/20/50/100/200 m
+#    depth contour lines (checked 2026-12-03: Gulf of Tunis -52 m, Le Kef +616 m).
 #    EMODnet covers the whole box (the Mediterranean); GEBCO is not needed here.
 #    The WCS answers HTTP 500 to the whole box at once, so it is fetched in 1° latitude bands and joined.
 WCS="https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&format=image/tiff"
@@ -34,7 +35,7 @@ for lat in 30 31 32 33 34 35 36 37; do
 done
 gdalbuildvrt "$OUT/depth.vrt" "$OUT"/depth-*.tif
 rm -f "$OUT/contours.geojson"
-gdal_contour -fl 10 20 50 100 200 -a depth "$OUT/depth.vrt" "$OUT/contours.geojson"
+gdal_contour -fl -10 -20 -50 -100 -200 -a depth "$OUT/depth.vrt" "$OUT/contours.geojson"
 tippecanoe -f -o "$OUT/tunisia-depth.pmtiles" -l contours -Z5 -z12 --simplification=4 \
   --attribution="EMODnet Bathymetry" "$OUT/contours.geojson"
 
