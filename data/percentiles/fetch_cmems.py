@@ -20,12 +20,12 @@ CACHE = ROOT / ".cache" / "cmems"
 YEARS = range(2016, 2026)
 BOX = dict(minimum_longitude=7.0, maximum_longitude=12.0, minimum_latitude=30.0, maximum_latitude=37.6)
 
-# TODO(check 1 in README.md): confirm these dataset ids and whether hourly surface fields exist;
-# these are the daily products of MEDSEA_MULTIYEAR_PHY_006_004.
+# Daily datasets of MEDSEA_MULTIYEAR_PHY_006_004, ids checked with `copernicusmarine describe` on 2026-12-03
+# (time coverage 1987-01-01 to 2026-10-31). Hourly currents and sea level also exist (…_PT1H-m), not used yet.
 DATASETS = {
-    "thetao": "med-cmcc-tem-rean-d",  # sea temperature (°C), surface level
-    "zos": "med-cmcc-ssh-rean-d",  # sea surface height (m)
-    "uo,vo": "med-cmcc-cur-rean-d",  # eastward / northward current (m/s)
+    "thetao": "cmems_mod_med_phy-temp_my_4.2km_P1D-m",  # sea temperature (°C), surface level
+    "zos": "cmems_mod_med_phy-ssh_my_4.2km_P1D-m",  # sea surface height (m)
+    "uo,vo": "cmems_mod_med_phy-cur_my_4.2km_P1D-m",  # eastward / northward current (m/s)
 }
 
 
