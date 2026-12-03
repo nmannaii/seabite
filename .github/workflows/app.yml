@@ -36,3 +36,9 @@ jobs:
       - run: npx cap sync android
       - run: ./gradlew assemblePlayDebug assembleFossDebug
         working-directory: app/android
+      # debug APKs to install by hand for testing (Actions run page → Artifacts)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seabite-debug-apk
+          path: app/android/app/build/outputs/apk/play/debug/*.apk
+          retention-days: 14
