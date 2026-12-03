@@ -22,10 +22,17 @@ done
 
 # 2. Depth: EMODnet mean depth (metres, positive down) → 10/20/50/100/200 m contour lines.
 #    EMODnet covers the whole box (the Mediterranean); GEBCO is not needed here.
-curl -sf -o "$OUT/depth.tif" \
-  "https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&subset=Lat(30,37.6)&subset=Long(7,12)&format=image/tiff"
+#    The WCS answers HTTP 500 to the whole box at once, so it is fetched in 1° latitude bands and joined.
+WCS="https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&format=image/tiff"
+rm -f "$OUT"/depth-*.tif
+for lat in 30 31 32 33 34 35 36 37; do
+  top=$((lat + 1)); [ "$lat" -eq 37 ] && top=37.6
+  curl -sf --retry 3 --retry-delay 30 --retry-all-errors -o "$OUT/depth-$lat.tif" \
+    "$WCS&subset=Lat($lat,$top)&subset=Long(7,12)"
+done
+gdalbuildvrt "$OUT/depth.vrt" "$OUT"/depth-*.tif
 rm -f "$OUT/contours.geojson"
-gdal_contour -fl 10 20 50 100 200 -a depth "$OUT/depth.tif" "$OUT/contours.geojson"
+gdal_contour -fl 10 20 50 100 200 -a depth "$OUT/depth.vrt" "$OUT/contours.geojson"
 tippecanoe -f -o "$OUT/tunisia-depth.pmtiles" -l contours -Z5 -z12 --simplification=4 \
   --attribution="EMODnet Bathymetry" "$OUT/contours.geojson"
 
