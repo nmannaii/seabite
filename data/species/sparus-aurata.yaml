@@ -4,7 +4,7 @@ scientific: Sparus aurata
 names:
   en: Gilthead seabream
   fr: Dorade royale
-  ar: دنيس # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: ورقة # Tunisian usage: الورقة in the Tunisian Ministry of Agriculture monthly fisheries export report, March 2021 (catalog.agridata.tn); دنيس is the Levantine/Egyptian name
 group: sparid
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 10.13, prefMin: 12.72, prefMax: 21.44, max: 25.34 }

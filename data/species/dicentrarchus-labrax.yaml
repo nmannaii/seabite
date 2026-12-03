@@ -4,7 +4,7 @@ scientific: Dicentrarchus labrax
 names:
   en: European seabass
   fr: Loup (bar commun)
-  ar: قاروص # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: قاروص # Tunisian usage: القاروص in the Tunisian Ministry of Agriculture monthly fisheries export report, March 2021 (catalog.agridata.tn); FishBase common names: Karus (Tunisia)
 group: predator
 # AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 6, prefMin: 10.19, prefMax: 20, max: 29.58 }

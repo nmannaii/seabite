@@ -4,7 +4,7 @@ scientific: Loligo vulgaris
 names:
   en: European squid
   fr: Calmar commun
-  ar: كلمار # FAO ASFIS 2026.1 gives ذو الأذرع العشر أوروبي (literal); كلمار is the usual name. TODO(owner): confirm
+  ar: كلمار # Tunisian usage (Calamar in the ministry export statistics); FAO ASFIS 2026.1 gives ذو الأذرع العشر أوروبي (literal)
 group: cephalopod
 # AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 8.5, prefMin: 13, prefMax: 27.21, max: 31.41 }

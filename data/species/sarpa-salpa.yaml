@@ -4,7 +4,7 @@ scientific: Sarpa salpa
 names:
   en: Salema
   fr: Saupe
-  ar: شلبة # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: شلبة # FishBase common names: Chelba (Tunisia), شلبة (Libya)
 group: sparid
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 14.86, prefMin: 17.53, prefMax: 23.46, max: 27.83 }

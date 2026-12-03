@@ -4,7 +4,7 @@ scientific: Diplodus sargus
 names:
   en: White seabream
   fr: Sar commun
-  ar: سرغوس # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: سرغوس # standard Arabic name (FishBase common names: Sarghous, Syria/Egypt/Lebanon); no Tunisian source found
 group: sparid
 # AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 13.76, prefMin: 16.84, prefMax: 22.59, max: 27.21 }

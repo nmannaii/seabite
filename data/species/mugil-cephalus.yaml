@@ -4,7 +4,7 @@ scientific: Mugil cephalus
 names:
   en: Flathead grey mullet
   fr: Mulet cabot
-  ar: بوري # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: بوري # FishBase common names: Bouri (Tunisia, Egypt, Syria)
 group: bottom
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 2.66, prefMin: 15.81, prefMax: 27.83, max: 32.03 }

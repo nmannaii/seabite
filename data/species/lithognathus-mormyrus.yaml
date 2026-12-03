@@ -4,7 +4,7 @@ scientific: Lithognathus mormyrus
 names:
   en: Sand steenbras
   fr: Marbré
-  ar: مرمور # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: منكوس # FishBase common names: Menkous (Tunisia), منكوس (Libya); مرمور is the Levantine name
 group: sparid
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 12.69, prefMin: 17.81, prefMax: 25.23, max: 29.43 }

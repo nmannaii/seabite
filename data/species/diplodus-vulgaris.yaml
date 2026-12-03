@@ -4,7 +4,7 @@ scientific: Diplodus vulgaris
 names:
   en: Common two-banded seabream
   fr: Sar à tête noire
-  ar: سرغوس مخطط # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: سرغوس مخطط # standard Arabic sargus name + "banded"; FishBase common names has no Arabic-script Tunisian name
 group: sparid
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 14.45, prefMin: 17.45, prefMax: 22.28, max: 27.21 }

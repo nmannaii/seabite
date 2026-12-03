@@ -4,7 +4,7 @@ scientific: Oblada melanura
 names:
   en: Saddled seabream
   fr: Oblade
-  ar: كحلة # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: كحلة # FishBase common names: Kahlaia (Tunisia), كحلة (Libya)
 group: sparid
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 15.53, prefMin: 18.17, prefMax: 24.32, max: 27.89 }

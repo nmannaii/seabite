@@ -4,7 +4,7 @@ scientific: Sepia officinalis
 names:
   en: Common cuttlefish
   fr: Seiche commune
-  ar: حبار # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: حبار # Tunisian usage: حبار = Seiche in the Tunisian Ministry of Agriculture monthly fisheries export report, March 2021 (catalog.agridata.tn)
 group: cephalopod
 # AquaMaps expert-reviewed map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 7.5, prefMin: 11, prefMax: 21.18, max: 28.3 }

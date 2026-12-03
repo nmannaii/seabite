@@ -4,7 +4,7 @@ scientific: Mullus surmuletus
 names:
   en: Striped red mullet
   fr: Rouget de roche
-  ar: سلطان إبراهيم الصخري # FAO ASFIS 2026.1 gives طرستوج الصّخرة / سمك السّلطان سليمان الصّخريّ; سلطان إبراهيم is the more common name. TODO(owner): confirm
+  ar: تريلية # Maghreb name (FishBase common names: تريليا حمرة, Libya); FAO ASFIS 2026.1 gives طرستوج الصّخرة
 group: bottom
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: -1.61, prefMin: 10.24, prefMax: 20.46, max: 24.14 }

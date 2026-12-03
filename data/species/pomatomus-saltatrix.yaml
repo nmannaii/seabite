@@ -4,7 +4,7 @@ scientific: Pomatomus saltatrix
 names:
   en: Bluefish
   fr: Tassergal
-  ar: السمك الأزرق # usual Arabic name; FAO ASFIS 2026.1 has no Arabic name for this species. TODO(owner): confirm
+  ar: قراض # Tunisian name; not السمك الأزرق, which in Tunisia means small pelagic fish (sardine, anchovy)
 group: predator
 # AquaMaps default computer map, surface water temp envelope (min / pref min 10th / pref max 90th / max), read 2026-12-03
 temp: { min: 3.91, prefMin: 14.04, prefMax: 27.44, max: 31.64 }
