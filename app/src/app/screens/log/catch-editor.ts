@@ -2,7 +2,7 @@ import { Component, type OnInit, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { type Catch, TECHNIQUES, catchProblems, getCatch, newCatch, saveCatch } from '../../data/catches';
+import { type Catch, TECHNIQUES, catchProblems, getCatch, keptThatDayG, listCatches, newCatch, saveCatch } from '../../data/catches';
 import { getPlace } from '../../data/location';
 import { openSession } from '../../data/sessions';
 import { MAX_PHOTOS, addPhoto, photoUrl } from '../../data/photos';
@@ -27,6 +27,7 @@ export class CatchEditor implements OnInit {
   protected readonly species = signal<Species[]>([]);
   protected readonly draft = signal<Catch>(newCatch());
   protected readonly errors = signal<string[]>([]);
+  private readonly others = signal<Catch[]>([]); // the rest of the log, for the daily limit
   protected readonly maxPhotos = MAX_PHOTOS;
   protected readonly photoSrc = signal<Record<string, string>>({}); // path → what <img> shows
 
@@ -35,9 +36,10 @@ export class CatchEditor implements OnInit {
   }
 
   async load(): Promise<void> {
-    const [species, existing] = await Promise.all([loadStatic<Species[]>('species'), this.id() ? getCatch(this.id()!) : undefined]);
+    const [species, existing, all] = await Promise.all([loadStatic<Species[]>('species'), this.id() ? getCatch(this.id()!) : undefined, listCatches()]);
     this.species.set(species ?? []);
     if (existing) this.draft.set(existing);
+    this.others.set(all.filter((c) => c.id !== this.draft().id));
     await this.showPhotos();
   }
 
@@ -63,7 +65,8 @@ export class CatchEditor implements OnInit {
   }
 
   protected warnings() {
-    return catchProblems(this.draft(), this.species(), new Date()).warnings;
+    const c = this.draft();
+    return catchProblems(c, this.species(), new Date(), keptThatDayG(this.others(), c.time)).warnings;
   }
 
   protected set(patch: Partial<Catch>) {

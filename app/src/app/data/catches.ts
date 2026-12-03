@@ -1,4 +1,5 @@
 // The catch log (spec 09 S-30/S-31, plan Task 24). Private, on the phone only; backed up later (Task 29).
+import { tunisDate } from '../format';
 import type { Species } from '../score/model';
 import { db } from './db';
 import { deletePhotos } from './photos';
@@ -49,8 +50,19 @@ export async function deleteCatch(id: string): Promise<void> {
   await deletePhotos(id);
 }
 
+// Recreational catch limit: 5 kg a day per angler, unless it is one single fish heavier than that
+// (arrêté du 21 avril 2025 relatif à la pêche maritime de plaisance, JORT n° 48, art. 15).
+export const DAILY_LIMIT_G = 5000;
+
+// Weight kept (not released) on the Tunis calendar day of `time`, from the other catches of the log.
+export function keptThatDayG(others: Catch[], time: string): number {
+  const day = tunisDate(time);
+  return others.filter((o) => !o.released && tunisDate(o.time) === day).reduce((sum, o) => sum + (o.weightG ?? 0), 0);
+}
+
 // S-31 rules. errors block saving; warnings are shown (translation keys).
-export function catchProblems(c: Catch, species: Species[], now: Date): { errors: string[]; warnings: string[] } {
+// keptBeforeG: weight already kept that day in other catches (keptThatDayG).
+export function catchProblems(c: Catch, species: Species[], now: Date, keptBeforeG = 0): { errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!c.speciesId) errors.push('log.speciesRequired');
@@ -60,6 +72,8 @@ export function catchProblems(c: Catch, species: Species[], now: Date): { errors
   if (c.notes.length > 2000) errors.push('log.notesTooLong');
   const minCm = species.find((s) => s.id === c.speciesId)?.minSizeCm;
   if (minCm && c.lengthMm !== null && c.lengthMm < minCm * 10) warnings.push('log.belowLegalSize');
+  const oneBigFish = keptBeforeG === 0 && c.count === 1;
+  if (!c.released && c.weightG !== null && keptBeforeG + c.weightG > DAILY_LIMIT_G && !oneBigFish) warnings.push('log.overDailyLimit');
   return { errors, warnings };
 }
 

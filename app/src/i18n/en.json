@@ -253,6 +253,7 @@
     "lengthRange": "Length must be between 1 and 400 cm.",
     "notesTooLong": "Notes are limited to 2000 characters.",
     "belowLegalSize": "Below the legal minimum size for this species. Please release it.",
+    "overDailyLimit": "Over the 5 kg daily catch limit for recreational fishing. Please release the rest.",
     "camera": "Camera",
     "gallery": "Gallery",
     "removePhoto": "Remove photo",

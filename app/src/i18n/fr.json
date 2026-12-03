@@ -253,6 +253,7 @@
     "lengthRange": "La taille doit être entre 1 et 400 cm.",
     "notesTooLong": "Les notes sont limitées à 2000 caractères.",
     "belowLegalSize": "En dessous de la taille minimale légale pour cette espèce. Merci de la relâcher.",
+    "overDailyLimit": "Au-delà de la limite de 5 kg de prises par jour en pêche de loisir. Merci de relâcher le reste.",
     "camera": "Appareil photo",
     "gallery": "Galerie",
     "removePhoto": "Retirer la photo",
