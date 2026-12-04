@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Day detail</title>
+<link rel="stylesheet" href="../../src/m3.css"><link rel="stylesheet" href="simple.css">
+<style>
+  /* Day detail: one row per 2 hours, colour bar first (replaces the 7-day forecast table) */
+  .hrow { display: grid; grid-template-columns: 48px 1fr 64px 52px; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid var(--outline-variant); }
+  .hrow .bar { height: 14px; border-radius: 7px; }
+  .hrow .n { font: 400 14px/20px "Roboto"; font-variant-numeric: tabular-nums; text-align: end; }
+  .hrow.head { min-height: 28px; border: 0; }
+</style></head>
+<body>
+<div class="screen">
+  <div class="status"><span>16:14</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_5_bar</span></span></div>
+  <div class="topbar">
+    <div class="icon-btn"><span class="ms">arrow_back</span></div>
+    <div class="title">Saturday 5</div>
+    <div class="chip" style="margin-inline-end:12px">Sea bass<span class="ms">expand_more</span></div>
+  </div>
+
+  <div class="content">
+    <!-- Same days as on Today, swipe or tap to change -->
+    <div class="chips">
+      <div class="chip">Fri</div><div class="chip sel"><span class="ms">check</span>Sat</div><div class="chip">Sun</div><div class="chip">Mon</div><div class="chip">Tue</div><div class="chip">Wed</div>
+    </div>
+
+    <div class="hero" style="padding:16px 20px">
+      <div class="row between"><div><div class="label-l">Best day this week</div><div class="verdict" style="font-size:26px;line-height:32px">Very good at dawn</div></div></div>
+      <div class="row" style="gap:2px"><i class="st lg"></i><i class="st lg"></i><i class="st lg"></i><i class="st lg"></i><i class="st lg"></i></div>
+      <div class="title-m num" style="color:var(--on-surface)">Best 06:00 – 09:00 · then 17:00 – 19:00</div>
+    </div>
+
+    <div>
+      <div class="hrow head label-m"><span>Time</span><span>Fishing</span><span style="text-align:end">Wind</span><span style="text-align:end">Waves</span></div>
+      <div class="hrow"><span class="num">04:00</span><i class="bar s2" style="width:40%"></i><span class="n">6</span><span class="n">0.3</span></div>
+      <div class="hrow"><span class="num title-m">06:00</span><i class="bar s5" style="width:100%"></i><span class="n">5</span><span class="n">0.3</span></div>
+      <div class="hrow"><span class="num title-m">08:00</span><i class="bar s5" style="width:95%"></i><span class="n">7</span><span class="n">0.3</span></div>
+      <div class="hrow"><span class="num">10:00</span><i class="bar s3" style="width:60%"></i><span class="n">12</span><span class="n">0.4</span></div>
+      <div class="hrow"><span class="num">12:00</span><i class="bar s2" style="width:40%"></i><span class="n">16</span><span class="n">0.5</span></div>
+      <div class="hrow"><span class="num">14:00</span><i class="bar s2" style="width:35%"></i><span class="n">17</span><span class="n">0.5</span></div>
+      <div class="hrow"><span class="num">16:00</span><i class="bar s3" style="width:62%"></i><span class="n">13</span><span class="n">0.4</span></div>
+      <div class="hrow"><span class="num title-m">18:00</span><i class="bar s4" style="width:80%"></i><span class="n">9</span><span class="n">0.4</span></div>
+      <div class="hrow"><span class="num">20:00</span><i class="bar s3" style="width:55%"></i><span class="n">7</span><span class="n">0.3</span></div>
+      <div class="hrow"><span class="num">22:00</span><i class="bar s2" style="width:35%"></i><span class="n">6</span><span class="n">0.3</span></div>
+    </div>
+
+    <div class="more"><span class="body-m">Tide · sun · moon</span><span class="row body-s num">low 06:10 · sunrise 07:19 · moon 12 %<span class="ms s20">expand_more</span></span></div>
+  </div>
+
+  <div class="navbar">
+    <div class="item on"><div class="pill"><span class="ms">partly_cloudy_day</span></div>Today</div>
+    <div class="item"><div class="pill"><span class="ms">map</span></div>Map</div>
+    <div class="item"><div class="pill"><span class="ms">set_meal</span></div>Log</div>
+    <div class="item"><div class="pill"><span class="ms">settings</span></div>Settings</div>
+  </div>
+  <div class="gesture"><i></i></div>
+</div>
+</body></html>

@@ -1,0 +1,63 @@
+/* Extra pieces for the "simple" redesign mockups. Base tokens and components come from ../../src/m3.css. */
+.hero { border-radius: 28px; padding: 20px; background: var(--primary-container); color: var(--on-primary-container); display: flex; flex-direction: column; gap: 4px; }
+.hero .verdict { font: 500 32px/38px "Roboto", "Noto Sans Arabic"; color: var(--on-surface); }
+.hero.danger { background: var(--error-container); color: var(--on-error-container); }
+.hero.danger .verdict { color: var(--on-error-container); }
+
+/* Three key numbers */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tile { border-radius: 16px; padding: 10px 12px; background: var(--surface-c); display: flex; flex-direction: column; gap: 2px; }
+.tile .v { font: 500 22px/28px "Roboto"; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: 13px; font-weight: 400; color: var(--on-surface-variant); margin-inline-start: 2px; }
+.tile.bad { background: var(--error-container); color: var(--on-error-container); }
+.tile.bad .v small, .tile.bad .body-s { color: var(--on-error-container); }
+
+/* Hour strip: one coloured cell per hour (score), numbers under it */
+.strip { display: grid; grid-template-columns: 44px repeat(8, minmax(0, 1fr)); row-gap: 4px; align-items: center; }
+.strip .k { font: 400 11px/16px "Roboto", "Noto Sans Arabic"; color: var(--on-surface-variant); }
+.strip .t { font: 400 12px/16px "Roboto"; text-align: center; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.strip .t.now { color: var(--on-surface); font-weight: 700; }
+.strip .c { height: 24px; border-inline-end: 1px solid var(--surface); }
+.strip .n { font: 400 13px/20px "Roboto"; text-align: center; font-variant-numeric: tabular-nums; }
+.strip .n.bad { color: var(--error); font-weight: 700; }
+.s1 { background: var(--sb-score-1); opacity: .45; } .s2 { background: var(--sb-score-2); } .s3 { background: var(--sb-score-3); }
+.s4 { background: var(--sb-score-4); } .s5 { background: var(--sb-score-5); }
+.sx { background: repeating-linear-gradient(135deg, var(--error) 0 4px, var(--error-container) 4px 8px); }
+.legend { display: flex; gap: 12px; font: 400 11px/16px "Roboto", "Noto Sans Arabic"; color: var(--on-surface-variant); }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; vertical-align: -1px; }
+
+/* Week: seven bars, height = best stars of the day */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 96px; }
+.week .d { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; border-radius: 12px; padding: 4px 0 6px; }
+.week .d.best { background: var(--tertiary-container); }
+.week .d.sel { outline: 2px solid var(--primary); outline-offset: -2px; }
+.week .bar { width: 18px; border-radius: 6px; }
+.week .l { font: 500 12px/16px "Roboto", "Noto Sans Arabic"; color: var(--on-surface-variant); }
+.week .d.best .l, .week .d.sel .l { color: var(--on-surface); font-weight: 700; }
+
+/* Spot rows */
+.spot { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--outline-variant); }
+.spot .dot { width: 12px; height: 12px; border-radius: 6px; flex-shrink: 0; }
+.spot .main { flex: 1; min-width: 0; }
+.sec-h { display: flex; justify-content: space-between; align-items: center; height: 32px; }
+
+/* Map */
+.map { position: absolute; inset: 36px 0 100px 0; background: var(--sea); overflow: hidden; }
+.pin { position: absolute; width: 30px; height: 30px; border-radius: 15px; border: 3px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  display: grid; place-items: center; font: 700 12px/1 "Roboto"; color: #fff; }
+.pin.sel { width: 40px; height: 40px; border-radius: 20px; font-size: 14px; }
+.overlay { position: absolute; left: 12px; right: 12px; display: flex; gap: 8px; }
+.search { flex: 1; height: 48px; border-radius: 24px; background: var(--surface-c-high); display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.days { display: flex; gap: 6px; }
+.days .chip { background: var(--surface); }
+.days .chip.sel { background: var(--secondary-container); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 100px; background: var(--surface-c-low); border-radius: 28px 28px 0 0; padding: 8px 16px 8px;
+  box-shadow: 0 -1px 4px rgba(0,0,0,.12); }
+.handle { width: 32px; height: 4px; border-radius: 2px; background: var(--outline); opacity: .5; margin: 0 auto 8px; }
+.navwrap { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Collapsed "more" rows */
+.more { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-top: 1px solid var(--outline-variant); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions .btn { height: 48px; border-radius: 24px; }

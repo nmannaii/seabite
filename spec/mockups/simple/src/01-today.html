@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Today</title>
+<link rel="stylesheet" href="../../src/m3.css"><link rel="stylesheet" href="simple.css"></head>
+<body>
+<div class="screen">
+  <div class="status"><span>16:12</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_5_bar</span></span></div>
+  <div class="topbar">
+    <div class="loc"><span class="ms" style="color:var(--primary)">near_me</span><div class="t1">Bizerte</div><span class="ms s20 muted">expand_more</span></div>
+    <div class="chip" style="margin-inline-end:12px">Any fish<span class="ms">expand_more</span></div>
+  </div>
+
+  <div class="content">
+    <!-- 1. The answer -->
+    <div class="hero">
+      <div class="label-l">Fishing today</div>
+      <div class="verdict">Good this evening</div>
+      <div class="row" style="gap:2px;margin:4px 0"><i class="st xl"></i><i class="st xl"></i><i class="st xl"></i><i class="st xl"></i><i class="st xl off"></i></div>
+      <div class="row between"><span class="title-l num" style="color:var(--on-surface)">Best 17:00 – 19:30</span><span class="btn text" style="height:32px">Why?</span></div>
+      <div class="body-m">Dusk, pressure rising, light offshore wind</div>
+    </div>
+
+    <!-- 2. Three numbers that decide a trip -->
+    <div class="tiles">
+      <div class="tile"><span class="label-m">Wind</span><span class="v">11<small>km/h</small></span><span class="body-s"><span class="ms s16" style="transform:rotate(180deg)">navigation</span> N · gusts 18</span></div>
+      <div class="tile"><span class="label-m">Waves</span><span class="v">0.4<small>m</small></span><span class="body-s">every 4 s</span></div>
+      <div class="tile"><span class="label-m">Sea</span><span class="v">20<small>°C</small></span><span class="body-s">surface</span></div>
+    </div>
+
+    <!-- 3. Next hours: colour first, numbers second -->
+    <div>
+      <div class="sec-h"><span class="title-m">Next hours</span><span class="body-s">swipe for later</span></div>
+      <div class="strip">
+        <span></span><span class="t now">Now</span><span class="t">17</span><span class="t">18</span><span class="t">19</span><span class="t">20</span><span class="t">21</span><span class="t">22</span><span class="t">23</span>
+        <span class="k">Fish</span><i class="c s2"></i><i class="c s4"></i><i class="c s5"></i><i class="c s4"></i><i class="c s3"></i><i class="c s2"></i><i class="c s2"></i><i class="c s1"></i>
+        <span class="k">Wind</span><span class="n">11</span><span class="n">9</span><span class="n">8</span><span class="n">7</span><span class="n">7</span><span class="n">6</span><span class="n">6</span><span class="n">5</span>
+        <span class="k">Waves</span><span class="n">0.4</span><span class="n">0.3</span><span class="n">0.3</span><span class="n">0.3</span><span class="n">0.3</span><span class="n">0.3</span><span class="n">0.2</span><span class="n">0.2</span>
+      </div>
+    </div>
+
+    <!-- 4. This week: tap a day -->
+    <div>
+      <div class="sec-h"><span class="title-m">This week</span><span class="body-s">best day: Saturday</span></div>
+      <div class="week">
+        <div class="d sel"><i class="bar s4" style="height:56px"></i><span class="l">Fri</span></div>
+        <div class="d best"><i class="bar s5" style="height:70px"></i><span class="l">Sat</span></div>
+        <div class="d"><i class="bar s3" style="height:42px"></i><span class="l">Sun</span></div>
+        <div class="d"><i class="bar s2" style="height:28px"></i><span class="l">Mon</span></div>
+        <div class="d"><i class="bar sx" style="height:70px"></i><span class="l" style="color:var(--error)">Tue</span></div>
+        <div class="d"><i class="bar s2" style="height:28px"></i><span class="l">Wed</span></div>
+        <div class="d"><i class="bar s3" style="height:42px"></i><span class="l">Thu</span></div>
+      </div>
+    </div>
+
+    <!-- 5. Where to go -->
+    <div>
+      <div class="sec-h"><span class="title-m">Best spots near you</span><span class="btn text" style="height:32px;padding:0 4px">Map<span class="ms s18">chevron_right</span></span></div>
+      <div class="spot"><i class="dot s5"></i><div class="main"><div class="title-m">Cap Zebib</div><div class="body-s">Rocks · 12 km</div></div><span class="row" style="gap:0"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i></span></div>
+      <div class="spot"><i class="dot s4"></i><div class="main"><div class="title-m">Old port jetty</div><div class="body-s">Jetty · 2 km</div></div><span class="row" style="gap:0"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i><i class="st off"></i></span></div>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <div class="item on"><div class="pill"><span class="ms">partly_cloudy_day</span></div>Today</div>
+    <div class="item"><div class="pill"><span class="ms">map</span></div>Map</div>
+    <div class="item"><div class="pill"><span class="ms">set_meal</span></div>Log</div>
+    <div class="item"><div class="pill"><span class="ms">settings</span></div>Settings</div>
+  </div>
+  <div class="gesture"><i></i></div>
+</div>
+</body></html>

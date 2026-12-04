@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Map</title>
+<link rel="stylesheet" href="../../src/m3.css"><link rel="stylesheet" href="simple.css"></head>
+<body>
+<div class="screen">
+  <div class="status" style="position:relative;z-index:2;background:var(--surface)"><span>16:15</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_5_bar</span></span></div>
+
+  <!-- Full-screen map, spots coloured by today's score (Windy-style) -->
+  <div class="map">
+    <svg width="412" height="779" viewBox="0 0 412 779" aria-hidden="true" style="position:absolute;inset:0">
+      <path d="M0 330 C40 320 70 300 110 310 C150 320 170 290 205 270 C230 255 250 262 262 240 C275 220 300 228 320 250 C340 272 360 300 372 340 C385 380 396 420 412 440 L412 779 L0 779 Z" fill="var(--land)" stroke="var(--land-line)" stroke-width="1.5"/>
+      <path d="M190 330 C210 320 240 326 250 345 C256 360 236 372 214 368 C196 364 182 346 190 330 Z" fill="var(--sea)" stroke="var(--land-line)"/>
+      <path d="M0 280 C60 270 120 250 180 225 C230 205 290 200 340 215 C380 228 400 250 412 270" fill="none" stroke="#B5CAE8" stroke-dasharray="4 4"/>
+      <text x="300" y="190" font-family="Roboto" font-size="11" fill="#6B86AD">−20 m</text>
+      <text x="210" y="420" font-family="Roboto" font-size="13" fill="#7A715F">Bizerte</text>
+      <text x="45" y="400" font-family="Roboto" font-size="12" fill="#7A715F">Ras Angela</text>
+    </svg>
+    <div class="pin s5 sel" style="left:252px;top:216px">4</div>
+    <div class="pin s4" style="left:222px;top:302px">3</div>
+    <div class="pin s3" style="left:118px;top:296px">3</div>
+    <div class="pin s3" style="left:330px;top:244px">3</div>
+    <div class="pin s2" style="left:40px;top:318px;color:var(--on-surface)">2</div>
+    <div class="pin s4" style="left:362px;top:318px">3</div>
+    <div class="pin" style="left:175px;top:262px;background:var(--outline);width:24px;height:24px"><span class="ms s16" style="color:#fff">block</span></div>
+
+    <div class="overlay" style="top:12px">
+      <div class="search"><span class="ms muted">search</span><span class="body-m muted" style="flex:1">Search a place</span><span class="ms" style="color:var(--primary)">my_location</span></div>
+    </div>
+    <div class="overlay days" style="top:70px">
+      <div class="chip sel"><span class="ms">check</span>Today</div><div class="chip">Sat</div><div class="chip">Sun</div><div class="chip">Mon</div><div class="chip">Tue</div>
+    </div>
+  </div>
+
+  <!-- Bottom sheet: the ranked list, peeking; drag up for more -->
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sec-h"><span class="title-m">Best here today</span><span class="body-s">in view · 14 spots</span></div>
+    <div class="spot"><i class="dot s5"></i><div class="main"><div class="title-m">Cap Zebib</div><div class="body-s">Rocks · 12 km · best 17:00–19:30</div></div><span class="row" style="gap:0"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i></span></div>
+    <div class="spot" style="border:0"><i class="dot s4"></i><div class="main"><div class="title-m">Old port jetty</div><div class="body-s">Jetty · 2 km</div></div><span class="row" style="gap:0"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st off"></i><i class="st off"></i></span></div>
+  </div>
+
+  <div class="navwrap">
+    <div class="navbar">
+      <div class="item"><div class="pill"><span class="ms">partly_cloudy_day</span></div>Today</div>
+      <div class="item on"><div class="pill"><span class="ms">map</span></div>Map</div>
+      <div class="item"><div class="pill"><span class="ms">set_meal</span></div>Log</div>
+      <div class="item"><div class="pill"><span class="ms">settings</span></div>Settings</div>
+    </div>
+    <div class="gesture"><i></i></div>
+  </div>
+</div>
+</body></html>
