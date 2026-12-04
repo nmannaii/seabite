@@ -1,7 +1,6 @@
 {
   "nav": {
     "today": "Aujourd'hui",
-    "spots": "Spots",
     "log": "Carnet",
     "settings": "Réglages",
     "map": "Carte"
@@ -28,10 +27,7 @@
     "3": "Normal",
     "4": "Mieux que d'habitude",
     "5": "Un des meilleurs moments du mois",
-    "estimate": "Estimation",
-    "confidence": "Confiance",
-    "why": "Pourquoi ?",
-    "notYet": "Les étoiles ne sont pas encore disponibles pour cette zone."
+    "why": "Pourquoi ?"
   },
   "today": {
     "refresh": "Actualiser",
@@ -40,11 +36,6 @@
     "unavailableHint": "Pas de connexion et aucune prévision enregistrée pour ce lieu.",
     "retry": "Réessayer",
     "offline": "Hors ligne · données de {{time}}",
-    "now": "Maintenant",
-    "fishingNow": "Pêche maintenant",
-    "windows": "Meilleurs moments dans les 24 heures",
-    "forecastLink": "Prévisions sur 7 jours",
-    "inSeason": "De saison",
     "nearby": "Meilleurs coins à proximité",
     "updated": "Open-Meteo · mis à jour {{age}}",
     "nextHours": "Prochaines heures",
@@ -54,20 +45,15 @@
     "wind": "Vent",
     "gusts": "Rafales",
     "waves": "Vagues",
-    "sea": "Mer",
-    "current": "Courant",
-    "pressure": "Pression",
-    "noMarine": "Le modèle n’a pas de données marines à ce point précis."
+    "sea": "Mer"
   },
   "tide": {
-    "title": "Marée",
     "high": "Pleine mer",
     "low": "Basse mer",
     "negligible": "La marée est très faible ici (moins de 10 cm).",
     "unavailable": "Données de marée indisponibles."
   },
   "sky": {
-    "title": "Soleil et lune",
     "sunrise": "Lever du soleil",
     "sunset": "Coucher du soleil",
     "moon": "Lune éclairée"
@@ -158,34 +144,13 @@
     }
   },
   "danger": {
-    "danger": "Dangereux — ne pêchez pas ici ({{hit}} prévisions sur {{total}})",
-    "caution": "Prudence — {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses",
     "wavesUnknown": "Pas de données de vagues ici pour le moment : vérifiez la mer vous-même avant d’aller sur les rochers ou les jetées."
   },
-  "confidence": {
-    "high": "élevée",
-    "medium": "moyenne",
-    "low": "faible"
-  },
-  "forecast": {
-    "title": "Prévisions sur 7 jours",
-    "species": "Espèce",
-    "anySpecies": "Toutes espèces",
-    "dangerous": "Heures dangereuses ce jour",
-    "chart": "Conditions de pêche heure par heure",
-    "hour": "Heure",
-    "stars": "Étoiles"
-  },
   "spots": {
-    "title": "Coins de pêche",
-    "count": "Coins : {{count}}",
     "openData": "Données ouvertes — non vérifiées sur place",
     "map": "Carte des coins de pêche",
     "noMap": "La carte n'est pas encore disponible.",
     "best": "Meilleurs coins à proximité",
-    "day": "Jour",
-    "radius": "Distance",
-    "today": "Aujourd'hui",
     "noPlace": "Choisissez un lieu dans Aujourd'hui pour voir les coins proches.",
     "none": "Aucun coin dans cette zone.",
     "bestNear": "Les meilleurs près de vous aujourd'hui",
@@ -203,8 +168,6 @@
   "spot": {
     "missing": "Coin introuvable.",
     "protected": "Aire protégée — pêche interdite",
-    "depth": "Profondeur à 50 m",
-    "orientation": "Orientation",
     "faces": "Face : {{dir}}",
     "rules": "Règles",
     "rulesText": "Vérifiez les tailles minimales et les périodes de fermeture avant de garder un poisson. Ne pêchez jamais dans une aire protégée.",

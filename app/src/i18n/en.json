@@ -1,7 +1,6 @@
 {
   "nav": {
     "today": "Today",
-    "spots": "Spots",
     "log": "Log",
     "settings": "Settings",
     "map": "Map"
@@ -28,10 +27,7 @@
     "3": "Normal",
     "4": "Better than usual",
     "5": "One of the best times this month",
-    "estimate": "Estimate",
-    "confidence": "Confidence",
-    "why": "Why?",
-    "notYet": "Stars are not available yet for this area."
+    "why": "Why?"
   },
   "today": {
     "refresh": "Refresh",
@@ -40,11 +36,6 @@
     "unavailableHint": "No connection and no saved forecast for this place.",
     "retry": "Retry",
     "offline": "Offline · data from {{time}}",
-    "now": "Now",
-    "fishingNow": "Fishing now",
-    "windows": "Best times in the next 24 hours",
-    "forecastLink": "7-day forecast",
-    "inSeason": "In season now",
     "nearby": "Best spots nearby",
     "updated": "Open-Meteo · updated {{age}}",
     "nextHours": "Next hours",
@@ -54,20 +45,15 @@
     "wind": "Wind",
     "gusts": "Gusts",
     "waves": "Waves",
-    "sea": "Sea",
-    "current": "Current",
-    "pressure": "Pressure",
-    "noMarine": "No sea data from the model at this exact point."
+    "sea": "Sea"
   },
   "tide": {
-    "title": "Tide",
     "high": "High tide",
     "low": "Low tide",
     "negligible": "Tide is very small here (under 10 cm).",
     "unavailable": "Tide data not available."
   },
   "sky": {
-    "title": "Sun and moon",
     "sunrise": "Sunrise",
     "sunset": "Sunset",
     "moon": "Moon lit"
@@ -158,34 +144,13 @@
     }
   },
   "danger": {
-    "danger": "Dangerous — don't fish here ({{hit}} of {{total}} forecasts)",
-    "caution": "Caution — {{hit}} of {{total}} forecasts show dangerous conditions",
     "wavesUnknown": "No wave data here right now: check the sea yourself before going on rocks or jetties."
   },
-  "confidence": {
-    "high": "high",
-    "medium": "medium",
-    "low": "low"
-  },
-  "forecast": {
-    "title": "7-day forecast",
-    "species": "Species",
-    "anySpecies": "Any species",
-    "dangerous": "Dangerous hours this day",
-    "chart": "Fishing conditions hour by hour",
-    "hour": "Hour",
-    "stars": "Stars"
-  },
   "spots": {
-    "title": "Spots",
-    "count": "Spots: {{count}}",
     "openData": "From open data — not checked on site",
     "map": "Map of fishing spots",
     "noMap": "The map is not available yet.",
     "best": "Best spots nearby",
-    "day": "Day",
-    "radius": "Distance",
-    "today": "Today",
     "noPlace": "Choose a place on Today to see spots nearby.",
     "none": "No spots in this area.",
     "bestNear": "Best near you today",
@@ -203,8 +168,6 @@
   "spot": {
     "missing": "Spot not found.",
     "protected": "Protected area — fishing not allowed",
-    "depth": "Depth 50 m out",
-    "orientation": "Orientation",
     "faces": "Faces {{dir}}",
     "rules": "Rules",
     "rulesText": "Check the minimum sizes and closed seasons before keeping a fish. Never fish inside a protected area.",
