@@ -5,7 +5,8 @@ import { nearestCell } from '../data/static-data';
 import { explain } from '../score/explain';
 import type { CovKey, Hour, Place, Species, Structure } from '../score/model';
 import { lastHourPercentile, rateHours } from '../score/rate';
-import { dangerFromMembers, dangerLevel } from '../score/safety';
+import { type DangerCause, dangerAt, dangerFromMembers, dangerLevel } from '../score/safety';
+import { tunisDate } from '../format';
 import { bestWindows, confidenceFrom, starsFromPercentile } from '../score/stars';
 
 // A spot knows its structure and shore direction; any other place has neither.
@@ -26,11 +27,25 @@ export function placeFor(where: Where, cell: Cell | null): Place {
 
 // What the stars card and the danger banner show (spec 09 S-10 items 2, 4, 5).
 export type NowRating = {
-  danger: { level: 'none' | 'caution' | 'danger'; hit: number; total: number };
+  // causes: what the main forecast breaks now ("Gusts 52 km/h"); empty when only ensemble members do.
+  danger: { level: 'none' | 'caution' | 'danger'; hit: number; total: number; causes: DangerCause[] };
   stars: { count: number; labelKey: string; confidence: 'high' | 'medium' | 'low'; why: string[] } | null;
   windows: { start: string; end: string; stars: number }[];
   wavesUnknown: boolean; // no wave height now: the wave limit could not be checked
+  laterDanger: string | null; // first danger hour later today (Tunis day), for "Dangerous from 15:00"
+  nextSafe: string | null; // start of the first 3 hours in a row with neither danger nor caution
+  stale: boolean; // forecast older than MAX_FORECAST_AGE_H: no stars, danger still shown
 };
+
+// simple-ui §Old data: past this age the card hides stars and best windows.
+export const MAX_FORECAST_AGE_H = 12;
+
+// simple-ui §Safety display: an hour is in danger when the main forecast breaks a fixed limit, or when
+// 30 % or more of the ensemble members do (14 §5.3). The ensemble can never clear a main-forecast hit.
+export function hourDanger(hours: Hour[], members: Hour[][] | null, i: number, structure: Structure): 'none' | 'caution' | 'danger' {
+  if (dangerAt(hours[i], structure).dangerous) return 'danger';
+  return dangerLevel(dangerFromMembers(members ? members.map((m) => m[i]) : [hours[i]], structure));
+}
 
 
 // Index of the forecast hour closest to `t`.
@@ -40,6 +55,7 @@ export function hourIndex(hours: Hour[], t: number): number {
 
 export function rateNow(
   hours: Hour[],
+  fetchedAt: string,
   where: Where,
   species: Species[] | null,
   cells: Cell[] | null,
@@ -52,16 +68,30 @@ export function rateNow(
   const place = placeFor(where, cell);
 
   // Danger now: N of M ensemble forecasts; without the ensemble, the single forecast counts as 1 of 1.
-  const danger = dangerFromMembers(members ? members.map((m) => m[now]) : [hours[now]], place.structure);
-  const level = dangerLevel(danger);
+  const levels = hours.map((_, i) => hourDanger(hours, members, i, place.structure));
+  const danger = {
+    level: levels[now],
+    ...dangerFromMembers(members ? members.map((m) => m[now]) : [hours[now]], place.structure),
+    causes: dangerAt(hours[now], place.structure).causes,
+  };
+  const today = tunisDate(hours[now].time);
+  const later = hours.findIndex((h, i) => i > now && levels[i] === 'danger' && tunisDate(h.time) === today);
+  const safe = levels.findIndex((_, i) => i >= now && i + 3 <= levels.length && levels.slice(i, i + 3).every((l) => l === 'none'));
+  const base = {
+    danger,
+    wavesUnknown: hours[now].hsM === null,
+    laterDanger: later >= 0 ? hours[later].time : null,
+    nextSafe: safe >= 0 ? hours[safe].time : null,
+    stale: Date.now() - Date.parse(fetchedAt) > MAX_FORECAST_AGE_H * 3600_000,
+  };
+  const noStars = { ...base, stars: null, windows: [] };
 
-  const wavesUnknown = hours[now].hsM === null;
   const pct = cell && percentiles?.cells[cell.id];
-  if (!species?.length || !pct) return { danger: { level, ...danger }, stars: null, windows: [], wavesUnknown };
+  if (base.stale || !species?.length || !pct) return noStars;
 
   const rated = rateHours(hours, place, species, pct, personal);
   const r = rated[now];
-  if (r.stars === null) return { danger: { level, ...danger }, stars: null, windows: [], wavesUnknown };
+  if (r.stars === null) return noStars;
 
   // Confidence from the spread of the members' percentiles; forced low when sea data is missing (Review Focus 2).
   const memberPercentiles = (members ?? [])
@@ -72,15 +102,15 @@ export function rateNow(
 
   // Best 3-hour windows in the next 24 hours (spec 09 S-10 item 5)
   const next24 = rated
+    .map((h, i) => ({ ...h, dangerous: levels[i] === 'danger' }))
     .slice(now, now + 24)
     .filter((h): h is typeof h & { percentile: number } => h.percentile !== null);
   const windows = bestWindows(next24).map((w) => ({ start: w.start, end: w.end, stars: starsFromPercentile(w.percentile) }));
 
   return {
-    danger: { level, ...danger },
+    ...base,
     stars: { count: r.stars, labelKey: `stars.${r.stars}`, confidence, why: explain(r.contributions) },
     windows,
-    wavesUnknown,
   };
 }
 

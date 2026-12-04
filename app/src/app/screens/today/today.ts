@@ -94,7 +94,7 @@ export class TodayScreen {
         loadStatic<Spot[]>('spots'),
         personalCoefficients(),
       ]);
-      this.rating.set(rateNow(conditions.hours, place, species, cells, percentiles, members, personal));
+      this.rating.set(rateNow(conditions.hours, conditions.fetchedAt, place, species, cells, percentiles, members, personal));
       this.inSeason.set(inSeasonNow(conditions.hours, place, species, cells, percentiles));
       // S-10 item 9: the 3 best spots within 25 km today
       this.nearby.set((await nearbyRanked(spots ?? [], place, 25, 0, { species, cells, percentiles })).slice(0, 3));

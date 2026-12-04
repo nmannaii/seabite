@@ -27,7 +27,7 @@ export async function bestPercentileByCell(cellIds: string[], dayOffset: number,
   const { species, cells, percentiles } = data;
   const day = tunisDate(new Date(Date.now() + dayOffset * DAY_MS));
   const best: Record<string, number> = {};
-  // One forecast per cell, all at once (each is cached per cell by fetchConditions).
+  // One forecast per cell, all at once. fetchConditions downloads each one fresh; its stored copy is only a fallback when offline.
   await Promise.all(
     cellIds.map(async (id) => {
       const cell = cells?.find((c) => c.id === id);

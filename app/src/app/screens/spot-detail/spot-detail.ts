@@ -60,7 +60,7 @@ export class SpotDetailScreen implements OnInit {
           fetchEnsemble(spot.lat, spot.lon, conditions.hours),
           personalCoefficients(),
         ]);
-        this.rating.set(rateNow(conditions.hours, spot, species, cells, percentiles, members, personal));
+        this.rating.set(rateNow(conditions.hours, conditions.fetchedAt, spot, species, cells, percentiles, members, personal));
       }
     }
     this.state.set('ready');
