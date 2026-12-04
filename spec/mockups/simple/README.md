@@ -6,8 +6,8 @@ Mockups for the [simple UI design](../../../docs/superpowers/specs/2026-12-04-si
 |----|----|
 | `01-today.png` | Today, good day |
 | `02-today-danger.png` | Today, dangerous day (no stars, next safe window) |
-| `03-day.png` | Day detail (replaces the 7-day forecast) |
-| `04-map.png` | Map with spots coloured by score and a bottom sheet (replaces Spots) |
+| `03-day.png` | Day detail with the hour strip (replaces the 7-day forecast) |
+| `04-map.png` | Map with spot markers (no score colours) and a bottom sheet of the best spots within 25 km (replaces Spots) |
 | `05-spot.png` | Spot page |
 | `overview.png` | All five side by side |
 
