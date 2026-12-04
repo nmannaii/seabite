@@ -1,11 +1,26 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type WindUnit, formatTime } from '../format';
+import type { Hour } from '../score/model';
+import type { RatedHour } from '../score/rate';
+import { MAX_GUST_KMH } from '../score/safety';
 
 // One hour of the strip (simple-ui §Today item 5).
 export type StripHour = { time: string; stars: number | null; danger: boolean; windKmh: number; gustKmh: number; hsM: number | null };
 
-const MAX_GUST_KMH = 45; // CLAUDE.md fixed limit, same as score/safety.ts
+// The global .score-* class for a cell, bar or dot (styles.scss, simple-ui §Principles 2).
+export function scoreClass(danger: boolean, stars: number | null): string {
+  return danger ? 'score-danger' : stars ? `score-${stars}` : 'score-none';
+}
+
+// Up to 24 strip hours from index `from`, from the forecast and its rated hours (same length, same order).
+export function stripHours(hours: Hour[], rated: RatedHour[], from: number, count = 24): StripHour[] {
+  return hours.slice(from, from + count).map((h, k) => ({
+    time: h.time, windKmh: h.windKmh, gustKmh: h.gustKmh, hsM: h.hsM,
+    stars: rated[from + k]?.stars ?? null,
+    danger: rated[from + k]?.dangerous ?? false,
+  }));
+}
 
 // Hour strip: colour first, numbers under it. 1-hour columns, eight in view, scrolls sideways.
 // Used by Today, Day detail and Spot (simple-ui §Constraints). Numbers keep dir="ltr" in Arabic.
@@ -21,7 +36,7 @@ const MAX_GUST_KMH = 45; // CLAUDE.md fixed limit, same as score/safety.ts
         }
         <span class="k">{{ 'strip.fish' | translate }}</span>
         @for (h of hours(); track h.time) {
-          <i class="cell" [class]="cellClass(h)" [attr.aria-label]="h.danger ? ('strip.danger' | translate) : h.stars ? h.stars + '/5' : '–'"></i>
+          <i class="cell" [class]="scoreClass(h.danger, h.stars)" [attr.aria-label]="h.danger ? ('strip.danger' | translate) : h.stars ? h.stars + '/5' : '–'"></i>
         }
         <span class="k">{{ (anyDanger() ? 'strip.gusts' : 'strip.wind') | translate }}</span>
         @for (h of hours(); track h.time) {
@@ -57,13 +72,10 @@ export class HourStrip {
   readonly nowFirst = input(false); // first column reads "Now" (Today, Spot), not an hour (Day detail)
 
   protected readonly maxGust = MAX_GUST_KMH;
+  protected readonly scoreClass = scoreClass;
   protected readonly anyDanger = computed(() => this.hours().some((h) => h.danger));
   // Label column, then one column per hour; about eight hours fit on a phone, the rest scroll.
   protected readonly columns = computed(() => `44px repeat(${this.hours().length}, minmax(36px, 1fr))`);
-
-  protected cellClass(h: StripHour) {
-    return 'cell ' + (h.danger ? 'score-danger' : h.stars ? `score-${h.stars}` : 'score-none');
-  }
 
   protected hourOf(iso: string) {
     return formatTime(iso, 'en').slice(0, 2);

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { formatTime, tunisDate } from '../format';
+import { formatTime, formatWeekday, tunisDate } from '../format';
 import { currentLang } from '../i18n';
 import type { Hour } from '../score/model';
 import type { NowRating } from './rate-now';
@@ -41,7 +41,7 @@ export class AnswerCard {
     const days = Math.round((Date.parse(tunisDate(next)) - Date.parse(tunisDate(this.now().time))) / 86_400_000);
     if (days === 0) return this.translate.instant('answer.today');
     if (days === 1) return this.translate.instant('answer.tomorrow');
-    return new Intl.DateTimeFormat(currentLang(this.translate), { weekday: 'long', timeZone: 'Africa/Tunis' }).format(new Date(next));
+    return formatWeekday(next, currentLang(this.translate), 'long');
   });
 
   protected time(iso: string) {

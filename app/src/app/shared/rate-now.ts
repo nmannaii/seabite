@@ -39,6 +39,21 @@ export type NowRating = {
 
 // simple-ui §Old data: past this age the card hides stars and best windows.
 export const MAX_FORECAST_AGE_H = 12;
+export function isStale(fetchedAt: string): boolean {
+  return Date.now() - Date.parse(fetchedAt) > MAX_FORECAST_AGE_H * 3600_000;
+}
+
+// The first index from `from` that starts 3 unsafe-free hours in a row, or -1 (simple-ui §Safety display:
+// next safe window, and a day with no safe 3-hour window is a danger day).
+export function safeRunStart(unsafe: boolean[], from = 0): number {
+  for (let i = from; i + 3 <= unsafe.length; i++) if (!unsafe[i] && !unsafe[i + 1] && !unsafe[i + 2]) return i;
+  return -1;
+}
+
+// A day (its hours' danger flags) is a danger day when some hour is in danger and no 3 hours in a row are safe.
+export function isDangerDay(dangerous: boolean[]): boolean {
+  return dangerous.some(Boolean) && safeRunStart(dangerous) < 0;
+}
 
 // simple-ui §Safety display: an hour is in danger when the main forecast breaks a fixed limit, or when
 // 30 % or more of the ensemble members do (14 §5.3). The ensemble can never clear a main-forecast hit.
@@ -76,13 +91,13 @@ export function rateNow(
   };
   const today = tunisDate(hours[now].time);
   const later = hours.findIndex((h, i) => i > now && levels[i] === 'danger' && tunisDate(h.time) === today);
-  const safe = levels.findIndex((_, i) => i >= now && i + 3 <= levels.length && levels.slice(i, i + 3).every((l) => l === 'none'));
+  const safe = safeRunStart(levels.map((l) => l !== 'none'), now); // caution also blocks a "calmer" window
   const base = {
     danger,
     wavesUnknown: hours[now].hsM === null,
     laterDanger: later >= 0 ? hours[later].time : null,
     nextSafe: safe >= 0 ? hours[safe].time : null,
-    stale: Date.now() - Date.parse(fetchedAt) > MAX_FORECAST_AGE_H * 3600_000,
+    stale: isStale(fetchedAt),
   };
   const noStars = { ...base, stars: null, windows: [] };
 
@@ -115,20 +130,24 @@ export function rateNow(
 }
 
 
-// Every forecast hour rated for a place (Today's strip and week bars). Without percentiles or species the
-// stars are null and only the main-forecast danger is set.
+// Every forecast hour rated for a place (strip, week bars, Day detail). `dangerous` follows the one
+// simple-ui §Safety display rule (hourDanger; main forecast only without members). Without percentiles
+// or species the stars are null.
 export function rateAllHours(
   hours: Hour[],
   where: Where,
   species: Species[] | null,
   cells: Cell[] | null,
   percentiles: PercentilesFile | null,
+  members: Hour[][] | null = null,
 ): RatedHour[] {
   const cell = nearestCell(cells ?? [], where.lat, where.lon);
   const place = placeFor(where, cell);
   const pct = cell && percentiles?.cells[cell.id];
-  if (pct && species?.length) return rateHours(hours, place, species, pct);
-  return hours.map((h) => ({ time: h.time, percentile: null, stars: null, dangerous: dangerAt(h, place.structure).dangerous, contributions: {} }));
+  const rated: RatedHour[] = pct && species?.length
+    ? rateHours(hours, place, species, pct)
+    : hours.map((h) => ({ time: h.time, percentile: null, stars: null, dangerous: false, contributions: {} }));
+  return rated.map((r, i) => ({ ...r, dangerous: hourDanger(hours, members, i, place.structure) === 'danger' }));
 }
 
 // S-10 item 8: species in season this month (season ≥ 0.6), best placed first by their star

@@ -50,7 +50,7 @@
           [attr.aria-label]="'species.choose' | translate">
           <mat-option value="">{{ 'species.any' | translate }}</mat-option>
           @for (sp of speciesOptions(); track sp.id) {
-            <mat-option [value]="sp.id">{{ speciesName(sp) }}</mat-option>
+            <mat-option [value]="sp.id">{{ name(sp) }}</mat-option>
           }
         </mat-select>
         <button mat-icon-button (click)="load()" [attr.aria-label]="'today.refresh' | translate">
@@ -121,9 +121,9 @@
           </div>
           @for (r of nearby(); track r.spot.id) {
             <a class="spot" [routerLink]="['/spots', r.spot.id]">
-              <i class="dot" [class]="'dot ' + (r.stars ? 'score-' + r.stars : 'score-none')" aria-hidden="true"></i>
+              <i class="dot" [class]="scoreClass(r.danger, r.stars)" aria-hidden="true"></i>
               <span class="main">
-                <span class="sb-title-small">{{ spotName(r.spot) }}</span>
+                <span class="sb-title-small">{{ name(r.spot) }}</span>
                 <span class="sb-body-small muted num">{{ 'structure.' + r.spot.structure | translate }} · {{ r.distanceKm.toFixed(0) }} km</span>
               </span>
               @if (r.stars) {

@@ -1,4 +1,4 @@
-import { hourDanger, rateNow } from './rate-now';
+import { hourDanger, isDangerDay, rateAllHours, rateNow, safeRunStart } from './rate-now';
 import type { Hour } from '../score/model';
 
 const NOW = Date.parse('2026-12-05T08:00:00Z'); // 09:00 in Tunis
@@ -70,5 +70,30 @@ describe('hourDanger', () => {
     const calm = members(base, 0).map((m) => m.map((h) => ({ ...h, gustKmh: 20 })));
     expect(hourDanger(base, calm, 0, 'rocks')).toBe('danger');
     expect(hourDanger(hours(), null, 0, 'rocks')).toBe('none');
+  });
+});
+
+// simple-ui §Safety display: one rule for "3 safe hours in a row" and danger days
+describe('safeRunStart and isDangerDay', () => {
+  it('finds the first 3 safe hours in a row from a start index', () => {
+    expect(safeRunStart([true, false, false, false])).toBe(1);
+    expect(safeRunStart([false, false, false, true, false, false, false], 1)).toBe(4);
+    expect(safeRunStart([false, false, true])).toBe(-1);
+  });
+
+  it('a day is danger only when some hour is and no safe run exists', () => {
+    expect(isDangerDay([true, false, true, false])).toBe(true);
+    expect(isDangerDay([true, false, false, false])).toBe(false);
+    expect(isDangerDay([false, false])).toBe(false);
+  });
+});
+
+// The strip, week bars and Day detail read one danger flag, ensemble included (simple-ui §Safety display)
+describe('rateAllHours', () => {
+  it('marks an hour dangerous when 30 % or more of the members are, even with a calm main forecast', () => {
+    const base = hours();
+    expect(rateAllHours(base, where, null, null, null, members(base, 20)).every((r) => r.dangerous)).toBe(true);
+    expect(rateAllHours(base, where, null, null, null, members(base, 5)).some((r) => r.dangerous)).toBe(false);
+    expect(rateAllHours(hours(() => 50), where, null, null, null).every((r) => r.dangerous)).toBe(true);
   });
 });

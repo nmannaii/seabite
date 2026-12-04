@@ -5,10 +5,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { localTiles } from '../../data/offline-maps';
 import { type Spot, type TilesName, loadStatic, tileEntry } from '../../data/static-data';
-import { GOVERNORATES, getPlace } from '../../data/location';
+import { GOVERNORATES, type PlaceChoice, getPlace, governorateId, governoratePlace } from '../../data/location';
 import { setSetting } from '../../data/settings';
 import { type Lang, currentTheme, currentLang } from '../../i18n';
 import { starsFromPercentile } from '../../score/stars';
+import { scoreClass } from '../../shared/hour-strip';
 import { StarsRow } from '../../shared/stars';
 import { type RankingData, loadRankingData, nearbyRanked } from './ranking';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
@@ -35,6 +36,7 @@ export class SpotsScreen {
   protected readonly ranked = signal<{ spot: Spot; distanceKm: number; stars: number; danger: boolean }[]>([]);
   protected readonly noPlace = signal(false);
   protected readonly placeId = signal<string | null>(null);
+  protected readonly scoreClass = scoreClass;
   protected readonly sheetOpen = signal(false);
   private centre: { lat: number; lon: number } | null = null;
   private data: RankingData = { species: null, cells: null, percentiles: null };
@@ -55,10 +57,10 @@ export class SpotsScreen {
     await this.useCentre(place);
   }
 
-  private async useCentre(place: { lat: number; lon: number; label?: string } | null) {
+  private async useCentre(place: PlaceChoice | null) {
     this.centre = place;
     this.noPlace.set(!place);
-    this.placeId.set(place?.label?.match(/^gov\.(.+)$/)?.[1] ?? null);
+    this.placeId.set(governorateId(place));
     if (!place) return;
     const ranked = await nearbyRanked(this.spots(), place, this.radiusKm, 0, this.data);
     // Danger spots last, labelled (simple-ui §Map); otherwise the ranking order.
@@ -69,12 +71,15 @@ export class SpotsScreen {
   // The same place choice as Today: saved, then the map flies there and the list reloads.
   protected async choosePlace(id: string) {
     await setSetting('place', id);
-    await this.recentre();
+    await this.centreOn(governoratePlace(id)); // the picked place, not GPS
   }
 
   // "My location": GPS when allowed, else the saved governorate.
   protected async recentre() {
-    const place = await getPlace();
+    await this.centreOn(await getPlace());
+  }
+
+  private async centreOn(place: PlaceChoice | null) {
     await this.useCentre(place);
     if (place) this.map?.flyTo({ center: [place.lon, place.lat], zoom: 10 });
   }

@@ -45,3 +45,41 @@ textarea {
 .score-5 { background: var(--sb-score-5); }
 .score-none { background: var(--sb-surface-container-high); }
 .score-danger { background: repeating-linear-gradient(135deg, var(--sb-error) 0 4px, var(--sb-error-container) 4px 8px); }
+
+// Three condition tiles: Today and Spot (simple-ui §Today item 4)
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--sb-radius-l);
+  background: var(--sb-surface-container);
+
+  .k,
+  .sub {
+    color: var(--sb-on-surface-variant);
+  }
+
+  .v {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+
+  .sub {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+  }
+
+  .arrow {
+    font-size: 16px;
+  }
+}

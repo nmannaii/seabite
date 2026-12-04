@@ -38,36 +38,6 @@ p {
   }
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: var(--sb-radius-l);
-  background: var(--sb-surface-container);
-
-  .k,
-  .sub {
-    color: var(--sb-on-surface-variant);
-  }
-
-  .v {
-    font-size: 22px;
-    line-height: 28px;
-    font-weight: 500;
-  }
-
-  .sub {
-    font-size: 12px;
-  }
-}
-
 .rows {
   display: flex;
   flex-direction: column;

@@ -34,7 +34,7 @@
     @for (r of ranked(); track r.spot.id) {
       <li>
         <a [routerLink]="['/spots', r.spot.id]">
-          <i class="dot" [class]="'dot ' + (r.danger ? 'score-danger' : 'score-' + r.stars)" aria-hidden="true"></i>
+          <i class="dot" [class]="scoreClass(r.danger, r.stars)" aria-hidden="true"></i>
           <span class="name sb-body-large">{{ name(r.spot) }}</span>
           <span class="meta sb-body-small muted">
             {{ 'structure.' + r.spot.structure | translate }} · <span class="num">{{ r.distanceKm.toFixed(0) }} km</span>

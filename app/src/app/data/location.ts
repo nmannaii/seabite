@@ -20,14 +20,23 @@ export const GOVERNORATES: { id: string; lat: number; lon: number }[] = [
   { id: 'medenine', lat: 33.88, lon: 10.87 }, // Djerba, Houmt Souk
 ];
 
+// The governorate id of a chosen place, or null when the place comes from GPS.
+export function governorateId(place: PlaceChoice | null): string | null {
+  return place?.label.match(/^gov\.(.+)$/)?.[1] ?? null;
+}
+
+// The place for a governorate the user picked.
+export function governoratePlace(id: string): PlaceChoice | null {
+  const gov = GOVERNORATES.find((g) => g.id === id);
+  return gov ? { lat: gov.lat, lon: gov.lon, label: `gov.${gov.id}` } : null;
+}
+
 // GPS first; if refused or unavailable, the governorate saved in settings; else null (the screen asks).
 export async function getPlace(): Promise<PlaceChoice | null> {
   try {
     const { coords } = await Geolocation.getCurrentPosition({ timeout: 10_000, maximumAge: 10 * 60_000 });
     return { lat: coords.latitude, lon: coords.longitude, label: 'place.here' };
   } catch {
-    const id = await getSetting<string | null>('place', null);
-    const gov = GOVERNORATES.find((g) => g.id === id);
-    return gov ? { lat: gov.lat, lon: gov.lon, label: `gov.${gov.id}` } : null;
+    return governoratePlace(await getSetting<string>('place', ''));
   }
 }

@@ -26,6 +26,11 @@ export function formatAge(iso: string, now: Date, lang: Lang): string {
   return rtf.format(-Math.round(minutes / 1440), 'day');
 }
 
+// Weekday in Tunis time: "Sat" (short) or "Saturday" (long), Western digits as everywhere.
+export function formatWeekday(iso: string, lang: Lang, style: 'short' | 'long' = 'short'): string {
+  return new Intl.DateTimeFormat(`${lang}-TN-u-nu-latn`, { timeZone: TUNIS, weekday: style }).format(new Date(iso));
+}
+
 export type WindUnit = 'kmh' | 'kn';
 
 export function formatWind(kmh: number, unit: WindUnit): string {

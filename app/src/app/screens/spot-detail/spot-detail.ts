@@ -13,13 +13,13 @@ import { getPlace } from '../../data/location';
 import { getSetting } from '../../data/settings';
 import { type WindUnit, formatWind } from '../../format';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
-import { type Lang, currentLang } from '../../i18n';
+import { currentLang } from '../../i18n';
 import type { Hour, Species } from '../../score/model';
 import type { RatedHour } from '../../score/rate';
 import { distanceKm } from '../../score/rank';
 import { AnswerCard } from '../../shared/answer-card';
-import { HourStrip, type StripHour } from '../../shared/hour-strip';
-import { type NowRating, hourDanger, hourIndex, rateAllHours, rateNow } from '../../shared/rate-now';
+import { HourStrip, stripHours } from '../../shared/hour-strip';
+import { type NowRating, hourIndex, rateAllHours, rateNow } from '../../shared/rate-now';
 
 const COMPASS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 
@@ -50,7 +50,6 @@ export class SpotDetailScreen implements OnInit {
   protected readonly conditions = signal<Conditions | null>(null);
   protected readonly windUnit = signal<WindUnit>('kmh');
   protected readonly distance = signal<number | null>(null); // km from the user's place, when known
-  private readonly members = signal<Hour[][] | null>(null);
   private readonly rated = signal<RatedHour[]>([]);
 
   // The forecast hour closest to now.
@@ -60,16 +59,10 @@ export class SpotDetailScreen implements OnInit {
   });
 
   // Next 24 hours, danger by the spot's own structure (simple-ui §Safety display).
-  protected readonly strip = computed<StripHour[]>(() => {
+  protected readonly strip = computed(() => {
     const hours = this.conditions()?.hours ?? [];
-    const spot = this.spot();
     const i = hours.indexOf(this.now());
-    if (!spot || i < 0) return [];
-    return hours.slice(i, i + 24).map((h, k) => ({
-      time: h.time, windKmh: h.windKmh, gustKmh: h.gustKmh, hsM: h.hsM,
-      stars: this.rated()[i + k]?.stars ?? null,
-      danger: hourDanger(hours, this.members(), i + k, spot.structure) === 'danger',
-    }));
+    return i < 0 ? [] : stripHours(hours, this.rated(), i);
   });
   protected readonly alertStars = signal(0); // 0 = not saved
   protected readonly alertDenied = signal(false);
@@ -86,10 +79,13 @@ export class SpotDetailScreen implements OnInit {
       this.state.set('missing');
       return;
     }
-    this.alertStars.set((await alertFor(spot.id))?.minStars ?? 0);
-    this.windUnit.set(await getSetting<WindUnit>('windUnit', 'kmh'));
-    const place = await getPlace();
-    this.distance.set(place ? distanceKm(place, spot) : null);
+    // The distance waits for GPS (up to 10 s); nothing else waits for it.
+    getPlace().then((place) => this.distance.set(place ? distanceKm(place, spot) : null));
+    const [alert, windUnit, speciesId] = await Promise.all([
+      alertFor(spot.id), getSetting<WindUnit>('windUnit', 'kmh'), getSetting<string>('speciesId', ''),
+    ]);
+    this.alertStars.set(alert?.minStars ?? 0);
+    this.windUnit.set(windUnit);
     // Inside a protected area: no stars at all (CLAUDE.md, protected areas always excluded).
     if (!spot.restricted) {
       const conditions = await fetchConditions(spot.lat, spot.lon);
@@ -103,10 +99,8 @@ export class SpotDetailScreen implements OnInit {
           personalCoefficients(),
         ]);
         // The saved species choice, as on Today (simple-ui §Today item 1)
-        const id = await getSetting<string>('speciesId', '');
-        const chosen = id ? (species ?? []).filter((sp) => sp.id === id) : species;
-        this.members.set(members);
-        this.rated.set(rateAllHours(conditions.hours, spot, chosen, cells, percentiles));
+        const chosen = speciesId ? (species ?? []).filter((sp) => sp.id === speciesId) : species;
+        this.rated.set(rateAllHours(conditions.hours, spot, chosen, cells, percentiles, members));
         this.rating.set(rateNow(conditions.hours, conditions.fetchedAt, spot, chosen, cells, percentiles, members, personal));
       }
     }

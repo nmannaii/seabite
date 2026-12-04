@@ -3,7 +3,7 @@ import type { Hour, Structure } from './model.ts';
 
 export type DangerCause = 'gust' | 'waves' | 'storm';
 
-const MAX_GUST_KMH = 45;
+export const MAX_GUST_KMH = 45;
 const MAX_HS_ROCKS_M = 1.8; // on rocks and jetties
 const MAX_HS_LONG_SWELL_M = 1.0; // on rocks and jetties when the peak period is ≥ 10 s
 const LONG_SWELL_PERIOD_S = 10;

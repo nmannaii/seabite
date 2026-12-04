@@ -4,7 +4,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
-import { GOVERNORATES, type PlaceChoice, getPlace } from '../../data/location';
+import { GOVERNORATES, type PlaceChoice, getPlace, governorateId } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
 import { type Session, openSession, personalCoefficients } from '../../data/sessions';
 import { type WindUnit, formatAge, formatStamp, formatTime, formatWind } from '../../format';
@@ -12,12 +12,12 @@ import { type Lang, currentLang } from '../../i18n';
 import { fetchEnsemble } from '../../data/ensemble';
 import { type Cell, type PercentilesFile, type Spot, loadStatic } from '../../data/static-data';
 import { moonFraction, sunTimes } from '../../score/astro';
-import type { Hour, Species } from '../../score/model';
+import type { CovKey, Hour, Species } from '../../score/model';
 import type { RatedHour } from '../../score/rate';
 import { starsFromPercentile } from '../../score/stars';
 import { AnswerCard } from '../../shared/answer-card';
-import { HourStrip, type StripHour } from '../../shared/hour-strip';
-import { type NowRating, hourDanger, hourIndex, inSeasonNow, placeFor, rateAllHours, rateNow } from '../../shared/rate-now';
+import { HourStrip, scoreClass, stripHours } from '../../shared/hour-strip';
+import { type NowRating, hourIndex, inSeasonNow, rateAllHours, rateNow } from '../../shared/rate-now';
 import { StarsRow } from '../../shared/stars';
 import { WeekBars, dayBars } from './week-bars';
 import { nearbyRanked } from '../spots/ranking';
@@ -45,9 +45,14 @@ export class TodayScreen {
   protected readonly session = signal<Session | null>(null);
   protected readonly speciesId = signal(''); // '' = any fish
   protected readonly speciesOptions = signal<Species[]>([]); // in season first (simple-ui §Today item 1)
-  protected readonly nearby = signal<{ spot: Spot; distanceKm: number; stars: number }[]>([]);
-  private readonly members = signal<Hour[][] | null>(null);
+  protected readonly nearby = signal<{ spot: Spot; distanceKm: number; danger: boolean; stars: number | null }[]>([]);
   private readonly rated = signal<RatedHour[]>([]);
+  protected readonly scoreClass = scoreClass;
+  // Loaded once; a species change only rates again (no new fetch).
+  private data: {
+    species: Species[] | null; cells: Cell[] | null; percentiles: PercentilesFile | null;
+    members: Hour[][] | null; personal: Record<CovKey, number> | null;
+  } | null = null;
 
   // Resolves when the first load is done (tests wait on it).
   readonly loaded = this.load();
@@ -58,22 +63,15 @@ export class TodayScreen {
     return hours[hourIndex(hours, Date.now())];
   });
 
-  // Next 24 hours for the strip; danger by the simple-ui §Safety display rule (rocks: a place is not a spot).
-  protected readonly strip = computed<StripHour[]>(() => {
+  // Next 24 hours for the strip (a place is not a spot: rocks limits, simple-ui §Safety display).
+  protected readonly strip = computed(() => {
     const hours = this.conditions()?.hours ?? [];
     const i = hours.indexOf(this.now());
-    if (i < 0) return [];
-    const structure = placeFor(this.place() ?? { lat: 0, lon: 0 }, null).structure;
-    return hours.slice(i, i + 24).map((h, k) => ({
-      time: h.time, windKmh: h.windKmh, gustKmh: h.gustKmh, hsM: h.hsM,
-      stars: this.rated()[i + k]?.stars ?? null,
-      danger: hourDanger(hours, this.members(), i + k, structure) === 'danger',
-    }));
+    return i < 0 ? [] : stripHours(hours, this.rated(), i);
   });
 
   protected readonly week = computed(() => dayBars(this.rated()));
-  // The chosen governorate's id, or null when the place comes from GPS.
-  protected readonly placeId = computed(() => this.place()?.label.match(/^gov\.(.+)$/)?.[1] ?? null);
+  protected readonly placeId = computed(() => governorateId(this.place()));
 
   // Tide: null = no sea-level data for this place (never a made-up curve, finding F-30)
   protected readonly tide = computed(() => {
@@ -93,9 +91,12 @@ export class TodayScreen {
 
   protected async load(): Promise<void> {
     this.state.set('loading');
-    this.windUnit.set(await getSetting<WindUnit>('windUnit', 'kmh'));
-    this.session.set(await openSession());
-    const place = await getPlace();
+    const [windUnit, session, speciesId, place] = await Promise.all([
+      getSetting<WindUnit>('windUnit', 'kmh'), openSession(), getSetting<string>('speciesId', ''), getPlace(),
+    ]);
+    this.windUnit.set(windUnit);
+    this.session.set(session);
+    this.speciesId.set(speciesId);
     this.place.set(place);
     if (!place) {
       this.state.set('pick-place');
@@ -112,20 +113,27 @@ export class TodayScreen {
         loadStatic<Spot[]>('spots'),
         personalCoefficients(),
       ]);
-      // One saved species choice drives the card, strip and week; best spots always use any fish.
-      const id = await getSetting<string>('speciesId', '');
-      const chosen = id ? (species ?? []).filter((s) => s.id === id) : species;
-      this.speciesId.set(id);
-      this.members.set(members);
-      this.rating.set(rateNow(conditions.hours, conditions.fetchedAt, place, chosen, cells, percentiles, members, personal));
-      this.rated.set(rateAllHours(conditions.hours, place, chosen, cells, percentiles));
+      this.data = { species, cells, percentiles, members, personal };
+      this.rate();
       const inSeason = inSeasonNow(conditions.hours, place, species, cells, percentiles).map((f) => f.species);
       this.speciesOptions.set([...inSeason, ...(species ?? []).filter((s) => !inSeason.includes(s))]);
       // The 3 best spots within 25 km today
       const ranked = await nearbyRanked(spots ?? [], place, 25, 0, { species, cells, percentiles });
-      this.nearby.set(ranked.slice(0, 3).map((r) => ({ ...r, stars: r.percentile > 0 ? starsFromPercentile(r.percentile) : 0 })));
+      this.nearby.set(ranked.slice(0, 3).map((r) => ({ ...r, stars: r.danger ? null : starsFromPercentile(r.percentile) })));
     }
     this.state.set(conditions ? 'ready' : 'unavailable');
+  }
+
+  // One saved species choice drives the card, strip and week; best spots always use any fish.
+  private rate() {
+    const place = this.place();
+    const conditions = this.conditions();
+    if (!place || !conditions || !this.data) return;
+    const { species, cells, percentiles, members, personal } = this.data;
+    const id = this.speciesId();
+    const chosen = id ? (species ?? []).filter((s) => s.id === id) : species;
+    this.rating.set(rateNow(conditions.hours, conditions.fetchedAt, place, chosen, cells, percentiles, members, personal));
+    this.rated.set(rateAllHours(conditions.hours, place, chosen, cells, percentiles, members));
   }
 
   protected async choosePlace(id: string) {
@@ -134,8 +142,9 @@ export class TodayScreen {
   }
 
   protected async chooseSpecies(id: string) {
+    this.speciesId.set(id);
+    this.rate();
     await setSetting('speciesId', id);
-    await this.load();
   }
 
   // A week bar opens Day detail for that day.
@@ -144,11 +153,8 @@ export class TodayScreen {
     if (p) this.router.navigate(['/forecast'], { queryParams: { lat: p.lat, lon: p.lon, day } });
   }
 
-  protected speciesName(s: Species) {
-    return s.names[this.lang];
-  }
-  protected spotName(s: Spot) {
-    return s.names[this.lang];
+  protected name(x: Species | Spot) {
+    return x.names[this.lang];
   }
   protected get lang(): Lang {
     return currentLang(this.translate);
