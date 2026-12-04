@@ -16,10 +16,10 @@ const SPECIES = [
   fish('cuttlefish', 'cephalopod', { min: 12, prefMin: 18, prefMax: 26, max: 30 }),
 ];
 
-async function render(gustDay3 = false, species = '') {
+// gust(i): gust at fixture hour i (UTC, from 2 Dec 00:00); default calm (≤ 40 km/h).
+async function render(opts: { gust?: (i: number) => number; species?: string; day?: string } = {}) {
   const weather = structuredClone(forecast);
-  if (gustDay3) weather.hourly.wind_gusts_10m = weather.hourly.wind_gusts_10m.map((g, i) => (i >= 72 && i < 96 ? 60 : Math.min(g, 40)));
-  else weather.hourly.wind_gusts_10m = weather.hourly.wind_gusts_10m.map((g) => Math.min(g, 40));
+  weather.hourly.wind_gusts_10m = weather.hourly.wind_gusts_10m.map((g, i) => opts.gust?.(i) ?? Math.min(g, 40));
   const calm = structuredClone(marine);
   calm.hourly.wave_height = calm.hourly.wave_height.map((h) => Math.min(h, 1));
   vi.stubGlobal('fetch', async (url: string) =>
@@ -32,7 +32,8 @@ async function render(gustDay3 = false, species = '') {
   const fixture = TestBed.createComponent(ForecastScreen);
   fixture.componentRef.setInput('lat', '36.85');
   fixture.componentRef.setInput('lon', '11.1');
-  fixture.componentRef.setInput('species', species);
+  fixture.componentRef.setInput('species', opts.species ?? '');
+  if (opts.day) fixture.componentRef.setInput('day', opts.day);
   await fixture.componentInstance.load();
   fixture.detectChanges();
   await fixture.whenStable();
@@ -51,30 +52,44 @@ describe('Forecast', () => {
     ]);
   });
 
-  it('shows 7 day cards', async () => {
+  it('shows 7 day chips and opens the day given in the link', async () => {
+    const { el } = await render({ day: '2' });
+    const days = el.querySelectorAll('.day');
+    expect(days.length).toBe(7);
+    expect(days[2].classList).toContain('selected');
+  });
+
+  // simple-ui §Day detail: the same hour strip as Today, for that day's 24 hours
+  it('shows the chosen day as an hour strip, not a chart or a table', async () => {
+    const { el } = await render({ day: '1' });
+    expect(el.querySelectorAll('app-hour-strip .cell').length).toBe(24);
+    expect(el.querySelector('table')).toBeNull();
+    expect(el.querySelector('app-answer-card')).not.toBeNull();
+  });
+
+  it('chooses the species from a list, not 13 chips', async () => {
     const { el } = await render();
-    expect(el.querySelectorAll('.day').length).toBe(7);
-  });
-
-  it('a day with a dangerous hour shows the warning and no stars', async () => {
-    const { el } = await render(true);
-    const dangerous = [...el.querySelectorAll('.day')].filter((d) => d.querySelector('.warn'));
-    expect(dangerous.length).toBeGreaterThanOrEqual(1);
-    for (const d of dangerous) expect(d.querySelector('.mini-stars')).toBeNull();
-  });
-
-  it('selecting a day shows its 24 hours', async () => {
-    const { el, fixture } = await render();
-    (el.querySelectorAll('.day')[1] as HTMLElement).click();
-    fixture.detectChanges();
-    expect(el.querySelectorAll('.hours tbody tr').length).toBe(24);
+    expect(el.querySelector('mat-chip-option')).toBeNull();
+    expect(el.querySelector('mat-select')).not.toBeNull();
   });
 
   it('the species filter changes the stars', async () => {
-    const a = (await render(false, 'bass')).fixture.componentInstance;
+    const a = (await render({ species: 'bass' })).fixture.componentInstance;
     TestBed.resetTestingModule();
-    const b = (await render(false, 'cuttlefish')).fixture.componentInstance;
+    const b = (await render({ species: 'cuttlefish' })).fixture.componentInstance;
     expect(a.allStars()).not.toEqual(b.allStars());
+  });
+
+  // 5 December in Tunis = fixture hours 71–94
+  it('a day with no safe 3 hours says "Don\'t fish now" and hatches its hours', async () => {
+    const { el } = await render({ day: '3', gust: (i) => (i >= 72 && i < 96 ? 60 : 30) });
+    expect(el.querySelector('app-answer-card')?.textContent).toContain("Don't fish now");
+    expect(el.querySelector('app-hour-strip .score-danger')).not.toBeNull();
+  });
+
+  it('a day dangerous only from 02:00 to 04:00 still has stars', async () => {
+    const { el } = await render({ day: '3', gust: (i) => (i >= 73 && i <= 75 ? 60 : 30) });
+    expect(el.querySelector('app-answer-card app-stars')).not.toBeNull();
   });
 
   it('says the numbers are from the offline copy, with their date (Review Focus 1)', async () => {
