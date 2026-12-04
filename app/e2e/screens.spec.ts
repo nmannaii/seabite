@@ -49,8 +49,9 @@ test.describe('Map', () => {
   test('the peeking sheet shows its title, at least two spots and the credits line', async ({ page }) => {
     await mockApp(page);
     await page.goto('/spots');
-    const sheet = (await page.locator('.sheet').boundingBox())!;
     await expect(page.locator('.sheet li').nth(1)).toBeVisible();
+    await expect(page.locator('.sheet')).toHaveCSS('max-height', '220px'); // peeking, list loaded
+    const sheet = (await page.locator('.sheet').boundingBox())!;
     for (const s of ['.sheet h2', '.sheet .foot', '.sheet li:nth-child(2)']) {
       const box = (await page.locator(s).boundingBox())!;
       expect(box.y, s).toBeGreaterThanOrEqual(sheet.y);
