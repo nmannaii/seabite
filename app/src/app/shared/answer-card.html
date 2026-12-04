@@ -34,6 +34,10 @@
           <button mat-button (click)="showWhy.set(!showWhy())">{{ 'stars.why' | translate }}</button>
         }
       </div>
+      <!-- One line naming the main reasons (simple-ui §Today item 3); "Why?" lists them all -->
+      @if (st.why.length && !showWhy()) {
+        <p class="reason sb-body-medium">{{ st.why[0] | translate }}@if (st.why[1]) { · {{ st.why[1] | translate }} }</p>
+      }
       @if (showWhy()) {
         <ul class="why sb-body-medium">
           @for (key of st.why; track key) {

@@ -9,6 +9,13 @@ p {
   margin: 0;
 }
 
+.title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: -12px; // the arrow lines up with the page edge, as in an M3 top bar
+}
+
 .muted {
   color: var(--sb-on-surface-variant);
 }
@@ -68,4 +75,9 @@ p {
   p {
     margin: 8px 0;
   }
+}
+
+// "Go to" chevrons point the reading direction: left in Arabic.
+:host-context([dir='rtl']) .chevron {
+  transform: scaleX(-1);
 }

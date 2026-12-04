@@ -75,7 +75,7 @@ export class HourStrip {
   protected readonly scoreClass = scoreClass;
   protected readonly anyDanger = computed(() => this.hours().some((h) => h.danger));
   // Label column, then one column per hour; about eight hours fit on a phone, the rest scroll.
-  protected readonly columns = computed(() => `44px repeat(${this.hours().length}, minmax(36px, 1fr))`);
+  protected readonly columns = computed(() => `44px repeat(${this.hours().length}, minmax(42px, 1fr))`);
 
   protected hourOf(iso: string) {
     return formatTime(iso, 'en').slice(0, 2);

@@ -7,10 +7,11 @@
 .top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
+  margin-inline-start: -12px; // the back arrow lines up with the page edge, as in an M3 top bar
 
   h1 {
+    flex: 1;
     margin: 0;
   }
 
@@ -21,10 +22,6 @@
     border: 1px solid var(--sb-outline-variant);
     border-radius: var(--sb-radius-s);
   }
-}
-
-.muted {
-  color: var(--sb-on-surface-variant);
 }
 
 .offline {
@@ -47,7 +44,7 @@
 
 .day {
   flex: 0 0 auto;
-  height: 32px;
+  height: 40px; // touch target (M3 minimum 40 px visible)
   padding: 0 12px;
   border: 1px solid var(--sb-outline-variant);
   border-radius: var(--sb-radius-s);
@@ -63,8 +60,15 @@
 }
 
 .more summary {
+  display: flex; // also hides the browser's ▶ marker, as on Today
+  justify-content: space-between;
+  gap: 8px;
   padding: 12px 0;
   cursor: pointer;
+}
+
+.muted {
+  color: var(--sb-on-surface-variant);
 }
 
 .events {

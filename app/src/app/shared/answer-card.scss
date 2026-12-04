@@ -71,3 +71,10 @@
   background: var(--sb-tertiary-container);
   color: var(--sb-on-tertiary-container);
 }
+
+// One line: cut with "…" rather than wrap (the full list is behind "Why?")
+.reason {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -18,6 +18,7 @@ import type { Hour, Species } from '../../score/model';
 import type { RatedHour } from '../../score/rate';
 import { distanceKm } from '../../score/rank';
 import { AnswerCard } from '../../shared/answer-card';
+import { BackButton } from '../../shared/back-button';
 import { HourStrip, stripHours } from '../../shared/hour-strip';
 import { type NowRating, hourIndex, rateAllHours, rateNow } from '../../shared/rate-now';
 
@@ -36,7 +37,7 @@ export function windRelative(windFromDeg: number, shoreNormalDeg: number | null)
 // this week, alert, rules, correction. Route /spots/:id.
 @Component({
   selector: 'app-spot-detail',
-  imports: [AnswerCard, HourStrip, MatButtonModule, RouterLink, TranslatePipe],
+  imports: [AnswerCard, BackButton, HourStrip, MatButtonModule, RouterLink, TranslatePipe],
   templateUrl: './spot-detail.html',
   styleUrl: './spot-detail.scss',
 })

@@ -1,4 +1,5 @@
 <header class="top">
+  <app-back-button />
   @if (current(); as d) {
     <h1 class="sb-title-large">{{ d.label }}</h1>
   }
@@ -42,7 +43,11 @@
 
     @if (sky(); as s) {
       <details class="more">
-        <summary class="sb-body-medium">{{ 'today.tideSunMoon' | translate }}</summary>
+        <!-- One collapsed row with a one-line summary, as on Today -->
+        <summary class="sb-body-medium">
+          <span>{{ 'today.tideSunMoon' | translate }}</span>
+          <span class="num muted sb-body-small">{{ 'sky.sunset' | translate }} {{ time(s.sunset.toISOString()) }} · {{ s.moonPct }} %</span>
+        </summary>
         <ul class="events">
           <li><span>{{ 'sky.sunrise' | translate }}</span><span class="num">{{ time(s.sunrise.toISOString()) }}</span></li>
           <li><span>{{ 'sky.sunset' | translate }}</span><span class="num">{{ time(s.sunset.toISOString()) }}</span></li>

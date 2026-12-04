@@ -3,7 +3,8 @@
     "today": "Aujourd'hui",
     "log": "Carnet",
     "settings": "Réglages",
-    "map": "Carte"
+    "map": "Carte",
+    "back": "Retour"
   },
   "settings": {
     "title": "Réglages",

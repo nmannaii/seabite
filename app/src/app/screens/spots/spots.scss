@@ -47,28 +47,56 @@ p {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 180px;
+  max-height: 220px; // peeks: the title and about two spots
   overflow: hidden;
   padding: 8px 16px 12px;
   border-radius: var(--sb-radius-xl) var(--sb-radius-xl) 0 0;
   background: var(--sb-surface-container-low);
   transition: max-height 0.2s;
+
+  // When the sheet peeks, only the list is cut: the title and the credits line always show.
+  > * {
+    flex-shrink: 0;
+  }
+
+  .ranked {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 .sheet.open {
   max-height: 60%;
   overflow-y: auto;
+
+  .ranked {
+    flex-shrink: 0;
+  }
 }
 
+// The visible bar is 32 × 4 px; the button around it spans the sheet's width, 40 px high, and its lower
+// half sits under the title (tapping the title area also expands the sheet).
 .handle {
-  align-self: center;
-  width: 32px;
-  height: 4px;
+  flex-shrink: 0;
+  height: 40px;
+  margin: -8px 0 -24px;
+  position: relative;
+  z-index: 1; // above the title it overlaps
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  background: var(--sb-outline-variant);
+  background: none;
   cursor: pointer;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 4px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: var(--sb-outline-variant);
+  }
 }
 
 .sec-h {

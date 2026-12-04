@@ -13,6 +13,7 @@ import type { RatedHour } from '../../score/rate';
 import { dangerAt } from '../../score/safety';
 import { bestWindows, starsFromPercentile } from '../../score/stars';
 import { AnswerCard } from '../../shared/answer-card';
+import { BackButton } from '../../shared/back-button';
 import { HourStrip, stripHours } from '../../shared/hour-strip';
 import { type NowRating, isDangerDay, isStale, rateAllHours, safeRunStart } from '../../shared/rate-now';
 import { groupByDay } from '../today/week-bars';
@@ -25,7 +26,7 @@ type Day = { key: string; label: string; rows: Row[] };
 // Main forecast only (no ensemble request, simple-ui §Constraints): a main-forecast hit is danger.
 @Component({
   selector: 'app-forecast',
-  imports: [AnswerCard, HourStrip, MatSelectModule, TranslatePipe],
+  imports: [AnswerCard, BackButton, HourStrip, MatSelectModule, TranslatePipe],
   templateUrl: './forecast.html',
   styleUrl: './forecast.scss',
 })

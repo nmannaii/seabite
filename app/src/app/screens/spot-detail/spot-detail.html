@@ -8,7 +8,10 @@
   @case ('ready') {
     @if (spot(); as s) {
       <header>
-        <h1 class="sb-headline-small">{{ name(s) }}</h1>
+        <div class="title">
+          <app-back-button fallback="/spots" />
+          <h1 class="sb-headline-small">{{ name(s) }}</h1>
+        </div>
         <p class="sb-body-small muted">
           {{ 'structure.' + s.structure | translate }}
           @if (s.shoreNormalDeg !== null) { · {{ 'spot.faces' | translate: { dir: (facing(s.shoreNormalDeg) | translate) } }} }
@@ -35,7 +38,7 @@
             <span class="material-symbols-rounded" aria-hidden="true">directions</span>
             {{ 'spot.navigate' | translate }}
           </a>
-          <a mat-stroked-button class="start" routerLink="/session" [queryParams]="{ spot: s.id, lat: s.lat, lon: s.lon }">
+          <a matButton="tonal" class="start" routerLink="/session" [queryParams]="{ spot: s.id, lat: s.lat, lon: s.lon }">
             <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
             {{ 'spot.startFishing' | translate }}
           </a>
@@ -78,7 +81,7 @@
           <a class="row week" routerLink="/forecast" [queryParams]="{ lat: s.lat, lon: s.lon }">
             <span class="material-symbols-rounded" aria-hidden="true">date_range</span>
             <span class="label">{{ 'week.title' | translate }}</span>
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+            <span class="material-symbols-rounded chevron" aria-hidden="true">chevron_right</span>
           </a>
           <details class="row-details">
             <summary class="row">

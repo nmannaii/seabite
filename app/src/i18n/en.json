@@ -3,7 +3,8 @@
     "today": "Today",
     "log": "Log",
     "settings": "Settings",
-    "map": "Map"
+    "map": "Map",
+    "back": "Back"
   },
   "settings": {
     "title": "Settings",
