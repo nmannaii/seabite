@@ -1,10 +1,11 @@
+// Full-screen map under a place overlay, with a bottom sheet (simple-ui §Map).
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  position: relative;
+  display: block;
+  height: 100%;
+  margin: -16px; // fill the whole page area, edge to edge
 }
 
-h1,
 p {
   margin: 0;
 }
@@ -14,19 +15,69 @@ p {
 }
 
 .map {
-  height: 60vh;
-  border-radius: var(--sb-radius-l);
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
   background: var(--sb-surface-container);
 }
 
+.overlay {
+  position: absolute;
+  inset-inline: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 16px;
+  border-radius: var(--sb-radius-xl);
+  background: var(--sb-surface-container-high);
+
+  .pin {
+    color: var(--sb-primary);
+  }
+
+  .place {
+    flex: 1;
+  }
+}
+
 .sheet {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  max-height: 180px;
+  overflow: hidden;
+  padding: 8px 16px 12px;
+  border-radius: var(--sb-radius-xl) var(--sb-radius-xl) 0 0;
+  background: var(--sb-surface-container-low);
+  transition: max-height 0.2s;
+}
+
+.sheet.open {
+  max-height: 60%;
+  overflow-y: auto;
+}
+
+.handle {
+  align-self: center;
+  width: 32px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--sb-outline-variant);
+  cursor: pointer;
+}
+
+.sec-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 
   h2 {
-    margin: 8px 0 0;
+    margin: 0;
   }
 }
 
@@ -37,20 +88,37 @@ p {
 
   a {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 12px;
     align-items: center;
-    padding: 12px 4px;
+    padding: 8px 0;
     border-bottom: 1px solid var(--sb-outline-variant);
     color: var(--sb-on-surface);
     text-decoration: none;
   }
 
-  .meta {
-    grid-column: 1;
+  .dot {
+    grid-row: 1 / span 2;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
   }
 
-  app-stars {
-    grid-row: 1 / span 2;
+  .meta {
     grid-column: 2;
   }
+
+  app-stars,
+  .danger {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+
+  .danger {
+    color: var(--sb-error);
+  }
+}
+
+.foot {
+  margin-top: 8px;
 }

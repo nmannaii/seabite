@@ -187,7 +187,11 @@
     "radius": "Distance",
     "today": "Aujourd'hui",
     "noPlace": "Choisissez un lieu dans Aujourd'hui pour voir les coins proches.",
-    "none": "Aucun coin dans cette zone."
+    "none": "Aucun coin dans cette zone.",
+    "bestNear": "Les meilleurs près de vous aujourd'hui",
+    "within": "à moins de {{km}} km",
+    "myLocation": "Ma position",
+    "expand": "Voir tous les coins"
   },
   "structure": {
     "pier": "Jetée",

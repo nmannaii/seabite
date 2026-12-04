@@ -1,22 +1,25 @@
 import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { MatChipsModule } from '@angular/material/chips';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { localTiles } from '../../data/offline-maps';
 import { type Spot, type TilesName, loadStatic, tileEntry } from '../../data/static-data';
-import { getPlace } from '../../data/location';
+import { GOVERNORATES, getPlace } from '../../data/location';
+import { setSetting } from '../../data/settings';
 import { type Lang, currentTheme, currentLang } from '../../i18n';
 import { starsFromPercentile } from '../../score/stars';
 import { StarsRow } from '../../shared/stars';
 import { type RankingData, loadRankingData, nearbyRanked } from './ranking';
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { ATTRIBUTION, mapStyle, spotsGeoJson } from './map-data';
 
-// S-20 Spots (plan Tasks 20–21, mockup spec/mockups/04-spots.png): the map (base, depth lines, spots,
-// "no fishing" markers) and the nearby spots ranked for a chosen day and radius. Tap a spot → /spots/:id.
+// Map (simple-ui §Map, mockup spec/mockups/simple/04-map.png): the map fills the screen (base, depth lines,
+// spots, "no fishing" markers; no score colours: that would need a forecast per cell in view), one place
+// choice, and a bottom sheet with the best spots within 25 km today. Tap a spot → /spots/:id.
 @Component({
   selector: 'app-spots',
-  imports: [MatChipsModule, RouterLink, StarsRow, TranslatePipe],
+  imports: [MatButtonModule, MatSelectModule, RouterLink, StarsRow, TranslatePipe],
   templateUrl: './spots.html',
   styleUrl: './spots.scss',
 })
@@ -27,15 +30,15 @@ export class SpotsScreen {
   protected readonly attribution = ATTRIBUTION;
   protected readonly spots = signal<Spot[]>([]);
   protected readonly mapFailed = signal(false);
-  protected readonly radii = [5, 10, 25, 50];
-  protected readonly radius = signal(25);
-  protected readonly dayOffset = signal(0);
-  protected readonly days = Array.from({ length: 7 }, (_, i) => i);
-  protected readonly ranked = signal<{ spot: Spot; distanceKm: number; stars: number }[]>([]);
+  protected readonly governorates = GOVERNORATES;
+  protected readonly radiusKm = 25; // the same list as Today's best spots (request budget, simple-ui §Constraints)
+  protected readonly ranked = signal<{ spot: Spot; distanceKm: number; stars: number; danger: boolean }[]>([]);
   protected readonly noPlace = signal(false);
+  protected readonly placeId = signal<string | null>(null);
+  protected readonly sheetOpen = signal(false);
   private centre: { lat: number; lon: number } | null = null;
   private data: RankingData = { species: null, cells: null, percentiles: null };
-  private rankRequest = 0; // only the newest chip choice may fill the list
+  private map: MapLibreMap | null = null;
   readonly loaded = this.load();
 
   constructor() {
@@ -49,37 +52,35 @@ export class SpotsScreen {
     const [spots, place, data] = await Promise.all([loadStatic<Spot[]>('spots'), getPlace(), loadRankingData()]);
     this.spots.set(spots ?? []);
     this.data = data;
+    await this.useCentre(place);
+  }
+
+  private async useCentre(place: { lat: number; lon: number; label?: string } | null) {
     this.centre = place;
     this.noPlace.set(!place);
-    await this.rank();
+    this.placeId.set(place?.label?.match(/^gov\.(.+)$/)?.[1] ?? null);
+    if (!place) return;
+    const ranked = await nearbyRanked(this.spots(), place, this.radiusKm, 0, this.data);
+    // Danger spots last, labelled (simple-ui §Map); otherwise the ranking order.
+    const sorted = [...ranked.filter((r) => !r.danger), ...ranked.filter((r) => r.danger)];
+    this.ranked.set(sorted.slice(0, 20).map((r) => ({ spot: r.spot, distanceKm: r.distanceKm, danger: r.danger, stars: starsFromPercentile(r.percentile) })));
   }
 
-  async setRadius(km: number) {
-    this.radius.set(km);
-    await this.rank();
+  // The same place choice as Today: saved, then the map flies there and the list reloads.
+  protected async choosePlace(id: string) {
+    await setSetting('place', id);
+    await this.recentre();
   }
 
-  protected async setDay(offset: number) {
-    this.dayOffset.set(offset);
-    await this.rank();
-  }
-
-  private async rank() {
-    if (!this.centre) return;
-    const request = ++this.rankRequest;
-    const ranked = await nearbyRanked(this.spots(), this.centre, this.radius(), this.dayOffset(), this.data);
-    if (request !== this.rankRequest) return; // a newer choice was made meanwhile
-    this.ranked.set(ranked.slice(0, 20).map((r) => ({ spot: r.spot, distanceKm: r.distanceKm, stars: starsFromPercentile(r.percentile) })));
+  // "My location": GPS when allowed, else the saved governorate.
+  protected async recentre() {
+    const place = await getPlace();
+    await this.useCentre(place);
+    if (place) this.map?.flyTo({ center: [place.lon, place.lat], zoom: 10 });
   }
 
   protected name(spot: Spot) {
     return spot.names[this.lang];
-  }
-
-  protected dayLabel(offset: number) {
-    if (offset === 0) return this.translate.instant('spots.today');
-    const date = new Date(Date.now() + offset * 86_400_000);
-    return new Intl.DateTimeFormat(`${this.lang}-TN-u-nu-latn`, { timeZone: 'Africa/Tunis', weekday: 'short' }).format(date);
   }
 
   private get lang(): Lang {
@@ -125,10 +126,11 @@ export class SpotsScreen {
     const map = new Map({
       container: this.mapElement().nativeElement,
       style: mapStyle(dark ? 'dark' : 'light', lang, base, depth),
-      center: [10.2, 35.0], // all of Tunisia's coast
-      zoom: 5.5,
+      center: this.centre ? [this.centre.lon, this.centre.lat] : [10.2, 35.0], // else all of Tunisia's coast
+      zoom: this.centre ? 10 : 5.5,
       attributionControl: false, // credits are shown under the map (ATTRIBUTION)
     });
+    this.map = map;
     map.on('load', () => {
       const { open, restricted } = spotsGeoJson(this.spots(), lang);
       (map.getSource('spots') as GeoJSONSource).setData(open);

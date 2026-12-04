@@ -1,27 +1,30 @@
-<h1 class="sb-title-large">{{ 'spots.title' | translate }}</h1>
-<p class="sb-body-medium muted">{{ 'spots.count' | translate: { count: spots().length } }} · {{ 'spots.openData' | translate }}</p>
-
 <div #map class="map" role="region" [attr.aria-label]="'spots.map' | translate">
   @if (mapFailed()) {
     <p class="sb-body-medium muted">{{ 'spots.noMap' | translate }}</p>
   }
 </div>
-<p class="attribution sb-label-small muted">{{ attribution }}</p>
 
-<!-- Ranked nearby spots (spec 10 §5) -->
-<section class="sheet">
-  <h2 class="sb-title-medium">{{ 'spots.best' | translate }}</h2>
-  <mat-chip-listbox [value]="dayOffset()" (change)="setDay($event.value ?? 0)" [attr.aria-label]="'spots.day' | translate">
-    @for (d of days; track d) {
-      <mat-chip-option [value]="d">{{ dayLabel(d) }}</mat-chip-option>
+<!-- One overlay: the same place choice as Today, plus my location (simple-ui §Map) -->
+<div class="overlay">
+  <span class="material-symbols-rounded pin" aria-hidden="true">near_me</span>
+  <mat-select class="place" [value]="placeId()" (selectionChange)="choosePlace($event.value)" [placeholder]="'place.governorate' | translate"
+    [attr.aria-label]="'place.governorate' | translate">
+    @for (g of governorates; track g.id) {
+      <mat-option [value]="g.id">{{ 'gov.' + g.id | translate }}</mat-option>
     }
-  </mat-chip-listbox>
-  <mat-chip-listbox [value]="radius()" (change)="setRadius($event.value ?? 25)" [attr.aria-label]="'spots.radius' | translate">
-    @for (km of radii; track km) {
-      <mat-chip-option [value]="km"><span class="num">{{ km }} km</span></mat-chip-option>
-    }
-  </mat-chip-listbox>
+  </mat-select>
+  <button mat-icon-button (click)="recentre()" [attr.aria-label]="'spots.myLocation' | translate">
+    <span class="material-symbols-rounded" aria-hidden="true">my_location</span>
+  </button>
+</div>
 
+<!-- Bottom sheet: best spots within 25 km today; tap the handle to expand -->
+<section class="sheet" [class.open]="sheetOpen()">
+  <button class="handle" type="button" (click)="sheetOpen.set(!sheetOpen())" [attr.aria-expanded]="sheetOpen()" [attr.aria-label]="'spots.expand' | translate"></button>
+  <div class="sec-h">
+    <h2 class="sb-title-medium">{{ 'spots.bestNear' | translate }}</h2>
+    <span class="sb-body-small muted num">{{ 'spots.within' | translate: { km: radiusKm } }}</span>
+  </div>
   @if (noPlace()) {
     <p class="sb-body-medium muted">{{ 'spots.noPlace' | translate }}</p>
   } @else if (!ranked().length) {
@@ -31,13 +34,19 @@
     @for (r of ranked(); track r.spot.id) {
       <li>
         <a [routerLink]="['/spots', r.spot.id]">
+          <i class="dot" [class]="'dot ' + (r.danger ? 'score-danger' : 'score-' + r.stars)" aria-hidden="true"></i>
           <span class="name sb-body-large">{{ name(r.spot) }}</span>
           <span class="meta sb-body-small muted">
-            <span class="num">{{ r.distanceKm.toFixed(1) }} km</span> · {{ 'structure.' + r.spot.structure | translate }}
+            {{ 'structure.' + r.spot.structure | translate }} · <span class="num">{{ r.distanceKm.toFixed(0) }} km</span>
           </span>
-          <app-stars [count]="r.stars" />
+          @if (r.danger) {
+            <span class="danger sb-label-large">{{ 'strip.danger' | translate }}</span>
+          } @else {
+            <app-stars [count]="r.stars" />
+          }
         </a>
       </li>
     }
   </ul>
+  <p class="foot sb-label-small muted">{{ 'spots.openData' | translate }} · {{ attribution }}</p>
 </section>

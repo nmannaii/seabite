@@ -50,5 +50,6 @@ export async function bestPercentileByCell(cellIds: string[], dayOffset: number,
 export async function nearbyRanked(spots: Spot[], centre: { lat: number; lon: number }, radiusKm: number, dayOffset: number, data: RankingData) {
   const near = spots.filter((s) => !s.restricted && distanceKm(centre, s) <= radiusKm);
   const best = await bestPercentileByCell([...new Set(near.map((s) => s.cellId))], dayOffset, data);
-  return rankSpots(near, centre, best, radiusKm);
+  // A cell rated 0 had no safe hour that day (simple-ui §Map: danger spots last and labelled).
+  return rankSpots(near, centre, best, radiusKm).map((r) => ({ ...r, danger: best[r.spot.cellId] === 0 }));
 }

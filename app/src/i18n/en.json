@@ -187,7 +187,11 @@
     "radius": "Distance",
     "today": "Today",
     "noPlace": "Choose a place on Today to see spots nearby.",
-    "none": "No spots in this area."
+    "none": "No spots in this area.",
+    "bestNear": "Best near you today",
+    "within": "within {{km}} km",
+    "myLocation": "My location",
+    "expand": "Show all spots"
   },
   "structure": {
     "pier": "Jetty",
