@@ -43,7 +43,9 @@ export function mapStyle(theme: 'light' | 'dark', lang: Lang, baseUrl: string, d
     sources: {
       protomaps: { type: 'vector', url: `pmtiles://${baseUrl}`, attribution: ATTRIBUTION },
       depth: { type: 'vector', url: `pmtiles://${depthUrl}` },
-      spots: { type: 'geojson', data: EMPTY },
+      // Zoomed out, ~1 600 pins would cover the coast: spots within 50 px merge into one bubble with a
+      // count, until zoom 12 where each spot is its own pin.
+      spots: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 50, clusterMaxZoom: 11 },
       restricted: { type: 'geojson', data: EMPTY },
     },
     layers: [
@@ -56,15 +58,39 @@ export function mapStyle(theme: 'light' | 'dark', lang: Lang, baseUrl: string, d
         paint: { 'line-color': role('primary'), 'line-opacity': 0.35, 'line-width': 0.8 },
       },
       {
+        // "No fishing" markers, only once zoomed in to a stretch of coast
         id: 'protected',
         type: 'circle',
         source: 'restricted',
-        paint: { 'circle-radius': 6, 'circle-color': role('error'), 'circle-opacity': 0.6 },
+        minzoom: 9,
+        paint: { 'circle-radius': 6, 'circle-color': role('outline'), 'circle-opacity': 0.8 },
+      },
+      {
+        // A bubble per group of spots, larger for more spots; tapping it zooms in (spots.ts)
+        id: 'spot-clusters',
+        type: 'circle',
+        source: 'spots',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 50, 24],
+          'circle-color': role('primary-container'),
+          'circle-stroke-width': 2,
+          'circle-stroke-color': role('primary'),
+        },
+      },
+      {
+        id: 'spot-count',
+        type: 'symbol',
+        source: 'spots',
+        filter: ['has', 'point_count'],
+        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Medium'], 'text-size': 12 },
+        paint: { 'text-color': role('on-primary-container') },
       },
       {
         id: 'spots',
         type: 'circle',
         source: 'spots',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-radius': 7,
           'circle-color': role('primary'),

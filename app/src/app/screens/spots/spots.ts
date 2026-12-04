@@ -142,6 +142,13 @@ export class SpotsScreen {
       (map.getSource('spots') as GeoJSONSource).setData(open);
       (map.getSource('restricted') as GeoJSONSource).setData(restricted);
     });
+    // A bubble opens on its spots: zoom in to where the group splits.
+    map.on('click', 'spot-clusters', async (e) => {
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const zoom = await (map.getSource('spots') as GeoJSONSource).getClusterExpansionZoom(feature.properties['cluster_id']);
+      map.easeTo({ center: (feature.geometry as { coordinates: [number, number] }).coordinates, zoom });
+    });
     map.on('click', 'spots', (e) => {
       const id = e.features?.[0]?.properties?.['id'];
       if (id) this.router.navigate(['/spots', id]);

@@ -24,6 +24,17 @@ describe('spot map data', () => {
     expect(ids).toContain('protected');
   });
 
+  // Zoomed out, 1 600 pins cover the whole coast: nearby spots merge into one bubble with a count.
+  it('groups nearby spots into counted bubbles until zoomed in; protected markers only up close', () => {
+    const style = mapStyle('light', 'en', 'b', 'd');
+    expect(style.sources['spots']).toMatchObject({ type: 'geojson', cluster: true });
+    const layer = (id: string) => style.layers.find((l) => l.id === id) as any;
+    expect(layer('spot-clusters').filter).toEqual(['has', 'point_count']);
+    expect(layer('spot-count').layout['text-field']).toEqual(['get', 'point_count_abbreviated']);
+    expect(layer('spots').filter).toEqual(['!', ['has', 'point_count']]);
+    expect(layer('protected').minzoom).toBeGreaterThanOrEqual(9);
+  });
+
   it('credits the data sources', () => {
     expect(ATTRIBUTION).toContain('OpenStreetMap');
     expect(ATTRIBUTION).toContain('EMODnet');

@@ -151,7 +151,7 @@
     "openData": "From open data — not checked on site",
     "map": "Map of fishing spots",
     "noMap": "The map is not available yet.",
-    "noPlace": "Choose a place on Today to see spots nearby.",
+    "noPlace": "Choose a place above, or tap My location, to see spots nearby.",
     "none": "No spots in this area.",
     "bestNear": "Best near you today",
     "within": "within {{km}} km",

@@ -151,7 +151,7 @@
     "openData": "Données ouvertes — non vérifiées sur place",
     "map": "Carte des coins de pêche",
     "noMap": "La carte n'est pas encore disponible.",
-    "noPlace": "Choisissez un lieu dans Aujourd'hui pour voir les coins proches.",
+    "noPlace": "Choisissez un lieu ci-dessus, ou touchez Ma position, pour voir les coins proches.",
     "none": "Aucun coin dans cette zone.",
     "bestNear": "Les meilleurs près de vous aujourd'hui",
     "within": "à moins de {{km}} km",
