@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "build:runner": "node scripts/build-runner.mjs"
+    "build:runner": "node scripts/build-runner.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -50,6 +51,7 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@capacitor/cli": "^9.0.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.0",
