@@ -31,6 +31,14 @@ android {
     // Release signing from environment variables (set by .github/workflows/release.yml from secrets).
     // Without them a release build is unsigned; debug builds are not affected.
     signingConfigs {
+        // A fixed debug key in the repo (the standard Android debug key, password "android", not a secret):
+        // every CI build of the test APK (app-latest release) installs over the previous one.
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         release {
             if (System.getenv("SEABITE_KEYSTORE")) {
                 storeFile file(System.getenv("SEABITE_KEYSTORE"))

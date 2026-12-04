@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the app-latest release
     defaults:
       run:
         working-directory: app
@@ -36,6 +38,18 @@ jobs:
       - run: npx cap sync android
       - run: ./gradlew assemblePlayDebug assembleFossDebug
         working-directory: app/android
+      # The test APK on a fixed download link: the "app-latest" pre-release, replaced on every push to main
+      - name: Publish the APK to the app-latest release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/android/app/build/outputs/apk/play/debug/app-play-debug.apk seabite.apk
+          notes="Test build of main at ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Debug-signed: on Android, allow installing from this source."
+          # recreated so its tag follows main; the download link stays the same
+          gh release delete app-latest --yes --cleanup-tag || true
+          gh release create app-latest seabite.apk --prerelease --title "Android app (latest test build)" --notes "$notes" --target "$GITHUB_SHA"
       # debug APKs to install by hand for testing (Actions run page → Artifacts)
       - uses: actions/upload-artifact@v7
         with:
