@@ -211,7 +211,14 @@
     "navigate": "Navigate",
     "correct": "Suggest a correction",
     "correctMail": "by e-mail",
-    "startFishing": "Start fishing here"
+    "startFishing": "Start fishing here",
+    "depthTitle": "Depth",
+    "depthFromShore": "50 m from shore",
+    "wind": {
+      "onshore": "onshore",
+      "offshore": "offshore",
+      "cross": "cross-shore"
+    }
   },
   "dir": {
     "n": "north",

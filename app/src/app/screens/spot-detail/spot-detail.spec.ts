@@ -7,7 +7,7 @@ import { applyLanguage, provideI18n } from '../../i18n';
 import { alertFor } from '../../data/alerts';
 import { db } from '../../data/db';
 import { seedStatic, spot, stubOpenMeteo } from '../../testing/seed';
-import { SpotDetailScreen } from './spot-detail';
+import { SpotDetailScreen, windRelative } from './spot-detail';
 
 vi.mock('@capacitor/background-runner', () => ({
   BackgroundRunner: { dispatchEvent: vi.fn(async () => undefined), requestPermissions: vi.fn(async () => ({ notifications: 'granted' })) },
@@ -31,20 +31,36 @@ describe('Spot detail', () => {
     await seedStatic([spot('a', 36.86, 11.1), spot('mpa', 36.86, 11.11, { restricted: true })]);
   });
 
-  it('shows name, open-data label, depth, orientation, stars and a navigate link', async () => {
+  // simple-ui §Spot
+  it('shows name, open-data label, facing, the answer card, tiles and the hour strip', async () => {
     const el = await render('a');
     expect(el.querySelector('h1')?.textContent).toContain('Spot a');
     expect(el.textContent).toContain('From open data — not checked on site');
-    expect(el.textContent).toContain('6.5 m');
     expect(el.textContent).toContain('Faces east');
-    expect(el.querySelector('.stars')).not.toBeNull();
-    expect(el.querySelector('a.navigate')?.getAttribute('href')).toBe('geo:36.86,11.1?q=36.86,11.1(Spot%20a)');
+    expect(el.querySelector('app-answer-card app-stars')).not.toBeNull();
+    expect(el.querySelectorAll('.tile').length).toBe(3);
+    expect(el.textContent).toContain('6.5 m');
+    expect(el.textContent).toContain('50 m from shore');
+    expect(el.querySelector('app-hour-strip')).not.toBeNull();
+    expect(el.querySelector('app-forecast')).toBeNull();
   });
 
-  it('a spot in a protected area says no fishing and shows no stars', async () => {
+  it('has Navigate and Start fishing, and a This week link to Day detail', async () => {
+    const el = await render('a');
+    const navigate = el.querySelector('a.navigate');
+    expect(navigate?.textContent).toContain('Navigate');
+    expect(navigate?.getAttribute('href')).toContain('openstreetmap.org'); // the PWA; Android uses geo:
+    expect(el.querySelector('a.start')?.textContent).toContain('Start fishing');
+    expect(el.querySelector('a.week')?.getAttribute('href')).toMatch(/^\/forecast\?lat=36.86&lon=11.1/);
+    expect(el.querySelector('.bell')).toBeNull(); // one alert entry point: the collapsed row
+  });
+
+  it('a spot in a protected area says no fishing, with no card, no fishing action and no strip', async () => {
     const el = await render('mpa');
     expect(el.textContent).toContain('Protected area — fishing not allowed');
-    expect(el.querySelector('.stars')).toBeNull();
+    expect(el.querySelector('app-answer-card')).toBeNull();
+    expect(el.querySelector('a.start')).toBeNull();
+    expect(el.querySelector('app-hour-strip')).toBeNull();
   });
 
   it('an unknown id says the spot was not found', async () => {
@@ -89,5 +105,16 @@ describe('Spot detail: correction', () => {
     await vi.waitFor(() => expect(el.textContent).toContain('Notifications are off'));
     expect(await alertFor('a')).toBeNull();
     expect(select.value).toBe('0');
+  });
+});
+
+// The shore normal points out to sea (14 §2.5): wind from that direction blows onshore.
+describe('windRelative', () => {
+  it('names the wind relative to the shore', () => {
+    expect(windRelative(0, 0)).toBe('onshore');
+    expect(windRelative(180, 0)).toBe('offshore');
+    expect(windRelative(90, 0)).toBe('cross');
+    expect(windRelative(350, 20)).toBe('onshore');
+    expect(windRelative(0, null)).toBeNull();
   });
 });

@@ -9,7 +9,12 @@
     @if (spot(); as s) {
       <header>
         <h1 class="sb-headline-small">{{ name(s) }}</h1>
-        <p class="sb-body-small muted">{{ 'structure.' + s.structure | translate }} · {{ 'spots.openData' | translate }}</p>
+        <p class="sb-body-small muted">
+          {{ 'structure.' + s.structure | translate }}
+          @if (s.shoreNormalDeg !== null) { · {{ 'spot.faces' | translate: { dir: (facing(s.shoreNormalDeg) | translate) } }} }
+          @if (distance(); as km) { · <span class="num">{{ km.toFixed(0) }} km</span> }
+          · {{ 'spots.openData' | translate }}
+        </p>
       </header>
 
       @if (s.restricted) {
@@ -17,67 +22,100 @@
           <span class="material-symbols-rounded" aria-hidden="true">block</span>
           <p class="sb-title-small">{{ 'spot.protected' | translate }}</p>
         </section>
-      } @else if (rating(); as r) {
-        <app-now-rating [rating]="r" />
+      } @else {
+        @if (rating(); as r) {
+          @if (now(); as h) {
+            <app-answer-card [rating]="r" title="answer.fishingNow" [now]="h" />
+          }
+        }
+
+        <!-- The two things you do here -->
+        <div class="actions">
+          <a mat-flat-button class="navigate" [href]="navigateUrl(s)">
+            <span class="material-symbols-rounded" aria-hidden="true">directions</span>
+            {{ 'spot.navigate' | translate }}
+          </a>
+          <a mat-stroked-button class="start" routerLink="/session" [queryParams]="{ spot: s.id, lat: s.lat, lon: s.lon }">
+            <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
+            {{ 'spot.startFishing' | translate }}
+          </a>
+        </div>
       }
 
-      <section class="card facts">
-        @if (s.depth50m !== null) {
-          <div>
-            <span class="sb-label-medium muted">{{ 'spot.depth' | translate }}</span>
-            <span class="num sb-title-medium">{{ (-s.depth50m).toFixed(1) }} m</span>
-          </div>
-        }
-        @if (s.shoreNormalDeg !== null) {
-          <div>
-            <span class="sb-label-medium muted">{{ 'spot.orientation' | translate }}</span>
-            <span class="sb-title-medium">{{ 'spot.faces' | translate: { dir: (facing(s.shoreNormalDeg) | translate) } }}</span>
-          </div>
-        }
-      </section>
-
-      @if (!s.restricted) {
-        <section class="card alert-card">
-          <label class="sb-title-small" for="alert">{{ 'alerts.label' | translate }}</label>
-          <select id="alert" class="alert" [value]="'' + alertStars()" (change)="setAlert(s, $any($event.target))">
-            <option value="0">{{ 'alerts.off' | translate }}</option>
-            @for (n of [3, 4, 5]; track n) {
-              <option [value]="'' + n">{{ 'alerts.atLeast' | translate: { n } }}</option>
+      <div class="tiles">
+        @if (now(); as h) {
+          <div class="tile">
+            <span class="k sb-label-medium">{{ 'cond.wind' | translate }}</span>
+            <span class="v num">{{ wind(h.windKmh) }}</span>
+            @if (relative(s, h); as rel) {
+              <span class="sub">{{ rel | translate }}</span>
             }
-          </select>
-          @if (!native) {
-            <p class="sb-body-small muted">{{ 'alerts.androidOnly' | translate }}</p>
-          }
+          </div>
+          <div class="tile">
+            <span class="k sb-label-medium">{{ 'cond.waves' | translate }}</span>
+            <span class="v num">{{ h.hsM === null ? '–' : h.hsM.toFixed(1) + ' m' }}</span>
+            @if (h.periodS !== null) {
+              <span class="sub num">{{ h.periodS.toFixed(0) }} s</span>
+            }
+          </div>
+        }
+        @if (s.depth50m !== null) {
+          <div class="tile">
+            <span class="k sb-label-medium">{{ 'spot.depthTitle' | translate }}</span>
+            <span class="v num">{{ (-s.depth50m).toFixed(1) }} m</span>
+            <span class="sub">{{ 'spot.depthFromShore' | translate }}</span>
+          </div>
+        }
+      </div>
+
+      @if (!s.restricted && strip().length) {
+        <app-hour-strip [hours]="strip()" [windUnit]="windUnit()" [nowFirst]="true" />
+      }
+
+      <!-- Everything else is collapsed -->
+      <div class="rows">
+        @if (!s.restricted) {
+          <a class="row week" routerLink="/forecast" [queryParams]="{ lat: s.lat, lon: s.lon }">
+            <span class="material-symbols-rounded" aria-hidden="true">date_range</span>
+            <span class="label">{{ 'week.title' | translate }}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+          </a>
+          <details class="row-details">
+            <summary class="row">
+              <span class="material-symbols-rounded" aria-hidden="true">notifications</span>
+              <span class="label">{{ 'alerts.label' | translate }}</span>
+              <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+            </summary>
+            <select id="alert" class="alert" [value]="'' + alertStars()" (change)="setAlert(s, $any($event.target))" [attr.aria-label]="'alerts.label' | translate">
+              <option value="0">{{ 'alerts.off' | translate }}</option>
+              @for (n of [3, 4, 5]; track n) {
+                <option [value]="'' + n">{{ 'alerts.atLeast' | translate: { n } }}</option>
+              }
+            </select>
+            @if (!native) {
+              <p class="sb-body-small muted">{{ 'alerts.androidOnly' | translate }}</p>
+            }
+          </details>
           @if (alertDenied()) {
             <p class="sb-body-small error" role="alert">{{ 'alerts.denied' | translate }}</p>
           }
-        </section>
-      }
-
-      <section class="card">
-        <h2 class="sb-title-medium">{{ 'spot.rules' | translate }}</h2>
-        <p class="sb-body-medium">{{ 'spot.rulesText' | translate }}</p>
-      </section>
-
-      @if (!s.restricted) {
-        <a mat-stroked-button routerLink="/session" [queryParams]="{ spot: s.id, lat: s.lat, lon: s.lon }">
-          <span class="material-symbols-rounded" aria-hidden="true">phishing</span>
-          {{ 'spot.startFishing' | translate }}
-        </a>
-      }
-      <a mat-flat-button class="navigate" [href]="navigateUrl(s)">
-        <span class="material-symbols-rounded" aria-hidden="true">directions</span>
-        {{ 'spot.navigate' | translate }}
-      </a>
-
-      <p class="correction sb-body-small">
-        <a [href]="correction(s)" target="_blank" rel="noopener">{{ 'spot.correct' | translate }}</a>
-        · <a [href]="correctionMail(s)">{{ 'spot.correctMail' | translate }}</a>
-      </p>
-
-      @if (!s.restricted) {
-        <app-forecast [lat]="'' + s.lat" [lon]="'' + s.lon" />
-      }
+        }
+        <details class="row-details">
+          <summary class="row">
+            <span class="material-symbols-rounded" aria-hidden="true">gavel</span>
+            <span class="label">{{ 'spot.rules' | translate }}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="sb-body-medium">{{ 'spot.rulesText' | translate }}</p>
+        </details>
+        <p class="row correction">
+          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+          <span class="label">
+            <a [href]="correction(s)" target="_blank" rel="noopener">{{ 'spot.correct' | translate }}</a>
+            · <a [href]="correctionMail(s)">{{ 'spot.correctMail' | translate }}</a>
+          </span>
+        </p>
+      </div>
     }
   }
 }

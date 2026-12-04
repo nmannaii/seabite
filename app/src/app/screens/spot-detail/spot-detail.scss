@@ -1,11 +1,10 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 h1,
-h2,
 p {
   margin: 0;
 }
@@ -14,20 +13,8 @@ p {
   color: var(--sb-on-surface-variant);
 }
 
-.card {
-  padding: 16px;
-  border-radius: var(--sb-radius-l);
-  background: var(--sb-surface-container-low);
-}
-
-.facts {
-  display: flex;
-  gap: 24px;
-
-  div {
-    display: flex;
-    flex-direction: column;
-  }
+.error {
+  color: var(--sb-error);
 }
 
 .banner {
@@ -40,8 +27,75 @@ p {
   color: var(--sb-on-error-container);
 }
 
-.alert-card {
+// Navigate and Start fishing, side by side, 48 px high (simple-ui §Spot)
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  a {
+    height: 48px;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--sb-radius-l);
+  background: var(--sb-surface-container);
+
+  .k,
+  .sub {
+    color: var(--sb-on-surface-variant);
+  }
+
+  .v {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 12px;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--sb-outline-variant);
+  color: var(--sb-on-surface);
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+
+  .label {
+    flex: 1;
+  }
+
+  .material-symbols-rounded {
+    color: var(--sb-on-surface-variant);
+  }
+}
+
+.row-details {
+  select,
+  p {
+    margin: 8px 0;
+  }
 }

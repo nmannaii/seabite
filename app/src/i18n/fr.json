@@ -211,7 +211,14 @@
     "navigate": "Itinéraire",
     "correct": "Proposer une correction",
     "correctMail": "par e-mail",
-    "startFishing": "Commencer à pêcher ici"
+    "startFishing": "Commencer à pêcher ici",
+    "depthTitle": "Profondeur",
+    "depthFromShore": "à 50 m du bord",
+    "wind": {
+      "onshore": "vers la côte",
+      "offshore": "de terre",
+      "cross": "parallèle à la côte"
+    }
   },
   "dir": {
     "n": "nord",

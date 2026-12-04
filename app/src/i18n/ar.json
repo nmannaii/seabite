@@ -211,7 +211,14 @@
     "navigate": "الاتجاهات",
     "correct": "اقترح تصحيحًا",
     "correctMail": "عبر البريد الإلكتروني",
-    "startFishing": "ابدأ الصيد هنا"
+    "startFishing": "ابدأ الصيد هنا",
+    "depthTitle": "العمق",
+    "depthFromShore": "على بُعد 50 م من الشاطئ",
+    "wind": {
+      "onshore": "نحو الشاطئ",
+      "offshore": "من البرّ",
+      "cross": "موازية للشاطئ"
+    }
   },
   "dir": {
     "n": "الشمال",
