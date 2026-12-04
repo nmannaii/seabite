@@ -375,5 +375,15 @@
       "protected": "Marine protected areas (spots inside are marked restricted)",
       "coast": "Coastline"
     }
+  },
+  "strip": {
+    "now": "Now",
+    "fish": "Fish",
+    "wind": "Wind",
+    "gusts": "Gusts",
+    "waves": "Waves",
+    "swipe": "next 24 h, swipe",
+    "danger": "Danger",
+    "dangerLegend": "danger (gusts > 45 km/h, waves > 1.8 m on rocks)"
   }
 }

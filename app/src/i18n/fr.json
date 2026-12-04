@@ -375,5 +375,15 @@
       "protected": "Aires marines protégées (les coins à l’intérieur sont signalés interdits)",
       "coast": "Trait de côte"
     }
+  },
+  "strip": {
+    "now": "Maint.",
+    "fish": "Pêche",
+    "wind": "Vent",
+    "gusts": "Rafales",
+    "waves": "Vagues",
+    "swipe": "24 h, faire défiler",
+    "danger": "Danger",
+    "dangerLegend": "danger (rafales > 45 km/h, vagues > 1,8 m sur les rochers)"
   }
 }
