@@ -4,7 +4,7 @@ import type { Cell, PercentilesFile } from '../data/static-data';
 import { nearestCell } from '../data/static-data';
 import { explain } from '../score/explain';
 import type { CovKey, Hour, Place, Species, Structure } from '../score/model';
-import { lastHourPercentile, rateHours } from '../score/rate';
+import { type RatedHour, lastHourPercentile, rateHours } from '../score/rate';
 import { type DangerCause, dangerAt, dangerFromMembers, dangerLevel } from '../score/safety';
 import { tunisDate } from '../format';
 import { bestWindows, confidenceFrom, starsFromPercentile } from '../score/stars';
@@ -114,6 +114,22 @@ export function rateNow(
   };
 }
 
+
+// Every forecast hour rated for a place (Today's strip and week bars). Without percentiles or species the
+// stars are null and only the main-forecast danger is set.
+export function rateAllHours(
+  hours: Hour[],
+  where: Where,
+  species: Species[] | null,
+  cells: Cell[] | null,
+  percentiles: PercentilesFile | null,
+): RatedHour[] {
+  const cell = nearestCell(cells ?? [], where.lat, where.lon);
+  const place = placeFor(where, cell);
+  const pct = cell && percentiles?.cells[cell.id];
+  if (pct && species?.length) return rateHours(hours, place, species, pct);
+  return hours.map((h) => ({ time: h.time, percentile: null, stars: null, dangerous: dangerAt(h, place.structure).dangerous, contributions: {} }));
+}
 
 // S-10 item 8: species in season this month (season ≥ 0.6), best placed first by their star
 // percentile now. A species without percentiles is listed last, without stars.

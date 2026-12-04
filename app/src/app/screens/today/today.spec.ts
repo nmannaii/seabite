@@ -3,20 +3,25 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { applyLanguage, provideI18n } from '../../i18n';
 import { db } from '../../data/db';
-import { setSetting } from '../../data/settings';
+import { getSetting, setSetting } from '../../data/settings';
 import { TodayScreen } from './today';
 import forecast from '../../data/fixtures/forecast-kelibia.json';
 import marine from '../../data/fixtures/marine-kelibia.json';
 
-async function renderToday(): Promise<HTMLElement> {
+async function renderFixture() {
   TestBed.configureTestingModule({ imports: [TodayScreen], providers: [provideI18n(), provideRouter([])] });
   await applyLanguage('en', TestBed.inject(TranslateService));
   const fixture = TestBed.createComponent(TodayScreen);
   await fixture.componentInstance.loaded;
   fixture.detectChanges();
   await fixture.whenStable();
-  return fixture.nativeElement;
+  return fixture;
 }
+async function renderToday(): Promise<HTMLElement> {
+  return (await renderFixture()).nativeElement;
+}
+// Is element a before element b in the page?
+const before = (a: Element | null, b: Element | null) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 // 10 ensemble members built from the deterministic fixture; the first `windy` get 60 km/h gusts.
 function ensemble(windy: number) {
@@ -67,18 +72,25 @@ describe('Today', () => {
     await db.forecasts.clear();
     await db.staticFiles.clear();
     await setSetting('place', 'nabeul'); // no GPS in tests: the saved governorate is used
+    await setSetting('speciesId', '');
   });
+  afterEach(() => vi.useRealTimers());
 
-  it('shows conditions with their source', async () => {
-    vi.stubGlobal('fetch', async (url: string) =>
-      new Response(JSON.stringify(url.includes('marine-api') ? marine : forecast), { status: 200 }));
+  // simple-ui §Today: answer card, three tiles, hour strip, week bars, data age line
+  it('opens on the answer, then three tiles, the hour strip and the week', async () => {
+    await seedStaticData();
+    serve({ windy: 0 });
     const el = await renderToday();
-    expect(el.querySelectorAll('.metric .v').length).toBeGreaterThan(3);
-    expect(el.textContent).toContain('Open-Meteo');
-    expect(el.textContent).toContain('Sunrise');
+    expect(el.querySelector('app-answer-card')?.textContent).toContain('Fishing now');
+    expect(el.querySelectorAll('.tile').length).toBe(3);
+    expect(el.querySelector('app-hour-strip')).not.toBeNull();
+    expect(el.querySelector('app-week-bars')).not.toBeNull();
+    expect(before(el.querySelector('.age'), el.querySelector('app-answer-card'))).toBe(true);
+    expect(el.querySelector('.age')?.textContent).toContain('Open-Meteo');
+    expect(el.textContent).not.toContain('In season now');
   });
 
-  it('shows cached data offline (Review Focus 1)', async () => {
+  it('shows cached data offline, the offline line above the card (Review Focus 5)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-02T15:00:00Z')); // inside the fixture; same Tunis day as the cache
     const hours = (await import('../../data/open-meteo')).fetchConditions;
@@ -89,54 +101,87 @@ describe('Today', () => {
     networkDown();
     const el = await renderToday();
     expect(el.textContent).toContain('Offline · data from 14:20');
-    expect(el.querySelector('.metric .v')).not.toBeNull();
-    vi.useRealTimers();
+    expect(before(el.querySelector('.offline'), el.querySelector('app-answer-card'))).toBe(true);
+    expect(el.querySelector('.tile')).not.toBeNull();
+  });
+
+  // simple-ui §Old data (Review Focus 2)
+  it('hides the stars when the only forecast is older than 12 hours', async () => {
+    await seedStaticData();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T15:00:00Z'));
+    serve({ windy: 0 });
+    await (await import('../../data/open-meteo')).fetchConditions(36.85, 11.1);
+    await db.forecasts.toCollection().modify({ fetchedAt: '2026-12-02T01:00:00Z' });
+    networkDown();
+    const el = await renderToday();
+    expect(el.textContent).toContain('No recent forecast');
+    expect(el.querySelector('app-answer-card app-stars')).toBeNull();
   });
 
   it('never shows numbers without data', async () => {
     networkDown();
     const el = await renderToday();
-    expect(el.querySelector('.metric .v')).toBeNull();
+    expect(el.querySelector('.tile')).toBeNull();
     expect(el.textContent).toContain('Data unavailable');
     expect(el.querySelector('button.retry')).not.toBeNull();
   });
 
-  it('shows stars, confidence and reasons', async () => {
+  it('shows stars and the best window', async () => {
     await seedStaticData();
     serve({ windy: 0 });
     const el = await renderToday();
-    expect(el.querySelector('.stars')).not.toBeNull();
-    expect(el.textContent).toContain('Estimate');
-    expect(el.textContent).toMatch(/Confidence: (high|medium|low)/);
+    expect(el.querySelector('app-answer-card app-stars')).not.toBeNull();
   });
 
-  it('hides the stars when most forecasts are dangerous', async () => {
+  it('says "Don\'t fish now" and hides the stars when most forecasts are dangerous', async () => {
     await seedStaticData();
     serve({ windy: 7 });
     const el = await renderToday();
-    expect(el.textContent).toContain("Dangerous — don't fish here (7 of 10 forecasts)");
-    expect(el.querySelector('.stars')).toBeNull();
+    expect(el.textContent).toContain("Don't fish now");
+    expect(el.textContent).toContain('7 of 10 forecasts say dangerous');
+    expect(el.querySelector('app-answer-card app-stars')).toBeNull();
   });
 
-  it('confidence is low when the model has no sea data (Review Focus 2)', async () => {
+  it('says "Low confidence" when the model has no sea data', async () => {
     await seedStaticData();
     const noSea = structuredClone(marine) as any;
     for (const k of Object.keys(noSea.hourly)) if (k !== 'time') noSea.hourly[k] = noSea.hourly[k].map(() => null);
     serve({ windy: 0, marine: noSea });
     const el = await renderToday();
-    expect(el.querySelector('.stars')).not.toBeNull();
-    expect(el.textContent).toContain('Confidence: low');
+    expect(el.textContent).toContain('Low confidence');
+    expect(el.querySelectorAll('.tile')[1].textContent).toContain('–');
   });
 
-  it('says when stars are not available yet', async () => {
+  // Review Focus 3
+  it('says stars are not ready when the area has no percentiles', async () => {
     serve({ windy: 0 });
     const el = await renderToday();
-    expect(el.querySelector('.stars')).toBeNull();
-    expect(el.textContent).toContain('Stars are not available yet');
+    expect(el.querySelector('app-answer-card app-stars')).toBeNull();
+    expect(el.textContent).toContain('Stars not ready for this area');
+  });
+
+  it('hatches a day in the week bars when it has no safe 3-hour window', async () => {
+    const stormy = structuredClone(forecast);
+    stormy.hourly.wind_gusts_10m = stormy.hourly.wind_gusts_10m.map(() => 60);
+    vi.stubGlobal('fetch', async (url: string) =>
+      new Response(JSON.stringify(url.includes('marine-api') ? marine : stormy), { status: 200 }));
+    const el = await renderToday();
+    const bars = el.querySelectorAll('app-week-bars button .bar');
+    expect(bars.length).toBeGreaterThan(0);
+    expect(bars[0].classList).toContain('score-danger');
+  });
+
+  it('remembers the chosen species', async () => {
+    await seedStaticData();
+    serve({ windy: 0 });
+    const fixture = await renderFixture();
+    await (fixture.componentInstance as any).chooseSpecies('bass');
+    expect(await getSetting('speciesId', '')).toBe('bass');
   });
 });
 
-describe('Today: in season and spots nearby (S-10 items 8–9)', () => {
+describe('Today: species and spots nearby', () => {
   beforeEach(async () => {
     vi.unstubAllGlobals();
     const { seedStatic, spot, stubOpenMeteo } = await import('../../testing/seed');
@@ -145,16 +190,18 @@ describe('Today: in season and spots nearby (S-10 items 8–9)', () => {
     await setSetting('place', 'nabeul');
   });
 
-  it('lists the species in season this month, not the others', async () => {
-    const el = await renderToday();
-    const names = [...el.querySelectorAll('.season li .name')].map((n) => n.textContent?.trim());
-    expect(names.sort()).toEqual(['bass (en)', 'bream (en)']);
+  it('lists species in season first in the species choice', async () => {
+    const fixture = await renderFixture();
+    const ids = (fixture.componentInstance as any).speciesOptions().map((s: { id: string }) => s.id);
+    expect(ids.slice(0, 2).sort()).toEqual(['bass', 'bream']);
+    expect(ids).toContain('octopus');
   });
 
-  it('shows the top 3 spots nearby with links', async () => {
+  it('shows the top 3 spots nearby with links, and a link to the map', async () => {
     const el = await renderToday();
-    const links = [...el.querySelectorAll('.nearby li a')];
+    const links = [...el.querySelectorAll('.nearby .spot')];
     expect(links.length).toBe(3);
     expect(links[0].getAttribute('href')).toMatch(/^\/spots\//);
+    expect(el.querySelector('.nearby a.map-link')?.getAttribute('href')).toBe('/spots');
   });
 });

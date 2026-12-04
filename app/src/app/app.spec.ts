@@ -38,7 +38,7 @@ describe('App shell', () => {
     await fixture.whenStable();
     // read the label span only: the Material Symbols icon puts its name ("partly_cloudy_day") in the link text
     const labels = [...fixture.nativeElement.querySelectorAll('nav a .label')].map((a: HTMLElement) => a.textContent!.trim());
-    expect(labels).toEqual(['Today', 'Spots', 'Log', 'Settings']);
+    expect(labels).toEqual(['Today', 'Map', 'Log', 'Settings']);
   });
 
   it('opens the Spots screen', async () => {

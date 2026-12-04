@@ -31,6 +31,6 @@ describe('languages', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const labels = [...fixture.nativeElement.querySelectorAll('nav a .label')].map((a: HTMLElement) => a.textContent!.trim());
-    expect(labels).toEqual(["Aujourd'hui", 'Spots', 'Carnet', 'Réglages']);
+    expect(labels).toEqual(["Aujourd'hui", 'Carte', 'Carnet', 'Réglages']);
   });
 });

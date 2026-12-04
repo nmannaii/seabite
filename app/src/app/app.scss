@@ -8,7 +8,8 @@
 main {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  // Phone first; on a desktop the PWA centres a 480 px column (simple-ui §Constraints).
+  padding: 16px max(16px, calc((100% - 480px) / 2));
 }
 
 .nav-bar {

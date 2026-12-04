@@ -3,7 +3,8 @@
     "today": "Aujourd'hui",
     "spots": "Spots",
     "log": "Carnet",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "map": "Carte"
   },
   "settings": {
     "title": "Réglages",
@@ -44,7 +45,10 @@
     "windows": "Meilleurs moments dans les 24 heures",
     "forecastLink": "Prévisions sur 7 jours",
     "inSeason": "De saison",
-    "nearby": "Meilleurs coins à proximité"
+    "nearby": "Meilleurs coins à proximité",
+    "updated": "Open-Meteo · mis à jour {{age}}",
+    "nextHours": "Prochaines heures",
+    "tideSunMoon": "Marée · soleil · lune"
   },
   "cond": {
     "wind": "Vent",
@@ -404,5 +408,12 @@
     "lowConfidence": "Confiance faible",
     "cautionSome": "Prudence : {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses",
     "dangerFrom": "Dangereux à partir de {{time}}"
+  },
+  "species": {
+    "any": "Tous poissons",
+    "choose": "Poisson"
+  },
+  "week": {
+    "title": "Cette semaine"
   }
 }

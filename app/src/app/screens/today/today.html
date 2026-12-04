@@ -7,15 +7,6 @@
   </a>
 }
 
-<header class="place">
-  @if (place(); as p) {
-    <h1 class="sb-title-large">{{ p.label | translate }}</h1>
-  }
-  <button mat-icon-button (click)="load()" [attr.aria-label]="'today.refresh' | translate">
-    <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
-  </button>
-</header>
-
 @switch (state()) {
   @case ('loading') {
     <p class="sb-body-medium muted">{{ 'today.loading' | translate }}</p>
@@ -46,135 +37,130 @@
 
   @case ('ready') {
     @if (conditions(); as c) {
+      <!-- 1. Place and species (simple-ui §Today item 1) -->
+      <header class="top">
+        <mat-select class="place sb-title-large" [value]="placeId()" (selectionChange)="choosePlace($event.value)"
+          [attr.aria-label]="'place.governorate' | translate">
+          <mat-select-trigger>{{ place()?.label ?? '' | translate }}</mat-select-trigger>
+          @for (g of governorates; track g.id) {
+            <mat-option [value]="g.id">{{ 'gov.' + g.id | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-select class="species" [value]="speciesId()" (selectionChange)="chooseSpecies($event.value)"
+          [attr.aria-label]="'species.choose' | translate">
+          <mat-option value="">{{ 'species.any' | translate }}</mat-option>
+          @for (sp of speciesOptions(); track sp.id) {
+            <mat-option [value]="sp.id">{{ speciesName(sp) }}</mat-option>
+          }
+        </mat-select>
+        <button mat-icon-button (click)="load()" [attr.aria-label]="'today.refresh' | translate">
+          <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+        </button>
+      </header>
+
+      <!-- 2. Data age, directly above the answer (simple-ui §Old data) -->
       @if (c.offline) {
-        <p class="offline sb-label-large">
+        <p class="offline age sb-label-large">
           <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
           {{ 'today.offline' | translate: { time: stamp(c.fetchedAt) } }}
         </p>
+      } @else {
+        <p class="age sb-label-medium muted">{{ 'today.updated' | translate: { age: age(c.fetchedAt) } }}</p>
       }
 
+      <!-- 3. The answer -->
       @if (rating(); as r) {
-        <app-now-rating [rating]="r" />
+        @if (now(); as h) {
+          <app-answer-card [rating]="r" title="answer.fishingNow" [now]="h" />
+        }
       }
 
-      <!-- S-10 item 3: conditions now -->
+      <!-- 4. Three tiles -->
       @if (now(); as h) {
-        <section class="card">
-          <h2 class="sb-title-medium">{{ 'today.now' | translate }}</h2>
-          <div class="metrics">
-            <div class="metric">
-              <span class="k">{{ 'cond.wind' | translate }}</span>
-              <span class="v num">
-                <span class="material-symbols-rounded arrow" aria-hidden="true" [style.rotate.deg]="h.windFromDeg + 180">arrow_upward</span>
-                {{ wind(h.windKmh) }}
-              </span>
-              <span class="sub num">{{ 'cond.gusts' | translate }} {{ wind(h.gustKmh) }}</span>
-            </div>
-            @if (h.hsM !== null) {
-              <div class="metric">
-                <span class="k">{{ 'cond.waves' | translate }}</span>
-                <span class="v num">{{ h.hsM.toFixed(1) }} m</span>
-                @if (h.periodS !== null) {
-                  <span class="sub num">{{ h.periodS.toFixed(0) }} s</span>
-                }
-              </div>
-            }
-            @if (h.sstC !== null) {
-              <div class="metric">
-                <span class="k">{{ 'cond.sea' | translate }}</span>
-                <span class="v num">{{ h.sstC.toFixed(1) }} °C</span>
-              </div>
-            }
-            @if (h.currentKmh !== null) {
-              <div class="metric">
-                <span class="k">{{ 'cond.current' | translate }}</span>
-                <span class="v num">{{ h.currentKmh.toFixed(1) }} km/h</span>
-              </div>
-            }
-            <div class="metric">
-              <span class="k">{{ 'cond.pressure' | translate }}</span>
-              <span class="v num">{{ h.pressureHpa.toFixed(0) }} hPa</span>
-              @if (pressureTrend(); as dp) {
-                <span class="sub num">{{ dp > 0 ? '+' : '' }}{{ dp.toFixed(1) }} hPa / 3 h</span>
-              }
-            </div>
+        <div class="tiles">
+          <div class="tile" [class.bad]="rating()?.danger?.causes?.includes('gust')">
+            <span class="k sb-label-medium">{{ 'cond.wind' | translate }}</span>
+            <span class="v num">{{ wind(h.windKmh) }}</span>
+            <span class="sub num">
+              <span class="material-symbols-rounded arrow" aria-hidden="true" [style.rotate.deg]="h.windFromDeg + 180">navigation</span>
+              {{ 'cond.gusts' | translate }} {{ wind(h.gustKmh) }}
+            </span>
           </div>
-          @if (h.hsM === null || h.sstC === null) {
-            <p class="sb-body-small muted">{{ 'cond.noMarine' | translate }}</p>
+          <div class="tile" [class.bad]="rating()?.danger?.causes?.includes('waves')">
+            <span class="k sb-label-medium">{{ 'cond.waves' | translate }}</span>
+            <span class="v num">{{ h.hsM === null ? '–' : h.hsM.toFixed(1) + ' m' }}</span>
+            @if (h.periodS !== null) {
+              <span class="sub num">{{ h.periodS.toFixed(0) }} s</span>
+            }
+          </div>
+          <div class="tile">
+            <span class="k sb-label-medium">{{ 'cond.sea' | translate }}</span>
+            <span class="v num">{{ h.sstC === null ? '–' : h.sstC.toFixed(0) + ' °C' }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- 5. Next 24 hours -->
+      <section>
+        <div class="sec-h"><h2 class="sb-title-medium">{{ 'today.nextHours' | translate }}</h2><span class="sb-body-small muted">{{ 'strip.swipe' | translate }}</span></div>
+        <app-hour-strip [hours]="strip()" [windUnit]="windUnit()" [nowFirst]="true" />
+      </section>
+
+      <!-- 6. This week: a bar opens Day detail -->
+      <section>
+        <div class="sec-h"><h2 class="sb-title-medium">{{ 'week.title' | translate }}</h2></div>
+        <app-week-bars [days]="week()" [lang]="lang" (pick)="openDay($event)" />
+      </section>
+
+      <!-- 7. Best spots near you -->
+      @if (nearby().length) {
+        <section class="nearby">
+          <div class="sec-h">
+            <h2 class="sb-title-medium">{{ 'today.nearby' | translate }}</h2>
+            <a mat-button class="map-link" routerLink="/spots">{{ 'nav.map' | translate }}</a>
+          </div>
+          @for (r of nearby(); track r.spot.id) {
+            <a class="spot" [routerLink]="['/spots', r.spot.id]">
+              <i class="dot" [class]="'dot ' + (r.stars ? 'score-' + r.stars : 'score-none')" aria-hidden="true"></i>
+              <span class="main">
+                <span class="sb-title-small">{{ spotName(r.spot) }}</span>
+                <span class="sb-body-small muted num">{{ 'structure.' + r.spot.structure | translate }} · {{ r.distanceKm.toFixed(0) }} km</span>
+              </span>
+              @if (r.stars) {
+                <app-stars [count]="r.stars" />
+              }
+            </a>
           }
-          <p class="source sb-label-medium">Open-Meteo · <span class="num">{{ age(c.fetchedAt) }}</span></p>
         </section>
       }
 
-      <!-- S-10 item 6: tide -->
-      <section class="card">
-        <h2 class="sb-title-medium">{{ 'tide.title' | translate }}</h2>
-        @if (tide(); as t) {
-          @if (t.negligible) {
-            <p class="sb-body-medium">{{ 'tide.negligible' | translate }}</p>
+      <!-- 8. Tide, sun and moon: one collapsed line -->
+      <details class="more">
+        <summary class="sb-body-medium">
+          <span>{{ 'today.tideSunMoon' | translate }}</span>
+          <span class="num muted sb-body-small">
+            @if (tide()?.upcoming?.[0]; as e) { {{ 'tide.' + e.kind | translate }} {{ time(e.time) }} · }
+            @if (sky(); as s) { {{ 'sky.sunset' | translate }} {{ time(s.sunset.toISOString()) }} · {{ s.moonPct }} % }
+          </span>
+        </summary>
+        <ul class="events">
+          @if (tide(); as t) {
+            @if (t.negligible) {
+              <li>{{ 'tide.negligible' | translate }}</li>
+            }
+            @for (e of t.upcoming; track e.time) {
+              <li><span>{{ 'tide.' + e.kind | translate }}</span><span class="num">{{ time(e.time) }} · {{ e.m.toFixed(2) }} m</span></li>
+            }
           } @else {
-            <ul class="events">
-              @for (e of t.upcoming; track e.time) {
-                <li>
-                  <span>{{ 'tide.' + e.kind | translate }}</span>
-                  <span class="num">{{ time(e.time) }} · {{ e.m.toFixed(2) }} m</span>
-                </li>
-              }
-            </ul>
+            <li class="muted">{{ 'tide.unavailable' | translate }}</li>
           }
-        } @else {
-          <p class="sb-body-medium muted">{{ 'tide.unavailable' | translate }}</p>
-        }
-      </section>
-
-      <!-- S-10 item 7: sun and moon -->
-      @if (sky(); as s) {
-        <section class="card">
-          <h2 class="sb-title-medium">{{ 'sky.title' | translate }}</h2>
-          <ul class="events">
+          @if (sky(); as s) {
             <li><span>{{ 'sky.sunrise' | translate }}</span><span class="num">{{ time(s.sunrise.toISOString()) }}</span></li>
             <li><span>{{ 'sky.sunset' | translate }}</span><span class="num">{{ time(s.sunset.toISOString()) }}</span></li>
             <li><span>{{ 'sky.moon' | translate }}</span><span class="num">{{ s.moonPct }} %</span></li>
-          </ul>
-        </section>
-      }
+          }
+        </ul>
+      </details>
     }
   }
-}
-
-@if (state() === 'ready' && inSeason().length) {
-  <!-- S-10 item 8: in season now -->
-  <section class="card season">
-    <h2 class="sb-title-medium">{{ 'today.inSeason' | translate }}</h2>
-    <ul class="events">
-      @for (f of inSeason(); track f.species.id) {
-        <li>
-          <span class="name">{{ speciesName(f.species) }}</span>
-          @if (f.stars !== null) {
-            <app-stars [count]="f.stars" />
-          }
-        </li>
-      }
-    </ul>
-  </section>
-}
-
-@if (state() === 'ready' && nearby().length) {
-  <!-- S-10 item 9: best spots nearby -->
-  <section class="card nearby">
-    <h2 class="sb-title-medium">{{ 'today.nearby' | translate }}</h2>
-    <ul class="events">
-      @for (r of nearby(); track r.spot.id) {
-        <li>
-          <a [routerLink]="['/spots', r.spot.id]">{{ spotName(r.spot) }}</a>
-          <span class="num muted">{{ r.distanceKm.toFixed(1) }} km</span>
-        </li>
-      }
-    </ul>
-  </section>
-}
-
-@if (state() === 'ready' && place(); as p) {
-  <!-- S-10 item 10 -->
-  <a mat-stroked-button routerLink="/forecast" [queryParams]="{ lat: p.lat, lon: p.lon }">{{ 'today.forecastLink' | translate }}</a>
 }

@@ -3,7 +3,8 @@
     "today": "Today",
     "spots": "Spots",
     "log": "Log",
-    "settings": "Settings"
+    "settings": "Settings",
+    "map": "Map"
   },
   "settings": {
     "title": "Settings",
@@ -44,7 +45,10 @@
     "windows": "Best times in the next 24 hours",
     "forecastLink": "7-day forecast",
     "inSeason": "In season now",
-    "nearby": "Best spots nearby"
+    "nearby": "Best spots nearby",
+    "updated": "Open-Meteo · updated {{age}}",
+    "nextHours": "Next hours",
+    "tideSunMoon": "Tide · sun · moon"
   },
   "cond": {
     "wind": "Wind",
@@ -404,5 +408,12 @@
     "lowConfidence": "Low confidence",
     "cautionSome": "Caution: {{hit}} of {{total}} forecasts show dangerous conditions",
     "dangerFrom": "Dangerous from {{time}}"
+  },
+  "species": {
+    "any": "Any fish",
+    "choose": "Fish"
+  },
+  "week": {
+    "title": "This week"
   }
 }

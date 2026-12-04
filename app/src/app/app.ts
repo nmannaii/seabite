@@ -7,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 // The four bottom-bar destinations (spec 09 §3). Forecast, Stats and Session open from inside these screens.
 const DESTINATIONS = [
   { path: '/today', icon: 'partly_cloudy_day', label: 'nav.today' },
-  { path: '/spots', icon: 'location_on', label: 'nav.spots' },
+  { path: '/spots', icon: 'map', label: 'nav.map' },
   { path: '/log', icon: 'set_meal', label: 'nav.log' },
   { path: '/settings', icon: 'settings', label: 'nav.settings' },
 ];
