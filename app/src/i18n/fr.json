@@ -385,5 +385,24 @@
     "swipe": "24 h, faire défiler",
     "danger": "Danger",
     "dangerLegend": "danger (rafales > 45 km/h, vagues > 1,8 m sur les rochers)"
+  },
+  "answer": {
+    "fishingNow": "Pêche maintenant",
+    "fishingDay": "Pêche {{day}}",
+    "dontFish": "Ne pêchez pas maintenant",
+    "gust": "Rafales {{gust}} km/h",
+    "waves": "Vagues {{waves}} m",
+    "storm": "Orage",
+    "forecasts": "{{hit}} prévisions sur {{total}} annoncent un danger.",
+    "calmerFrom": "Plus calme {{day}} à partir de {{time}}",
+    "noSafe": "Aucun moment sûr dans la prévision",
+    "today": "aujourd'hui",
+    "tomorrow": "demain",
+    "stale": "Pas de prévision récente — vérifiez la mer sur place",
+    "noStars": "Étoiles pas encore disponibles pour cette zone",
+    "best": "Meilleur moment {{start}} – {{end}}",
+    "lowConfidence": "Confiance faible",
+    "cautionSome": "Prudence : {{hit}} prévisions sur {{total}} annoncent des conditions dangereuses",
+    "dangerFrom": "Dangereux à partir de {{time}}"
   }
 }

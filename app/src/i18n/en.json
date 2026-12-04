@@ -385,5 +385,24 @@
     "swipe": "next 24 h, swipe",
     "danger": "Danger",
     "dangerLegend": "danger (gusts > 45 km/h, waves > 1.8 m on rocks)"
+  },
+  "answer": {
+    "fishingNow": "Fishing now",
+    "fishingDay": "Fishing {{day}}",
+    "dontFish": "Don't fish now",
+    "gust": "Gusts {{gust}} km/h",
+    "waves": "Waves {{waves}} m",
+    "storm": "Thunderstorm",
+    "forecasts": "{{hit}} of {{total}} forecasts say dangerous.",
+    "calmerFrom": "Calmer {{day}} from {{time}}",
+    "noSafe": "No safe time in the forecast",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "stale": "No recent forecast — check conditions on site",
+    "noStars": "Stars not ready for this area",
+    "best": "Best {{start}} – {{end}}",
+    "lowConfidence": "Low confidence",
+    "cautionSome": "Caution: {{hit}} of {{total}} forecasts show dangerous conditions",
+    "dangerFrom": "Dangerous from {{time}}"
   }
 }

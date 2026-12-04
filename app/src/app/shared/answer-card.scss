@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border-radius: var(--sb-radius-xl);
+  background: var(--sb-surface-container);
+  color: var(--sb-on-surface);
+
+  p {
+    margin: 0;
+  }
+}
+
+.answer.good {
+  background: var(--sb-primary-container);
+  color: var(--sb-on-primary-container);
+}
+
+.answer.danger {
+  background: var(--sb-error-container);
+  color: var(--sb-on-error-container);
+}
+
+.label,
+.next,
+.caution {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict {
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 500;
+}
+
+.verdict.small {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.cause::after {
+  content: ', ';
+}
+
+.cause:last-of-type::after {
+  content: '. ';
+}
+
+.best {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.why {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.caution {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--sb-radius-m);
+  background: var(--sb-tertiary-container);
+  color: var(--sb-on-tertiary-container);
+}

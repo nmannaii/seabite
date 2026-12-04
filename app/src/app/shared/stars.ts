@@ -12,8 +12,8 @@ import { Component, computed, input } from '@angular/core';
   `,
   styles: `
     .row { display: inline-flex; gap: 2px; }
-    .material-symbols-rounded { color: var(--sb-outline-variant); }
-    .on { color: var(--sb-primary); font-variation-settings: 'FILL' 1; }
+    .material-symbols-rounded { color: var(--sb-score-2); } /* design/README: off stars */
+    .on { color: var(--sb-score-5); font-variation-settings: 'FILL' 1; } /* sand, the top score colour */
   `,
 })
 export class StarsRow {
