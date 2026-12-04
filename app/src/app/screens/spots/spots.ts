@@ -60,7 +60,7 @@ export class SpotsScreen {
   private async useCentre(place: PlaceChoice | null) {
     this.centre = place;
     this.noPlace.set(!place);
-    this.placeId.set(governorateId(place));
+    this.placeId.set(governorateId(place) ?? (place ? 'here' : null)); // "here" reads "My location"
     if (!place) return;
     const ranked = await nearbyRanked(this.spots(), place, this.radiusKm, 0, this.data);
     // Danger spots last, labelled (simple-ui §Map); otherwise the ranking order.
@@ -70,6 +70,7 @@ export class SpotsScreen {
 
   // The same place choice as Today: saved, then the map flies there and the list reloads.
   protected async choosePlace(id: string) {
+    if (id === 'here') return this.recentre();
     await setSetting('place', id);
     await this.centreOn(governoratePlace(id)); // the picked place, not GPS
   }

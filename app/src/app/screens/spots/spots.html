@@ -9,6 +9,7 @@
   <span class="material-symbols-rounded pin" aria-hidden="true">near_me</span>
   <mat-select class="place" [value]="placeId()" (selectionChange)="choosePlace($event.value)" [placeholder]="'place.governorate' | translate"
     [attr.aria-label]="'place.governorate' | translate">
+    <mat-option value="here">{{ 'place.here' | translate }}</mat-option>
     @for (g of governorates; track g.id) {
       <mat-option [value]="g.id">{{ 'gov.' + g.id | translate }}</mat-option>
     }

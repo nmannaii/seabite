@@ -31,7 +31,7 @@
       <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
       <h2 class="sb-title-medium">{{ 'today.unavailable' | translate }}</h2>
       <p class="sb-body-medium muted">{{ 'today.unavailableHint' | translate }}</p>
-      <button mat-flat-button class="retry" (click)="load()">{{ 'today.retry' | translate }}</button>
+      <button mat-flat-button class="retry" (click)="refresh()">{{ 'today.retry' | translate }}</button>
     </section>
   }
 
@@ -39,9 +39,11 @@
     @if (conditions(); as c) {
       <!-- 1. Place and species (simple-ui §Today item 1) -->
       <header class="top">
+        <span class="material-symbols-rounded pin" aria-hidden="true">near_me</span>
         <mat-select class="place sb-title-large" [value]="placeId()" (selectionChange)="choosePlace($event.value)"
           [attr.aria-label]="'place.governorate' | translate">
           <mat-select-trigger>{{ place()?.label ?? '' | translate }}</mat-select-trigger>
+          <mat-option value="here">{{ 'place.here' | translate }}</mat-option>
           @for (g of governorates; track g.id) {
             <mat-option [value]="g.id">{{ 'gov.' + g.id | translate }}</mat-option>
           }
@@ -53,7 +55,7 @@
             <mat-option [value]="sp.id">{{ name(sp) }}</mat-option>
           }
         </mat-select>
-        <button mat-icon-button (click)="load()" [attr.aria-label]="'today.refresh' | translate">
+        <button mat-icon-button (click)="refresh()" [attr.aria-label]="'today.refresh' | translate">
           <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
         </button>
       </header>

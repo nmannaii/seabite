@@ -4,7 +4,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Conditions, fetchConditions } from '../../data/open-meteo';
-import { GOVERNORATES, type PlaceChoice, getPlace, governorateId } from '../../data/location';
+import { GOVERNORATES, type PlaceChoice, getPlace, governorateId, governoratePlace } from '../../data/location';
 import { getSetting, setSetting } from '../../data/settings';
 import { type Session, openSession, personalCoefficients } from '../../data/sessions';
 import { type WindUnit, formatAge, formatStamp, formatTime, formatWind } from '../../format';
@@ -71,7 +71,8 @@ export class TodayScreen {
   });
 
   protected readonly week = computed(() => dayBars(this.rated()));
-  protected readonly placeId = computed(() => governorateId(this.place()));
+  // The dropdown's value: a governorate, or "here" for a GPS place (it reads "My location").
+  protected readonly placeId = computed(() => governorateId(this.place()) ?? (this.place() ? 'here' : null));
 
   // Tide: null = no sea-level data for this place (never a made-up curve, finding F-30)
   protected readonly tide = computed(() => {
@@ -89,10 +90,11 @@ export class TodayScreen {
     return { ...sunTimes(today, p.lat, p.lon), moonPct: Math.round(moonFraction(today) * 100) };
   });
 
-  protected async load(): Promise<void> {
+  // `chosen`: a governorate just picked in the top bar; it wins over GPS (simple-ui §Today item 1).
+  protected async load(chosen: PlaceChoice | null = null): Promise<void> {
     this.state.set('loading');
     const [windUnit, session, speciesId, place] = await Promise.all([
-      getSetting<WindUnit>('windUnit', 'kmh'), openSession(), getSetting<string>('speciesId', ''), getPlace(),
+      getSetting<WindUnit>('windUnit', 'kmh'), openSession(), getSetting<string>('speciesId', ''), chosen ?? getPlace(),
     ]);
     this.windUnit.set(windUnit);
     this.session.set(session);
@@ -136,9 +138,16 @@ export class TodayScreen {
     this.rated.set(rateAllHours(conditions.hours, place, chosen, cells, percentiles, members));
   }
 
+  // Refresh keeps a picked governorate; a GPS place is located again.
+  protected refresh() {
+    const place = this.place();
+    return this.load(governorateId(place) ? place : null);
+  }
+
   protected async choosePlace(id: string) {
+    if (id === 'here') return this.load(); // GPS again
     await setSetting('place', id);
-    await this.load();
+    await this.load(governoratePlace(id));
   }
 
   protected async chooseSpecies(id: string) {

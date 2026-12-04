@@ -9,6 +9,10 @@
   align-items: center;
   gap: 8px;
 
+  .pin {
+    color: var(--sb-primary);
+  }
+
   .place {
     flex: 1;
   }
