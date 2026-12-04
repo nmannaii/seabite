@@ -41,7 +41,11 @@ async function render(opts: { gust?: (i: number) => number; species?: string; da
 }
 
 describe('Forecast', () => {
+  // The fixture starts on 2 December: day 0 is that day (the week starts today, Tunis day).
+  afterEach(() => vi.useRealTimers());
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T08:00:00Z'));
     vi.unstubAllGlobals();
     await db.forecasts.clear();
     const month = { means, groups: { any: { deciles, tempMean: 0 }, predator: { deciles, tempMean: 0 }, cephalopod: { deciles, tempMean: 0 } } };

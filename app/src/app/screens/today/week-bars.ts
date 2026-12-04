@@ -10,15 +10,19 @@ import { isDangerDay } from '../../shared/rate-now';
 // One bar of "This week" (simple-ui §Today item 6).
 export type DayBar = { key: string; time: string; stars: number | null; danger: boolean };
 
-// Rows grouped by their day in Tunis time, first 7 days (week bars and Day detail).
+// Rows grouped by their day in Tunis time, from today, first 7 days (week bars and Day detail).
+// A stored forecast can start days ago: those days are skipped (YYYY-MM-DD keys compare as text).
+// The forecast's last hour falls on an extra Tunis day: a day under 3 hours (no 3-hour window) is dropped.
 export function groupByDay<T extends { time: string }>(rows: T[]): [string, T[]][] {
+  const today = tunisDate(new Date());
   const byDay = new Map<string, T[]>();
   for (const r of rows) {
     const key = tunisDate(r.time);
+    if (key < today) continue;
     if (!byDay.has(key)) byDay.set(key, []);
     byDay.get(key)!.push(r);
   }
-  return [...byDay.entries()].slice(0, 7);
+  return [...byDay.entries()].filter(([, rows]) => rows.length >= 3).slice(0, 7);
 }
 
 // A danger day has no safe 3-hour window (simple-ui §Safety display); otherwise its stars are those of its
