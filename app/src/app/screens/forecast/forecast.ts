@@ -71,7 +71,9 @@ export class ForecastScreen implements OnInit {
 
   protected readonly rating = computed(() => {
     const d = this.current();
-    return d ? dayRating(d.rows, this.conditions()!.fetchedAt) : null;
+    if (!d) return null;
+    const later = this.days().slice(this.selected() + 1).flatMap((day) => day.rows);
+    return dayRating(d.rows, this.conditions()!.fetchedAt, later);
   });
   // The hour the card reads danger values from: the day's first dangerous hour, else its first hour.
   protected readonly cardHour = computed(() => {
@@ -150,12 +152,15 @@ export class ForecastScreen implements OnInit {
 }
 
 // The answer card for a whole day (simple-ui §Safety display): stars from its best safe 3-hour window;
-// danger only when the day has no safe 3 hours in a row and some hour is dangerous.
-export function dayRating(rows: (RatedHour & { hour: Hour })[], fetchedAt: string): NowRating {
-  const safeStart = (from: number) =>
-    rows.findIndex((_, i) => i >= from && i + 3 <= rows.length && rows.slice(i, i + 3).every((r) => !r.dangerous));
+// danger only when the day has no safe 3 hours in a row and some hour is dangerous. `later`: the
+// following days' rows, so a danger day can name the next safe window.
+export function dayRating(rows: (RatedHour & { hour: Hour })[], fetchedAt: string, later: RatedHour[] = []): NowRating {
+  const safeStart = (list: RatedHour[]) =>
+    list.findIndex((_, i) => i + 3 <= list.length && list.slice(i, i + 3).every((r) => !r.dangerous));
   const firstDanger = rows.findIndex((r) => r.dangerous);
-  const isDanger = firstDanger >= 0 && safeStart(0) < 0;
+  const isDanger = firstDanger >= 0 && safeStart(rows) < 0;
+  const ahead = [...rows, ...later];
+  const next = isDanger ? safeStart(ahead) : -1;
   const stale = Date.now() - Date.parse(fetchedAt) > MAX_FORECAST_AGE_H * 3600_000;
   const windows = stale || isDanger ? [] : bestWindows(rows.filter((r): r is typeof r & { percentile: number } => r.percentile !== null), 2);
   return {
@@ -169,7 +174,7 @@ export function dayRating(rows: (RatedHour & { hour: Hour })[], fetchedAt: strin
     windows: windows.map((w) => ({ start: w.start, end: w.end, stars: starsFromPercentile(w.percentile) })),
     wavesUnknown: false,
     laterDanger: null,
-    nextSafe: null,
+    nextSafe: next >= 0 ? ahead[next].time : null,
     stale,
   };
 }

@@ -87,6 +87,12 @@ describe('Forecast', () => {
     expect(el.querySelector('app-hour-strip .score-danger')).not.toBeNull();
   });
 
+  it('a danger day names the next safe window, even on a later day', async () => {
+    const { el } = await render({ day: '3', gust: (i) => (i >= 72 && i < 96 ? 60 : 30) });
+    expect(el.querySelector('app-answer-card')?.textContent).toContain('Calmer');
+    expect(el.querySelector('app-answer-card')?.textContent).not.toContain('No safe time');
+  });
+
   it('a day dangerous only from 02:00 to 04:00 still has stars', async () => {
     const { el } = await render({ day: '3', gust: (i) => (i >= 73 && i <= 75 ? 60 : 30) });
     expect(el.querySelector('app-answer-card app-stars')).not.toBeNull();
