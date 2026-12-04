@@ -1,5 +1,5 @@
 // Spot ranking (spec 10 §5 step 3): rank = staticScore^0.5 · dyn · exp(−distance / 15 km),
-// with dyn = the cell's best star percentile of the chosen day / 100.
+// with dyn = the spot's best star percentile of the chosen day / 100.
 import type { Spot } from '../data/static-data.ts';
 
 type Point = { lat: number; lon: number };
@@ -18,14 +18,14 @@ export function distanceKm(a: Point, b: Point): number {
 export function rankSpots(
   spots: Spot[],
   centre: Point,
-  bestPercentileByCell: Record<string, number>,
+  percentileOf: (spot: Spot) => number, // the spot's best star percentile of the day, 0 when none
   radiusKm: number,
 ): { spot: Spot; distanceKm: number; percentile: number; score: number }[] {
   return spots
     .filter((spot) => !spot.restricted)
     .map((spot) => {
       const d = distanceKm(centre, spot);
-      const percentile = bestPercentileByCell[spot.cellId] ?? 0;
+      const percentile = percentileOf(spot);
       return { spot, distanceKm: d, percentile, score: Math.sqrt(spot.staticScore) * (percentile / 100) * Math.exp(-d / 15) };
     })
     .filter((r) => r.distanceKm <= radiusKm)

@@ -35,9 +35,10 @@ export async function seedStatic(spots: Spot[] = []) {
 }
 
 // Forecast and marine fixtures (Kélibia) for every point; everything else (manifest, ensemble) fails.
-export function stubOpenMeteo() {
+// waveM: every wave height set to this value instead of the calm (≤ 1 m) fixture.
+export function stubOpenMeteo({ waveM }: { waveM?: number } = {}) {
   const calm = structuredClone(marine);
-  calm.hourly.wave_height = calm.hourly.wave_height.map((h) => Math.min(h, 1));
+  calm.hourly.wave_height = calm.hourly.wave_height.map((h) => waveM ?? Math.min(h, 1));
   const weather = structuredClone(forecast);
   weather.hourly.wind_gusts_10m = weather.hourly.wind_gusts_10m.map((g) => Math.min(g, 40));
   vi.stubGlobal('fetch', async (url: string) =>
